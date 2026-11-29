@@ -104,7 +104,9 @@ Se a tabela não aparecer como esperado, use **Verificar tabelas estruturais da 
 
 Clique numa célula na pré-visualização. Enter salva e avança, Shift+Enter insere quebra de linha e Escape cancela. Arraste a alça para mover linhas ou colunas.
 
-Com um intervalo de células selecionado, Delete/Backspace apaga apenas o texto, preservando linhas e mesclagens. Para excluir linhas, colunas ou toda a tabela, use o menu de contexto. As alterações podem ser desfeitas.
+Conclua a edição da célula e amplie a seleção com Shift e as setas. `Delete` ou `Backspace` apaga o conteúdo e mantém as linhas, as colunas, os cabeçalhos e as células mescladas. Para remover linhas, colunas ou a tabela inteira, use a opção de exclusão correspondente no menu de contexto. Basta desfazer uma vez para reverter a alteração.
+
+“**Transpor tabela inteira (trocar linhas e colunas)**” troca as linhas e colunas de toda a tabela, mesmo quando você seleciona só algumas células. Se o alinhamento das colunas ou a sintaxe Markdown precisar mudar, confira a confirmação. Desfazer uma vez recupera a tabela original.
 
 ### Tabelas Markdown comuns
 

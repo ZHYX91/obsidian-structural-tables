@@ -104,7 +104,9 @@ Si una tabla no se ve bien, usa **Validar las tablas estructurales de la nota ac
 
 Haz clic en una celda en Vista previa. Enter guarda y avanza; Mayús+Enter inserta un salto de línea; Escape cancela. Arrastra un controlador para mover filas o columnas.
 
-Con una selección de celdas, Supr o Retroceso solo borra el contenido, no las filas ni las combinaciones. Usa el menú contextual para eliminar filas, columnas o tablas. Puedes deshacer los cambios.
+Termina de editar la celda y amplía la selección con Mayús y las flechas. `Delete` (Supr) o `Backspace` (Retroceso) borra el contenido y conserva las filas, las columnas, los encabezados y las celdas combinadas. Para eliminar filas, columnas o toda la tabla, usa la opción correspondiente del menú contextual. Basta con deshacer una vez.
+
+«**Transponer toda la tabla (intercambiar filas y columnas)**» intercambia las filas y columnas de toda la tabla, aunque solo hayas seleccionado algunas celdas. Si debe cambiar la alineación de las columnas o la sintaxis Markdown, revisa la confirmación. Puedes recuperar la tabla original con una sola acción de deshacer.
 
 ### Tablas Markdown normales
 

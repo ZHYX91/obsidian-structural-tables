@@ -81,7 +81,7 @@ export class StructuralTablesSettingTab extends PluginSettingTab {
       button.addEventListener("keydown", (event) => {
         const direction = containerEl.ownerDocument.defaultView
           ?.getComputedStyle(containerEl).direction === "rtl" ? "rtl" : "ltr";
-        const targetIndex = moveSettingsTabIndex(index, event.key, definitions.length, direction);
+        const targetIndex = moveSettingsTabIndex(index, event, definitions.length, direction);
         if (targetIndex === null) return;
         event.preventDefault();
         if (targetIndex === index) return;

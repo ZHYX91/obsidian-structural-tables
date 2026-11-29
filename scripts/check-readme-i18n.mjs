@@ -90,7 +90,7 @@ for (const localeId of declaredLocaleIds) {
   const source = path === englishPath ? english : path === chinesePath
     ? chinese : await readFile(path, "utf8");
   const catalog = await readFile(`src/config/locales/${localeId}.ts`, "utf8");
-  for (const key of ["command.createBaseRecord", "command.validate", "command.recoverDrafts", "command.convertHtmlTable", "command.convertMarkdownTable"]) {
+  for (const key of ["command.insert", "command.createBaseRecord", "command.validate", "command.recoverDrafts", "command.convertHtmlTable", "command.convertMarkdownTable"]) {
     const match = catalog.match(new RegExp(`"${key.replaceAll(".", "\\.")}"\\s*:\\s*"([^"]+)"`, "u"));
     assert.ok(match?.[1], `Missing ${key} from ${localeId} catalog`);
     assert.ok(source.includes(`**${match[1]}**`),
@@ -137,8 +137,9 @@ for (const [, filename] of locales) {
     assert.ok(!source.includes("![" + image + "]"), `${path} contains an untranslated screenshot label`);
   }
 }
-const gfmExample = english.split("For example, this table has only row headers:")[1]?.split("### Export a table image")[0];
-assert.ok(gfmExample, "English README must retain the GFM conversion example");
+const formatReference = await readFile("docs/compatibility.md", "utf8");
+const gfmExample = formatReference.split("For example, this table has only row headers:")[1]?.split("### ")[0];
+assert.ok(gfmExample, "The English format reference must retain the GFM conversion example");
 assert.doesNotMatch(gfmExample, /[\u3400-\u9fff]/u,
   "English GFM conversion example must use localized content");
 const supportedLocaleNames = [...(await readFile("src/config/locale.ts", "utf8")).matchAll(/\{ id: "[^"]+", name: "([^"]+)"/gu)]

@@ -64,7 +64,7 @@ Obsidian 1.12.7 以降が必要です。デスクトップ版と Android に対�
 
 *2026-10-31*
 
-[Number Suite](https://github.com/ZHYX91/obsidian-number-suite) と同じく、Structural Tables はもともと私が Obsidian で論文に関する限られた作業をするために作った小さなツールです。必要な LaTeX の機能はごく一部だったので、Markdown を少し拡張すれば代わりにできると考えました。当初は自分の使い方を優先し、ほかの利用者や Markdown エディターとの互換性に十分配慮できていませんでした。
+[Number Suite](https://github.com/ZHYX91/obsidian-number-suite/blob/main/docs/i18n/README.ja.md) と同じく、Structural Tables はもともと私が Obsidian で論文に関する限られた作業をするために作った小さなツールです。必要な LaTeX の機能はごく一部だったので、Markdown を少し拡張すれば代わりにできると考えました。当初は自分の使い方を優先し、ほかの利用者や Markdown エディターとの互換性に十分配慮できていませんでした。
 
 従来の列見出しなし・行見出しの拡張構文は GFM の表構造に沿っていません。そのため、一部の Markdown エディターでは表を正しく認識・表示できませんでした。私の設計上の見落としです。読む、共有する、移行するといった場面でご不便をおかけしたことをお詫びします。
 
@@ -155,7 +155,7 @@ Markdown の表にカーソルを置いて **現在の Markdown 表を HTML に�
 
 「罫線と背景」と「配置と余白」の下に、変更がすぐ反映されるサンプルを表示します。サンプルは固定の文字だけを使い、ノートを読み込んだり編集したりしません。設定は Vault 全体の表に適用され、自動保存されます。
 
-結合セルや複数行の列見出しには追加の Markdown 構文が使われ、一般的な変換ツールでは解釈できない場合があります。[DocWen Assistant](https://github.com/ZHYX91/obsidian-docwen-assistant) と別途インストールするローカルの DocWen アプリを使用すると、対応するテーブルを Word に変換できます。 DocWen の設定で「Markdown を解析」を開き、Structural Tables の入力拡張を有効にします。次に DocWen Assistant でノートを DOCX として書き出します。 DocWen の設定で「Markdown を生成」を開き、Structural Tables の出力拡張を有効にしてから、DOCX を Markdown に変換します。 この変換には Windows または Linux のデスクトップ版 DocWen Assistant が必要です。
+結合セルや複数行の列見出しには追加の Markdown 構文が使われ、一般的な変換ツールでは解釈できない場合があります。[DocWen Assistant](https://github.com/ZHYX91/obsidian-docwen-assistant/blob/main/docs/i18n/README.ja-JP.md) と別途インストールするローカルの DocWen アプリを使用すると、対応するテーブルを Word に変換できます。 DocWen の設定で「Markdown を解析」を開き、Structural Tables の入力拡張を有効にします。次に DocWen Assistant でノートを DOCX として書き出します。 DocWen の設定で「Markdown を生成」を開き、Structural Tables の出力拡張を有効にしてから、DOCX を Markdown に変換します。 この変換には Windows または Linux のデスクトップ版 DocWen Assistant が必要です。
 
 <!-- section: limitations -->
 ## 制限

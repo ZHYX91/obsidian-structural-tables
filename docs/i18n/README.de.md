@@ -64,7 +64,7 @@ Benötigt Obsidian 1.12.7 oder neuer. Unterstützt Desktop und Android. Für die
 
 *2026-10-31*
 
-Wie [Number Suite](https://github.com/ZHYX91/obsidian-number-suite) entstand Structural Tables zunächst als kleines Werkzeug für meine eigenen Aufgaben beim Arbeiten mit wissenschaftlichen Texten in Obsidian. Ich brauchte nur wenige LaTeX-Funktionen und wollte sie mit einer kleinen Erweiterung von Markdown ersetzen. Anfangs habe ich dabei zu wenig an andere Nutzer und die Kompatibilität ihrer Notizen mit anderen Markdown-Editoren gedacht.
+Wie [Number Suite](https://github.com/ZHYX91/obsidian-number-suite/blob/main/docs/i18n/README.de.md) entstand Structural Tables zunächst als kleines Werkzeug für meine eigenen Aufgaben beim Arbeiten mit wissenschaftlichen Texten in Obsidian. Ich brauchte nur wenige LaTeX-Funktionen und wollte sie mit einer kleinen Erweiterung von Markdown ersetzen. Anfangs habe ich dabei zu wenig an andere Nutzer und die Kompatibilität ihrer Notizen mit anderen Markdown-Editoren gedacht.
 
 Die ursprünglichen Erweiterungen für Tabellen ohne Spaltenüberschriften und für Zeilenüberschriften entsprechen nicht dem GFM-Tabellenformat. Manche Markdown-Editoren erkennen oder zeigen diese Tabellen deshalb nicht richtig an. Das war ein Fehler in meinem Entwurf. Für Schwierigkeiten beim Lesen, Teilen und Übertragen von Notizen möchte ich mich entschuldigen.
 
@@ -155,7 +155,7 @@ Wählen Sie „Dem Theme folgen“, Raster oder Dreilinientabelle. Darstellung u
 
 Unter „Linien und Schattierung“ und „Layout und Abstände“ zeigt eine Beispieltabelle Änderungen sofort an. Sie verwendet festen Text und liest oder bearbeitet keine Notiz. Die Einstellungen gelten für Tabellen im gesamten Vault und werden automatisch gespeichert.
 
-Verbundene Zellen und mehrzeilige Spaltenüberschriften verwenden zusätzliche Markdown-Syntax, die gewöhnliche Konverter möglicherweise nicht verstehen. [DocWen Assistant](https://github.com/ZHYX91/obsidian-docwen-assistant) und die separate lokale DocWen-App können unterstützte Tabellen in Word umwandeln. Öffnen Sie in den DocWen-Einstellungen „Markdown einlesen“ und aktivieren Sie die Eingabeerweiterung für Structural Tables. Exportieren Sie die Notiz mit DocWen Assistant als DOCX. Öffnen Sie in den DocWen-Einstellungen „Markdown erzeugen“ und aktivieren Sie die Ausgabeerweiterung für Structural Tables. Konvertieren Sie anschließend die DOCX-Datei in Markdown. Diese Konvertierung mit DocWen Assistant ist auf Windows- und Linux-Computern verfügbar.
+Verbundene Zellen und mehrzeilige Spaltenüberschriften verwenden zusätzliche Markdown-Syntax, die gewöhnliche Konverter möglicherweise nicht verstehen. [DocWen Assistant](https://github.com/ZHYX91/obsidian-docwen-assistant/blob/main/docs/i18n/README.de-DE.md) und die separate lokale DocWen-App können unterstützte Tabellen in Word umwandeln. Öffnen Sie in den DocWen-Einstellungen „Markdown einlesen“ und aktivieren Sie die Eingabeerweiterung für Structural Tables. Exportieren Sie die Notiz mit DocWen Assistant als DOCX. Öffnen Sie in den DocWen-Einstellungen „Markdown erzeugen“ und aktivieren Sie die Ausgabeerweiterung für Structural Tables. Konvertieren Sie anschließend die DOCX-Datei in Markdown. Diese Konvertierung mit DocWen Assistant ist auf Windows- und Linux-Computern verfügbar.
 
 <!-- section: limitations -->
 ## Einschränkungen

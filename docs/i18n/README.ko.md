@@ -64,7 +64,7 @@ Obsidian 1.12.7 이상이 필요하며 데스크톱과 Android를 지원합니�
 
 *2026-10-31*
 
-[Number Suite](https://github.com/ZHYX91/obsidian-number-suite) 와 마찬가지로 Structural Tables도 처음에는 제가 Obsidian에서 논문 관련 작업을 편하게 하려고 만든 작은 도구였습니다. LaTeX에서 실제로 필요한 기능은 많지 않았기에 Markdown 문법을 조금 확장하면 대신할 수 있다고 생각했습니다. 초기에는 제 사용 방식에 집중하다 보니 다른 사용자와 Markdown 편집기에서의 호환성을 충분히 고려하지 못했습니다.
+[Number Suite](https://github.com/ZHYX91/obsidian-number-suite/blob/main/docs/i18n/README.ko.md) 와 마찬가지로 Structural Tables도 처음에는 제가 Obsidian에서 논문 관련 작업을 편하게 하려고 만든 작은 도구였습니다. LaTeX에서 실제로 필요한 기능은 많지 않았기에 Markdown 문법을 조금 확장하면 대신할 수 있다고 생각했습니다. 초기에는 제 사용 방식에 집중하다 보니 다른 사용자와 Markdown 편집기에서의 호환성을 충분히 고려하지 못했습니다.
 
 기존의 열 머리글 없는 표와 행 머리글 확장 구문은 GFM 표 구조에 맞지 않습니다. 그래서 일부 Markdown 편집기에서 표를 올바르게 인식하거나 표시하지 못했습니다. 설계할 때 제가 놓친 부분입니다. 읽기, 공유, 이전 과정에서 불편을 드려 죄송합니다.
 
@@ -155,7 +155,7 @@ Markdown 표에 커서를 놓고 **현재 Markdown 표를 HTML로 변환…** �
 
 “선과 배경”, “배치와 간격” 아래의 예제 표에서 변경 결과를 바로 확인할 수 있습니다. 예제는 고정된 텍스트만 사용하며 노트를 읽거나 수정하지 않습니다. 설정은 보관함 전체의 표에 적용되고 자동으로 저장됩니다.
 
-병합된 셀과 여러 줄의 머리글은 일반 변환기가 이해하지 못할 수 있는 Markdown 확장 문법을 사용합니다. 별도로 설치한 DocWen과 [DocWen Assistant](https://github.com/ZHYX91/obsidian-docwen-assistant)로 지원되는 표를 Word로 변환할 수 있습니다. DocWen 설정의 ‘Markdown 해석’에서 Structural Tables 입력 확장을 켠 다음 DocWen Assistant로 노트를 DOCX로 내보내세요. DocWen 설정의 ‘Markdown 생성’에서 Structural Tables 출력 확장을 켠 다음 DOCX를 Markdown으로 변환하세요. 이 변환 기능은 Windows 및 Linux 데스크톱에서 사용할 수 있습니다.
+병합된 셀과 여러 줄의 머리글은 일반 변환기가 이해하지 못할 수 있는 Markdown 확장 문법을 사용합니다. 별도로 설치한 DocWen과 [DocWen Assistant](https://github.com/ZHYX91/obsidian-docwen-assistant/blob/main/docs/i18n/README.ko-KR.md)로 지원되는 표를 Word로 변환할 수 있습니다. DocWen 설정의 ‘Markdown 해석’에서 Structural Tables 입력 확장을 켠 다음 DocWen Assistant로 노트를 DOCX로 내보내세요. DocWen 설정의 ‘Markdown 생성’에서 Structural Tables 출력 확장을 켠 다음 DOCX를 Markdown으로 변환하세요. 이 변환 기능은 Windows 및 Linux 데스크톱에서 사용할 수 있습니다.
 
 <!-- section: limitations -->
 ## 제한 사항

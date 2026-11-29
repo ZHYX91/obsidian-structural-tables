@@ -64,7 +64,7 @@ Cần Obsidian 1.12.7 trở lên. Hỗ trợ máy tính và Android. Muốn chuy
 
 *2026-10-31*
 
-Cũng như [Number Suite](https://github.com/ZHYX91/obsidian-number-suite), Structural Tables ban đầu chỉ là công cụ nhỏ tôi làm cho nhu cầu riêng khi đọc và xử lý bài báo khoa học trong Obsidian. Tôi chỉ dùng một phần ít tính năng của LaTeX nên nghĩ rằng mở rộng Markdown một chút là đủ. Lúc đầu tôi tập trung vào cách dùng của mình mà chưa cân nhắc đầy đủ nhu cầu của người khác hay khả năng mở ghi chú trong các trình soạn thảo Markdown khác.
+Cũng như [Number Suite](https://github.com/ZHYX91/obsidian-number-suite/blob/main/docs/i18n/README.vi.md), Structural Tables ban đầu chỉ là công cụ nhỏ tôi làm cho nhu cầu riêng khi đọc và xử lý bài báo khoa học trong Obsidian. Tôi chỉ dùng một phần ít tính năng của LaTeX nên nghĩ rằng mở rộng Markdown một chút là đủ. Lúc đầu tôi tập trung vào cách dùng của mình mà chưa cân nhắc đầy đủ nhu cầu của người khác hay khả năng mở ghi chú trong các trình soạn thảo Markdown khác.
 
 Cú pháp cũ cho bảng không có tiêu đề cột và cho tiêu đề hàng không tuân theo cấu trúc bảng GFM. Vì thế, một số trình soạn thảo không nhận diện hoặc hiển thị bảng đúng cách. Đây là thiếu sót của tôi khi thiết kế. Tôi xin lỗi vì sự bất tiện khi đọc, chia sẻ hoặc chuyển ghi chú.
 
@@ -155,7 +155,7 @@ Chọn Theo chủ đề, Lưới hoặc Bảng ba đường kẻ. Đổi giao di
 
 Bảng mẫu bên dưới “Đường kẻ và nền” và “Bố cục và khoảng cách” phản ánh thay đổi ngay lập tức. Bảng chỉ dùng văn bản cố định, không đọc hay sửa ghi chú. Cài đặt áp dụng cho các bảng trong toàn bộ kho và được lưu tự động.
 
-Ô gộp và tiêu đề nhiều hàng dùng cú pháp Markdown mở rộng mà trình chuyển đổi thông thường có thể không hiểu. [DocWen Assistant](https://github.com/ZHYX91/obsidian-docwen-assistant) kết hợp với ứng dụng DocWen cài riêng có thể chuyển các bảng được hỗ trợ sang Word. Trong cài đặt DocWen, mở “Phân tích Markdown” và bật phần mở rộng đầu vào Structural Tables. Sau đó, dùng DocWen Assistant để xuất ghi chú dưới dạng DOCX. Trong cài đặt DocWen, mở “Tạo Markdown” và bật phần mở rộng đầu ra Structural Tables. Sau đó, chuyển tệp DOCX sang Markdown. Cách chuyển đổi này dùng được trên máy tính chạy Windows hoặc Linux.
+Ô gộp và tiêu đề nhiều hàng dùng cú pháp Markdown mở rộng mà trình chuyển đổi thông thường có thể không hiểu. [DocWen Assistant](https://github.com/ZHYX91/obsidian-docwen-assistant/blob/main/docs/i18n/README.vi-VN.md) kết hợp với ứng dụng DocWen cài riêng có thể chuyển các bảng được hỗ trợ sang Word. Trong cài đặt DocWen, mở “Phân tích Markdown” và bật phần mở rộng đầu vào Structural Tables. Sau đó, dùng DocWen Assistant để xuất ghi chú dưới dạng DOCX. Trong cài đặt DocWen, mở “Tạo Markdown” và bật phần mở rộng đầu ra Structural Tables. Sau đó, chuyển tệp DOCX sang Markdown. Cách chuyển đổi này dùng được trên máy tính chạy Windows hoặc Linux.
 
 <!-- section: limitations -->
 ## Giới hạn

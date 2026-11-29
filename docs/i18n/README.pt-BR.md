@@ -2,11 +2,17 @@
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Tiếng Việt](README.vi.md) · [العربية](README.ar.md)
 
-Veja aqui como realizar as tarefas mais comuns e quais cuidados tomar. Os guias completos em [inglês](../../README.md) e [chinês simplificado](README.zh-CN.md) cobrem os casos especiais.
-
 Adicione células mescladas, várias linhas de cabeçalho, cabeçalhos de linha e tabelas sem cabeçalho às tabelas Markdown. Apenas visualizar uma tabela não reescreve a nota.
 
+Veja aqui como realizar as tarefas mais comuns e quais cuidados tomar. Os guias completos em [inglês](../../README.md) e [chinês simplificado](README.zh-CN.md) cobrem os casos especiais.
+
 [Instalação](#st-installation) · [Como usar](#st-usage)
+
+## Crie sua primeira tabela
+
+1. Coloque o cursor em uma linha vazia, sem selecionar texto. Na paleta de comandos, execute **Inserir tabela estrutural** para inserir uma tabela de exemplo.
+2. Na visualização ao vivo, mova o cursor para fora da tabela ou mude para o modo de leitura para ver as células mescladas.
+3. Na visualização ao vivo, clique em uma célula ou toque duas vezes em uma tela sensível ao toque. Digite um valor. Pressione Enter para salvar ou Escape para cancelar.
 
 ## Capturas de tela
 
@@ -49,7 +55,8 @@ Requer Obsidian 1.12.7 ou mais recente. Compatível com desktop e Android. Para 
 
 `<`, `^` e `||` são extensões de sintaxe, então outros editores Markdown podem exibir as mesclagens de forma diferente. Para usar o Advanced Tables, escolha “Editar código Markdown da tabela” e confira os dados depois de ordenar com outro plug-in.
 
-### Sobre a compatibilidade das tabelas: uma explicação e um pedido de desculpas
+<details>
+<summary>Sobre a compatibilidade das tabelas: uma explicação e um pedido de desculpas</summary>
 
 *2026-10-31*
 
@@ -58,6 +65,8 @@ Assim como o [Number Suite](https://github.com/ZHYX91/obsidian-number-suite), o 
 A sintaxe original para tabelas sem cabeçalhos de coluna e com cabeçalhos de linha não segue a estrutura de tabelas do GFM. Por isso, alguns editores não reconhecem ou exibem essas tabelas corretamente. Foi um descuido meu ao projetar a ferramenta. Peço desculpas pelos transtornos ao ler, compartilhar ou migrar notas.
 
 Para melhorar isso, o plugin agora converte tabelas entre Markdown e HTML. É possível preservar cabeçalhos complexos e células mescladas ao converter para HTML, ou voltar de uma tabela HTML compatível para Markdown. O GFM comum é usado quando suficiente; as extensões antigas só aparecem quando necessárias. Antes de substituir, há uma prévia do código e das possíveis diferenças de conteúdo ou aparência.
+
+</details>
 
 <a id="st-installation"></a>
 
@@ -77,8 +86,6 @@ Para instalar manualmente, extraia `structural-tables-<version>.zip` em `Vault/.
 <!-- section: usage -->
 ## Como usar
 
-Coloque o cursor em uma linha vazia, sem selecionar texto, e execute **Inserir tabela estrutural** na paleta de comandos. O exemplo é inserido diretamente. Mova o cursor para fora da tabela na pré-visualização ou mude para o modo de leitura para ver o resultado. Você pode adaptar este exemplo com a mesma estrutura:
-
 ```markdown
 | Região | Vendas | < |
 | Trimestre | Q1 | Q2 |
@@ -95,14 +102,6 @@ Clique numa célula na pré-visualização. Enter salva e avança, Shift+Enter i
 
 Com um intervalo de células selecionado, Delete/Backspace apaga apenas o texto, preservando linhas e mesclagens. Para excluir linhas, colunas ou toda a tabela, use o menu de contexto. As alterações podem ser desfeitas.
 
-Copie ou recorte intervalos e cole apenas onde a estrutura de células mescladas possa ser preservada. No celular, as informações temporárias de mesclagem se perdem após reiniciar ou substituir o conteúdo da área de transferência.
-
-No desktop, visualize, copie ou salve o PNG da tabela inteira. Edições de células ainda não salvas não aparecem na imagem. A exportação para PNG não está disponível no celular.
-
-Salve a nota e mova a tabela para fora de citações ou listas. Os cabeçalhos viram propriedades. Separe as células de dados mescladas antes de converter em Base. Restaurar a tabela mantém as notas de registro criadas.
-
-Separe as células mescladas na área de dados antes de converter a tabela em Base. Depois, coloque o cursor no bloco Base e execute **Criar registro na Base atual** para adicionar um registro vazio.
-
 ### Tabelas Markdown comuns
 
 As tabelas GFM comuns usam o editor nativo do Obsidian por padrão. Ative “Editar também tabelas Markdown comuns” para usar os controles do Structural Tables. Se uma linha tiver mais células no Markdown que o cabeçalho, parte do conteúdo pode ficar oculta. Abra “Editar código Markdown da tabela” e corrija essas células antes de alterar a estrutura.
@@ -112,6 +111,8 @@ As tabelas GFM comuns usam o editor nativo do Obsidian por padrão. Ative “Edi
 Shift+Enter insere uma quebra visual de linha, gravada como um `<br>` compatível. Uma barra `|` não escapada dentro de uma fórmula pode ser confundida com separador de tabela. Nesse caso, o rascunho é mantido e a gravação é recusada. Dependendo do significado, use os comandos TeX `\lvert`, `\rvert` ou `\mid`.
 
 ### Colar e copiar
+
+Para colar células copiadas ou recortadas, selecione um intervalo com as mesmas mesclagens ou uma única célula inicial não mesclada. Ao escolher uma célula, a tabela pode crescer. Se uma mesclagem ultrapassar o limite do destino, a colagem é bloqueada. Você pode desfazer tudo em uma etapa. No celular, trocar o conteúdo da área de transferência ou reiniciar o plugin ou o Obsidian faz com que as informações de mesclagem sejam esquecidas.
 
 A conversão de tabelas HTML só acontece quando é possível manter a estrutura das células com segurança. Se não for possível preservar a formatação, o plugin pode usar a alternativa completa em texto simples ou deixar a colagem para o Obsidian. Texto simples não preserva mesclagens nem estilos. Confira o resultado no aplicativo de destino após converter para GFM comum.
 
@@ -126,6 +127,10 @@ As células mescladas são separadas. Seu conteúdo se repete em cada posição 
 Alterne entre a prévia do resultado e o código Markdown; depois copie o resultado atual ou substitua a tabela original. A visualização de leitura permite apenas copiar. A substituição é uma única alteração, reversível com um Desfazer; fechar a janela não altera o código. Conclua primeiro a edição das células. Se a tabela ou o arquivo mudar, abra a prévia novamente. O comando de cópia direta em GFM usa a orientação recomendada.
 
 ### Limites de PNG e restauração da Base
+
+No desktop, visualize, copie ou salve o PNG da tabela inteira. Edições de células ainda não salvas não aparecem na imagem. A exportação para PNG não está disponível no celular.
+
+Salve a nota e mova a tabela para fora de citações ou listas. Os cabeçalhos viram propriedades. Separe as células de dados mescladas antes de converter em Base. Restaurar a tabela mantém as notas de registro criadas. Depois, coloque o cursor no bloco Base e execute **Criar registro na Base atual** para adicionar um registro vazio.
 
 O limite de exportação PNG é 8192 pixels por lado ou 16 megapixels no total. Se não for possível capturar a tabela inteira, nenhuma imagem cortada é criada. A conversão em Base cria notas de registro e o arquivo `_promotion.json`. Restaurar a tabela original não traz edições posteriores dos registros nem apaga as notas criadas.
 
@@ -165,14 +170,7 @@ Imagens e fontes remotas seguem o comportamento de rede do Obsidian e do tema. N
 <!-- section: development -->
 ## Desenvolvimento
 
-Use Node 24.19.0 e npm 11.17.0. Instale as dependências e execute as verificações:
-
-```bash
-npm ci
-npm run check
-```
-
-[Arquitetura](../architecture.md) · [Como contribuir](../../CONTRIBUTING.md) · [Histórico de alterações](../../CHANGELOG.md)
+[Documentação para desenvolvimento](../README.md) · [Como contribuir](../../CONTRIBUTING.md)
 
 <!-- section: support -->
 ## Suporte

@@ -2,11 +2,17 @@
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Tiếng Việt](README.vi.md) · [العربية](README.ar.md)
 
-Aquí tienes las operaciones habituales y las precauciones principales. Para los casos menos comunes, consulta las guías en [inglés](../../README.md) o [chino simplificado](README.zh-CN.md).
-
 Añade celdas combinadas, varias filas de encabezados, encabezados de fila y tablas sin encabezados a Markdown. Abrir o leer una tabla nunca reescribe el Markdown de la nota.
 
+Aquí tienes las operaciones habituales y las precauciones principales. Para los casos menos comunes, consulta las guías en [inglés](../../README.md) o [chino simplificado](README.zh-CN.md).
+
 [Instalación](#st-installation) · [Uso](#st-usage)
+
+## Crea tu primera tabla
+
+1. Coloca el cursor en una línea vacía de la nota, sin seleccionar texto. Ejecuta **Insertar tabla estructural** desde la paleta de comandos para insertar una tabla de ejemplo.
+2. En la vista previa en vivo, saca el cursor de la tabla o cambia a la vista de lectura para ver las celdas combinadas.
+3. En la vista previa en vivo, haz clic en una celda o tócala dos veces en una pantalla táctil. Escribe un valor. Pulsa Intro para guardar o Escape para cancelar.
 
 ## Capturas de pantalla
 
@@ -49,7 +55,8 @@ Requiere Obsidian 1.12.7 o posterior. Compatible con escritorio y Android. Para 
 
 `<`, `^` y `||` son extensiones de sintaxis; otros editores Markdown pueden mostrar las combinaciones de forma distinta. Para usar Advanced Tables, abre «Editar código fuente de la tabla» y revisa los datos después de ordenar con otras herramientas.
 
-### Sobre la compatibilidad de las tablas: una explicación y una disculpa
+<details>
+<summary>Sobre la compatibilidad de las tablas: una explicación y una disculpa</summary>
 
 *2026-10-31*
 
@@ -58,6 +65,8 @@ Como [Number Suite](https://github.com/ZHYX91/obsidian-number-suite), Structural
 La sintaxis original para tablas sin encabezados de columna y con encabezados de fila no respeta la estructura de tablas GFM. Por eso, algunos editores no pueden reconocer o mostrar esas tablas correctamente. Fue un descuido de diseño por mi parte. Siento los inconvenientes ocasionados al leer, compartir o trasladar notas.
 
 Para remediarlo, el complemento permite convertir tablas entre Markdown y HTML. Al pasar a HTML se conservan los encabezados complejos y las celdas combinadas; las tablas HTML compatibles pueden convertirse de nuevo a Markdown. Se usa GFM normal cuando basta, y las extensiones existentes solo cuando hacen falta. Antes de reemplazar la tabla puedes revisar el código y las posibles diferencias de contenido o formato.
+
+</details>
 
 <a id="st-installation"></a>
 
@@ -77,8 +86,6 @@ Para la instalación manual, extrae `structural-tables-<version>.zip` en `Vault/
 <!-- section: usage -->
 ## Uso
 
-Sitúa el cursor en una línea vacía, sin texto seleccionado, y ejecuta **Insertar tabla estructural** desde la paleta de comandos. El ejemplo se inserta directamente. Mueve el cursor fuera de la tabla en la vista previa o cambia a la vista de lectura para verla. Puedes adaptar este ejemplo con la misma estructura:
-
 ```markdown
 | Región | Ventas | < |
 | Trimestre | Q1 | Q2 |
@@ -95,14 +102,6 @@ Haz clic en una celda en Vista previa. Enter guarda y avanza; Mayús+Enter inser
 
 Con una selección de celdas, Supr o Retroceso solo borra el contenido, no las filas ni las combinaciones. Usa el menú contextual para eliminar filas, columnas o tablas. Puedes deshacer los cambios.
 
-Los rangos copiados o cortados solo se pegan si puede conservarse la estructura combinada. En móvil, la información de combinación de una copia se pierde al reiniciar o al cambiar el portapapeles.
-
-En escritorio puedes previsualizar, copiar o guardar un PNG de la tabla completa. Los cambios de celda sin guardar no aparecen en la imagen. La exportación de PNG no está disponible en móvil.
-
-Guarda la nota y saca la tabla de listas o citas. Los encabezados pasan a ser propiedades. Separa las celdas de datos combinadas antes de convertir a Base. Restaurar la tabla conserva las notas de registro creadas.
-
-Antes de convertir a Base, separa las celdas combinadas del área de datos. Después, sitúa el cursor dentro del bloque Base y ejecuta **Crear un registro para la Base actual** para añadir un registro vacío.
-
 ### Tablas Markdown normales
 
 Las tablas GFM normales utilizan por defecto el editor nativo de Obsidian. Activa «Controlar las tablas Markdown ordinarias» para usar los controles de este plugin. Si una fila tiene más celdas en el código fuente que el encabezado, puede haber datos ocultos. Usa «Editar código fuente de la tabla» para resolverlos antes de editarla con estos controles.
@@ -112,6 +111,8 @@ Las tablas GFM normales utilizan por defecto el editor nativo de Obsidian. Activ
 Mayús+Enter inserta un salto visual de línea que se guarda mediante `<br>` cuando es compatible. Un `|` sin escapar dentro de una fórmula puede confundirse con un separador de la tabla. En ese caso, se conserva el borrador y no se guarda. Según su significado, usa los comandos TeX `\lvert`, `\rvert` o `\mid`.
 
 ### Pegado y copia
+
+Para pegar celdas copiadas o cortadas, selecciona un rango con las mismas combinaciones o una sola celda inicial sin combinar. Si eliges una celda, la tabla puede crecer. Si una combinación se extiende fuera del destino, se cancela el pegado. Puedes deshacerlo en un solo paso. En móvil, la estructura copiada se pierde al cambiar el contenido del portapapeles o al reiniciar el complemento u Obsidian.
 
 Las tablas HTML solo se convierten cuando es posible conservar su estructura de forma segura. Si no se pueden conservar ciertos formatos, se puede usar todo el texto sin formato del portapapeles o dejar que Obsidian gestione el pegado. El texto simple no conserva combinaciones ni estilos. Revisa en la aplicación de destino cualquier conversión a GFM ordinario.
 
@@ -126,6 +127,10 @@ Las celdas combinadas se separan. Su contenido se repite en todas las posiciones
 Alterna entre la vista previa del resultado y el código Markdown; después copia el resultado actual o reemplaza la tabla original. La vista de lectura solo permite copiar. El reemplazo es un único cambio que se revierte con un solo Deshacer; cerrar la ventana no modifica el código. Termina primero la edición de celdas. Si cambia la tabla o su archivo, vuelve a abrir la vista previa. El comando de copia directa a GFM utiliza la orientación recomendada.
 
 ### Límites de PNG y recuperación de Base
+
+En escritorio puedes previsualizar, copiar o guardar un PNG de la tabla completa. Los cambios de celda sin guardar no aparecen en la imagen. La exportación de PNG no está disponible en móvil.
+
+Guarda la nota y saca la tabla de listas o citas. Los encabezados pasan a ser propiedades. Separa las celdas de datos combinadas antes de convertir a Base. Restaurar la tabla conserva las notas de registro creadas. Después, sitúa el cursor dentro del bloque Base y ejecuta **Crear un registro para la Base actual** para añadir un registro vacío.
 
 El PNG tiene un límite de 8192 píxeles por lado y 16 megapíxeles en total. Si no cabe toda la tabla, no se crea una imagen recortada. Al convertir a Base se crean notas de registro y un archivo `_promotion.json`. Restaurar la tabla original no incorpora cambios posteriores de Base ni elimina las notas creadas.
 
@@ -165,14 +170,7 @@ Las imágenes y fuentes externas siguen las reglas de red de Obsidian y del tema
 <!-- section: development -->
 ## Desarrollo
 
-Usa Node 24.19.0 y npm 11.17.0. Instala las dependencias y ejecuta las comprobaciones:
-
-```bash
-npm ci
-npm run check
-```
-
-[Arquitectura](../architecture.md) · [Cómo contribuir](../../CONTRIBUTING.md) · [Historial de cambios](../../CHANGELOG.md)
+[Documentación para desarrolladores](../README.md) · [Cómo contribuir](../../CONTRIBUTING.md)
 
 <!-- section: support -->
 ## Ayuda

@@ -2,11 +2,17 @@
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Tiếng Việt](README.vi.md) · [العربية](README.ar.md)
 
-Hier finden Sie die wichtigsten Handgriffe und Einschränkungen. Details stehen in der [englischen](../../README.md) und [chinesischen Anleitung](README.zh-CN.md).
-
 Erweitert Markdown-Tabellen um verbundene Zellen, mehrere Kopfzeilen, Zeilenüberschriften und Tabellen ohne Spaltenüberschriften. Das Anzeigen einer Tabelle verändert den Markdown-Text nicht.
 
+Hier finden Sie die wichtigsten Handgriffe und Einschränkungen. Details stehen in der [englischen](../../README.md) und [chinesischen Anleitung](README.zh-CN.md).
+
 [Installation](#st-installation) · [Verwendung](#st-usage)
+
+## Erste Tabelle
+
+1. Setzen Sie den Cursor ohne Textauswahl auf eine leere Zeile. Führen Sie in der Befehlspalette **Strukturtabelle einfügen** aus, um eine Beispieltabelle einzufügen.
+2. Bewegen Sie den Cursor in der Live-Vorschau aus der Tabelle oder wechseln Sie in die Leseansicht, um die verbundenen Zellen zu sehen.
+3. Klicken Sie in der Live-Vorschau auf eine Zelle oder tippen Sie auf einem Touchscreen zweimal darauf. Geben Sie Text ein. Enter speichert, Escape verwirft die Änderung.
 
 ## Screenshots
 
@@ -49,7 +55,8 @@ Benötigt Obsidian 1.12.7 oder neuer. Unterstützt Desktop und Android. Für die
 
 `<`, `^` und `||` sind zusätzliche Markdown-Syntax und werden in anderen Editoren möglicherweise anders angezeigt. Für Advanced Tables zuerst „Tabellenquelltext bearbeiten“ wählen und nach externem Sortieren Inhalt und Verbindungen prüfen.
 
-### Zur Tabellenkompatibilität – eine Erklärung und Entschuldigung
+<details>
+<summary>Zur Tabellenkompatibilität – eine Erklärung und Entschuldigung</summary>
 
 *2026-10-31*
 
@@ -58,6 +65,8 @@ Wie [Number Suite](https://github.com/ZHYX91/obsidian-number-suite) entstand Str
 Die ursprünglichen Erweiterungen für Tabellen ohne Spaltenüberschriften und für Zeilenüberschriften entsprechen nicht dem GFM-Tabellenformat. Manche Markdown-Editoren erkennen oder zeigen diese Tabellen deshalb nicht richtig an. Das war ein Fehler in meinem Entwurf. Für Schwierigkeiten beim Lesen, Teilen und Übertragen von Notizen möchte ich mich entschuldigen.
 
 Um das zu verbessern, können Tabellen nun zwischen Markdown und HTML umgewandelt werden. Erweiterte Markdown-Tabellen lassen sich mit komplexen Überschriften und verbundenen Zellen nach HTML übertragen; unterstützte HTML-Tabellen können wieder Markdown werden. Wo gewöhnliches GFM ausreicht, wird es verwendet, sonst die bestehenden Erweiterungen. Vor dem Ersetzen können Quelltext und mögliche inhaltliche oder optische Unterschiede geprüft werden.
+
+</details>
 
 <a id="st-installation"></a>
 
@@ -77,8 +86,6 @@ Zur manuellen Installation `structural-tables-<version>.zip` nach `Vault/.obsidi
 <!-- section: usage -->
 ## Verwendung
 
-Setzen Sie den Cursor ohne Textauswahl auf eine leere Zeile und führen Sie **Strukturtabelle einfügen** aus der Befehlspalette aus. Der Befehl fügt direkt ein Beispiel ein. Bewegen Sie den Cursor in der Live-Vorschau aus der Tabelle oder wechseln Sie in die Leseansicht. Das folgende Beispiel hat dieselbe Struktur und lässt sich anpassen:
-
 ```markdown
 | Region | Umsatz | < |
 | Quartal | Q1 | Q2 |
@@ -95,14 +102,6 @@ In der Live-Vorschau eine Zelle anklicken. Enter speichert und wechselt, Shift+E
 
 Delete/Backspace leert bei einer Rasterauswahl nur den Zellinhalt. Für Zeilen-, Spalten- oder Tabellenlöschung das Kontextmenü verwenden. Ausdrückliche Änderungen lassen sich rückgängig machen.
 
-Bereiche lassen sich kopieren und ausschneiden. Zum Einfügen wählen Sie entweder ein Zielrechteck mit gleicher Verbindungsstruktur oder eine einzelne unverbundene Zelle als linke obere Ecke. Bei einer einzelnen Zielzelle kann die Tabelle nach rechts und unten wachsen. Bestehende Verbindungen dürfen nur vollständig innerhalb des Zielrechtecks überschrieben werden. Auf Mobilgeräten gehen die gespeicherten Verbindungsdaten nach einem Neustart oder Wechsel des Zwischenablageninhalts verloren.
-
-Auf dem Desktop können Sie die komplette Tabelle als PNG prüfen, kopieren und speichern. Ungespeicherte Zellbearbeitungen fehlen im Bild. Auf Mobilgeräten steht der PNG-Export nicht zur Verfügung.
-
-Speichern Sie die Notiz und verschieben Sie die Tabelle aus Listen oder Zitaten. Überschriften werden zu Eigenschaften. Teilen Sie verbundene Datenzellen vor der Umwandlung. Beim Wiederherstellen bleiben die erzeugten Datensatznotizen erhalten.
-
-Enthält der Datenbereich verbundene Zellen, müssen Sie diese vor der Base-Umwandlung trennen. Danach können Sie den Cursor in den Base-Block setzen und mit **Datensatz für die aktuelle Base erstellen** einen leeren Datensatz anlegen.
-
 ### Normale Markdown-Tabellen
 
 Normale GFM-Tabellen werden zunächst mit Obsidians eigenem Editor bearbeitet. Erst die Option „Gewöhnliche Markdown-Tabellen übernehmen“ aktiviert die Bedienelemente dieses Plugins. Wenn eine Datenzeile mehr Quellzellen als die Kopfzeile enthält, können unsichtbare Inhalte vorhanden sein. Bearbeiten Sie diese erst über „Tabellenquelltext bearbeiten“, statt sie stillschweigend zu verlieren.
@@ -112,6 +111,8 @@ Normale GFM-Tabellen werden zunächst mit Obsidians eigenem Editor bearbeitet. E
 Shift+Enter fügt einen sichtbaren Zeilenumbruch ein, der als unterstütztes `<br>` gespeichert wird. Ein nicht maskiertes `|` innerhalb einer Formel kann wie ein Tabellentrenner wirken. In diesem Fall bleibt der Entwurf erhalten und das Speichern wird abgelehnt. Verwenden Sie je nach Bedeutung die TeX-Befehle `\lvert`, `\rvert` oder `\mid`.
 
 ### Einfügen und Kopieren
+
+Wählen Sie beim Einfügen kopierter oder ausgeschnittener Zellen einen Bereich mit denselben Zellverbindungen oder eine einzelne unverbundene Startzelle. Bei einer Startzelle wächst die Tabelle bei Bedarf. Reicht eine Verbindung über den Zielbereich hinaus, wird das Einfügen abgebrochen. Einmal Rückgängig nimmt die Änderung zurück. Auf Mobilgeräten bleibt die kopierte Struktur nur bis zum nächsten Wechsel des Zwischenablageninhalts oder Neustart erhalten.
 
 HTML-Tabellen werden nur dann in Markdown umgewandelt, wenn die Zellstruktur sicher übernommen werden kann. Bei schwierigen Formatierungen wird gegebenenfalls der vollständige Klartext eingefügt oder Obsidians normale Einfügefunktion verwendet. Klartext bewahrt weder Zellverbindungen noch Formatierung. Nach einer Umwandlung in gewöhnliches GFM sollten Sie das Ergebnis im Zielprogramm prüfen.
 
@@ -126,6 +127,10 @@ Verbundene Zellen werden getrennt. Ihr Inhalt wird an jeder zuvor überdeckten P
 Wechseln Sie zwischen Ergebnisvorschau und Markdown-Quelltext. Sie können das Ergebnis kopieren oder die ursprüngliche Tabelle ersetzen; in der Leseansicht ist nur das Kopieren möglich. Ein Ersetzen lässt sich mit einem Undo rückgängig machen. Schließen allein ändert nichts. Beenden Sie zuvor offene Zellenbearbeitungen. Wenn sich die Tabelle oder Datei geändert hat, öffnen Sie die Vorschau erneut. Der direkte GFM-Kopierbefehl nutzt die empfohlene Ausrichtung.
 
 ### PNG-Grenzen und Base-Wiederherstellung
+
+Auf dem Desktop können Sie die komplette Tabelle als PNG prüfen, kopieren und speichern. Ungespeicherte Zellbearbeitungen fehlen im Bild. Auf Mobilgeräten steht der PNG-Export nicht zur Verfügung.
+
+Speichern Sie die Notiz und verschieben Sie die Tabelle aus Listen oder Zitaten. Überschriften werden zu Eigenschaften. Teilen Sie verbundene Datenzellen vor der Umwandlung. Beim Wiederherstellen bleiben die erzeugten Datensatznotizen erhalten. Danach können Sie den Cursor in den Base-Block setzen und mit **Datensatz für die aktuelle Base erstellen** einen leeren Datensatz anlegen.
 
 PNG-Bilder sind auf 8192 Pixel je Seite und 16 Megapixel begrenzt. Wenn nicht die ganze Tabelle erfasst werden kann, entsteht kein beschnittenes Bild. Die Base-Umwandlung erstellt Datensatznotizen und die Datei `_promotion.json`. Die Wiederherstellung setzt die ursprüngliche Tabelle zurück, übernimmt keine späteren Base-Änderungen und löscht die erzeugten Notizen nicht.
 
@@ -165,14 +170,7 @@ Externe Bilder und Schriftarten unterliegen den Netzwerkeinstellungen von Obsidi
 <!-- section: development -->
 ## Entwicklung
 
-Verwenden Sie Node 24.19.0 und npm 11.17.0. Abhängigkeiten installieren und Prüfungen ausführen:
-
-```bash
-npm ci
-npm run check
-```
-
-[Architektur](../architecture.md) · [Mitwirken](../../CONTRIBUTING.md) · [Änderungen](../../CHANGELOG.md)
+[Entwicklerdokumentation](../README.md) · [Mitwirken](../../CONTRIBUTING.md)
 
 <!-- section: support -->
 ## Hilfe

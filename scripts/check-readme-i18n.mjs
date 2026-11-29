@@ -90,7 +90,7 @@ for (const localeId of declaredLocaleIds) {
   const source = path === englishPath ? english : path === chinesePath
     ? chinese : await readFile(path, "utf8");
   const catalog = await readFile(`src/config/locales/${localeId}.ts`, "utf8");
-  for (const key of ["command.createBaseRecord", "command.validate", "command.recoverDrafts", "command.convertHtmlTable", "command.convertMarkdownTable"]) {
+  for (const key of ["command.insert", "command.createBaseRecord", "command.validate", "command.recoverDrafts", "command.convertHtmlTable", "command.convertMarkdownTable"]) {
     const match = catalog.match(new RegExp(`"${key.replaceAll(".", "\\.")}"\\s*:\\s*"([^"]+)"`, "u"));
     assert.ok(match?.[1], `Missing ${key} from ${localeId} catalog`);
     assert.ok(source.includes(`**${match[1]}**`),

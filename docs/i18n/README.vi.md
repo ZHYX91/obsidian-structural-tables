@@ -2,11 +2,17 @@
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Tiếng Việt](README.vi.md) · [العربية](README.ar.md)
 
-Trang này hướng dẫn những thao tác thường dùng và các giới hạn cần lưu ý. Trường hợp nâng cao được giải thích trong bản [tiếng Anh](../../README.md) và [tiếng Trung giản thể](README.zh-CN.md).
-
 Thêm ô gộp, nhiều hàng tiêu đề cột, tiêu đề hàng và bảng không có tiêu đề cột vào bảng Markdown. Chỉ xem bảng sẽ không viết lại nội dung Markdown của ghi chú.
 
+Trang này hướng dẫn những thao tác thường dùng và các giới hạn cần lưu ý. Trường hợp nâng cao được giải thích trong bản [tiếng Anh](../../README.md) và [tiếng Trung giản thể](README.zh-CN.md).
+
 [Cài đặt](#st-installation) · [Cách sử dụng](#st-usage)
+
+## Tạo bảng đầu tiên
+
+1. Đặt con trỏ ở một dòng trống và không chọn văn bản. Chạy **Chèn bảng có cấu trúc** từ bảng lệnh để chèn bảng mẫu.
+2. Trong chế độ xem trước trực tiếp, di chuyển con trỏ ra ngoài bảng hoặc chuyển sang chế độ đọc để xem các ô đã gộp.
+3. Trong chế độ xem trước trực tiếp, nhấp vào ô trên máy tính hoặc chạm hai lần trên màn hình cảm ứng. Nhập nội dung, nhấn Enter để lưu hoặc Escape để hủy.
 
 ## Ảnh chụp màn hình
 
@@ -49,7 +55,8 @@ Cần Obsidian 1.12.7 trở lên. Hỗ trợ máy tính và Android. Muốn chuy
 
 `<`, `^` và `||` là cú pháp mở rộng nên các trình chỉnh sửa Markdown khác có thể hiển thị bảng gộp khác đi. Khi dùng Advanced Tables, chọn “Sửa mã Markdown của bảng” rồi kiểm tra lại dữ liệu sau khi sắp xếp bằng công cụ khác.
 
-### Lưu ý và lời xin lỗi về khả năng tương thích của bảng
+<details>
+<summary>Lưu ý và lời xin lỗi về khả năng tương thích của bảng</summary>
 
 *2026-10-31*
 
@@ -58,6 +65,8 @@ Cũng như [Number Suite](https://github.com/ZHYX91/obsidian-number-suite), Stru
 Cú pháp cũ cho bảng không có tiêu đề cột và cho tiêu đề hàng không tuân theo cấu trúc bảng GFM. Vì thế, một số trình soạn thảo không nhận diện hoặc hiển thị bảng đúng cách. Đây là thiếu sót của tôi khi thiết kế. Tôi xin lỗi vì sự bất tiện khi đọc, chia sẻ hoặc chuyển ghi chú.
 
 Để cải thiện, plugin đã thêm khả năng chuyển bảng giữa Markdown và HTML theo cả hai chiều. Bảng Markdown mở rộng có thể chuyển thành HTML mà giữ tiêu đề phức tạp và ô gộp; bảng HTML được hỗ trợ có thể chuyển lại thành Markdown. Khi GFM thông thường đủ biểu đạt, plugin sẽ dùng GFM; chỉ dùng cú pháp mở rộng cũ khi cần. Bạn có thể xem trước mã nguồn và những khác biệt về nội dung hay định dạng trước khi thay thế.
+
+</details>
 
 <a id="st-installation"></a>
 
@@ -77,8 +86,6 @@ Trong Obsidian, mở “Cài đặt → Plugin cộng đồng → Duyệt”, t�
 <!-- section: usage -->
 ## Cách sử dụng
 
-Đặt con trỏ trên một dòng trống, không chọn văn bản, rồi chạy **Chèn bảng có cấu trúc** trong bảng lệnh. Lệnh chèn ngay một bảng mẫu. Di chuyển con trỏ ra ngoài bảng trong chế độ xem trước trực tiếp hoặc chuyển sang chế độ đọc để xem kết quả. Bạn có thể sửa nội dung ví dụ cùng cấu trúc dưới đây:
-
 ```markdown
 | Khu vực | Doanh số | < |
 | Quý | Q1 | Q2 |
@@ -95,14 +102,6 @@ Nhấp vào ô trong bản xem trước để sửa. Enter lưu và chuyển ô,
 
 Khi chọn một vùng ô, Delete/Backspace chỉ xóa nội dung, không xóa hàng, cột hay cấu trúc gộp. Dùng menu chuột phải để xóa hàng, cột hoặc bảng; có thể hoàn tác bằng Undo.
 
-Có thể sao chép, cắt và dán vùng ô khi bố cục gộp vẫn được giữ nguyên. Trên điện thoại, việc khởi động lại hoặc thay đổi bộ nhớ tạm sẽ làm mất thông tin gộp của lần sao chép trước.
-
-Trên máy tính có thể xem trước, sao chép hoặc lưu PNG của toàn bộ bảng. Các thay đổi ô chưa lưu không nằm trong ảnh. Di động không hỗ trợ xuất PNG.
-
-Lưu ghi chú và đưa bảng ra ngoài danh sách hoặc trích dẫn. Tiêu đề sẽ trở thành thuộc tính. Hãy tách các ô dữ liệu đã gộp trước khi chuyển sang Base. Khi khôi phục bảng, các ghi chú bản ghi đã tạo vẫn được giữ lại.
-
-Hãy tách các ô gộp trong vùng dữ liệu trước khi chuyển bảng thành Base. Sau khi chuyển, đặt con trỏ trong khối Base và chạy **Tạo bản ghi trong Base hiện tại** để thêm một bản ghi trống.
-
 ### Bảng Markdown thông thường
 
 Theo mặc định, bảng GFM thông thường sử dụng trình chỉnh sửa bảng của Obsidian. Bật “Chỉnh sửa cả bảng Markdown thông thường” để dùng các điều khiển của Structural Tables. Nếu một hàng dữ liệu có nhiều ô trong mã nguồn hơn số cột tiêu đề, một số nội dung có thể bị ẩn. Hãy chọn “Sửa mã Markdown của bảng” và xử lý các ô đó trước khi sửa cấu trúc.
@@ -112,6 +111,8 @@ Theo mặc định, bảng GFM thông thường sử dụng trình chỉnh sửa
 Shift+Enter chèn ngắt dòng khi hiển thị, được lưu bằng cách viết `<br>` được hỗ trợ. Ký hiệu `|` chưa thoát trong công thức có thể bị hiểu thành dấu phân cách cột. Khi đó, plugin giữ nội dung đang sửa và từ chối lưu không an toàn. Hãy dùng lệnh TeX `\lvert`, `\rvert` hoặc `\mid` tùy theo ý nghĩa.
 
 ### Dán và sao chép
+
+Để dán các ô đã sao chép hoặc cắt, hãy chọn vùng có cùng cách gộp ô hoặc chỉ chọn một ô chưa gộp làm điểm bắt đầu. Nếu chọn một ô, bảng có thể mở rộng khi cần. Thao tác dán sẽ dừng nếu một ô gộp vượt ra ngoài vùng đích. Có thể hoàn tác trong một bước. Trên thiết bị di động, việc đổi nội dung bảng nhớ tạm hoặc khởi động lại phần bổ trợ hay Obsidian sẽ làm mất thông tin gộp ô đã sao chép.
 
 Plugin chỉ chuyển bảng HTML sang Markdown khi có thể giữ cấu trúc ô an toàn. Nếu không thể bảo toàn định dạng, nó có thể dán toàn bộ văn bản thuần thay thế hoặc để Obsidian xử lý thao tác dán. Văn bản thuần không giữ ô gộp hay kiểu chữ. Hãy kiểm tra cách hiển thị trong ứng dụng đích sau khi chuyển sang GFM thông thường.
 
@@ -126,6 +127,10 @@ Các ô đã gộp được tách ra. Nội dung của chúng được lặp l�
 Chuyển giữa bản xem trước kết quả và mã nguồn Markdown, rồi sao chép kết quả hiện tại hoặc thay thế bảng gốc. Chế độ đọc chỉ cho phép sao chép. Việc thay thế là một thay đổi duy nhất và có thể phục hồi bằng một lần Hoàn tác; đóng cửa sổ không sửa mã nguồn. Hãy hoàn tất việc sửa ô trước. Nếu bảng hoặc tệp gốc thay đổi, hãy mở lại bản xem trước. Lệnh sao chép nhanh sang GFM dùng hướng được khuyên dùng.
 
 ### Giới hạn PNG và khôi phục Base
+
+Trên máy tính có thể xem trước, sao chép hoặc lưu PNG của toàn bộ bảng. Các thay đổi ô chưa lưu không nằm trong ảnh. Di động không hỗ trợ xuất PNG.
+
+Lưu ghi chú và đưa bảng ra ngoài danh sách hoặc trích dẫn. Tiêu đề sẽ trở thành thuộc tính. Hãy tách các ô dữ liệu đã gộp trước khi chuyển sang Base. Khi khôi phục bảng, các ghi chú bản ghi đã tạo vẫn được giữ lại. Sau khi chuyển, đặt con trỏ trong khối Base và chạy **Tạo bản ghi trong Base hiện tại** để thêm một bản ghi trống.
 
 Ảnh PNG bị giới hạn 8192 pixel cho mỗi chiều hoặc tổng cộng 16 triệu pixel. Nếu không thể chụp đủ bảng, plugin không tạo ảnh bị cắt. Chuyển sang Base sẽ tạo các ghi chú bản ghi và tệp `_promotion.json` để khôi phục. Khôi phục bảng gốc không đưa các sửa đổi Base sau đó vào bảng và không xóa ghi chú đã tạo.
 
@@ -165,14 +170,7 @@ Hình ảnh và phông chữ trên mạng vẫn tuân theo hoạt động mạng
 <!-- section: development -->
 ## Phát triển
 
-Sử dụng Node 24.19.0 và npm 11.17.0. Cài đặt các gói phụ thuộc và chạy kiểm tra:
-
-```bash
-npm ci
-npm run check
-```
-
-[Kiến trúc](../architecture.md) · [Hướng dẫn đóng góp](../../CONTRIBUTING.md) · [Lịch sử thay đổi](../../CHANGELOG.md)
+[Tài liệu phát triển](../README.md) · [Hướng dẫn đóng góp](../../CONTRIBUTING.md)
 
 <!-- section: support -->
 ## Hỗ trợ

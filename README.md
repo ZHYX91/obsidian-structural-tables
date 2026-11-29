@@ -8,6 +8,12 @@ Edit cells and rearrange tables in Live Preview, or read them without controls i
 
 [Installation](#st-installation) · [Usage](#st-usage)
 
+## Quick start
+
+1. Put the cursor on a blank line in a note, with no text selected. In the command palette, run **Insert structural table** to insert a sample table.
+2. Move the cursor outside the table in Live Preview, or switch to Reading view to see the merged cells.
+3. In Live Preview, click a cell on desktop or double-tap it on a touchscreen. Type a value, then press Enter to save or Escape to cancel.
+
 ## Screenshots
 
 ### Three-line table in Reading view
@@ -50,11 +56,14 @@ The Appearance image uses the actual settings and table components in a browser 
 
 Structural Tables requires Obsidian 1.12.7 or later and supports desktop Obsidian and Android. Converting a table to a Base also requires Obsidian's Bases core plugin.
 
+Other Markdown editors may not display headerless tables or row headers correctly. To share the layout, copy the table as HTML.
+
 Inside a Structural Table, exact `<`, `^`, and delimiter `||` tokens have special meanings. If another enabled table plugin is known to use the same syntax, Structural Tables shows a one-time conflict warning.
 
 For Advanced Tables, FakeLink, and Markdown-based image exporters, see the [compatibility notes](https://github.com/ZHYX91/obsidian-structural-tables/blob/main/docs/compatibility.md). They cover the source-editing handoff, third-party sorting risks, and the Obsidian 1.13.7 separate-window workaround.
 
-### A note on table compatibility and an apology
+<details>
+<summary>A note on table compatibility and an apology</summary>
 
 *2026-10-31*
 
@@ -63,6 +72,8 @@ Like [Number Suite](https://github.com/ZHYX91/obsidian-number-suite), Structural
 The original syntax for tables without column headers and for row headers does not follow GFM's table structure. As a result, some Markdown editors cannot recognize or display those tables correctly. That was an oversight in my design. I'm sorry for the difficulties this has caused when reading, sharing, or moving notes.
 
 To address this, Structural Tables now offers conversion between Markdown and HTML tables. You can convert an extended Markdown table to HTML while keeping complex headers and merged cells, or convert a supported HTML table back to Markdown. When ordinary GFM can represent the structure, the converter uses it; otherwise it uses the existing Structural Tables markers. You can review the source and any content or formatting differences before replacing the table.
+
+</details>
 
 <a id="st-installation"></a>
 
@@ -86,13 +97,6 @@ For manual installation, download `structural-tables-<version>.zip` from the [la
 - **Share with Word or another app:** use the whole-table HTML copy command; PNG export is available on desktop.
 - **Need ordinary Markdown:** preview a plain GFM conversion before copying or replacing the table. Merges and extra header roles will be flattened.
 - **Need an Obsidian Base:** save the note and move any nested table to the top level, then review the conversion preview.
-
-### Quick start
-
-1. Place the cursor on an empty line with no text selected. Run **Insert structural table** from the command palette to insert a working example. This command writes the example at the cursor; it does not open a dialog.
-2. Put `<` in a cell to merge with the previous source column, `^` to merge upward, or adjacent `||` in the delimiter row to mark row-header columns.
-3. Move the source cursor outside the table in Live Preview, or switch to Reading view, to see the layout.
-4. Click a rendered cell in Live Preview to edit it, or right-click and choose **Edit table source** to return to Markdown.
 
 Use the **+** controls, row/column handles, and context menu for structural changes. To import a supported HTML table, paste it into the note's Markdown editor. Reading view remains display-only.
 
@@ -232,7 +236,7 @@ Images use a fixed 2× scale and stop at 8192 pixels per side or 16 megapixels. 
 
 ### Convert to Base
 
-Save the note and move a nested table to the top level before converting it to a Base. The preview shows the target folder, generated record notes, Property names, and any table structure that will be flattened.
+Save the note, move any nested table to the top level, and split merged cells in the data area before converting to a Base. The preview shows the target folder, generated record notes, Property names, and any table structure that will be flattened.
 
 New records are created under `<note-folder>/_structural-table-records/<table-id>/` by default. That folder is only the initial creation location: moving or renaming a record note does not remove it from the Base. The `structural-tables` list Property keeps the association.
 
@@ -257,9 +261,9 @@ Choose **Follow Obsidian** or select one of twelve interface languages: English,
 - **Views**: Reading view, Live Preview, diagnostics, and the default-off **Take over ordinary Markdown tables** option.
 - **Appearance**: Follow theme, Grid, or Three-line table; table width/alignment; comfortable or compact spacing; optional alternating rows.
 
-**Follow theme** leaves borders, header colors, and typography to the active Obsidian theme, including the outer edges of tables without column headers. **Grid** gives semantic headers a consistent header band, with slightly thicker single lines below the complete column-header area and along the row-header divider declared by `||`. Both boundaries remain visible even before data rows are added. These lines follow merged-cell edges; tables without headers keep a uniform grid. **Three-line table** uses top and bottom rules plus one rule below the complete column-header area, with no vertical body rules. A headerless Three-line table naturally has only the top and bottom rules.
+Choose **Follow theme** to keep the theme’s borders and header colors, **Grid** for visible cell borders, or **Three-line table** for horizontal rules around the table and below its column headers.
 
-**Style and shading** groups the style and alternating-row controls; **Layout and spacing** groups width/alignment and density. The sample below updates immediately, so you can compare settings before returning to your note. It uses fixed local text and neither reads nor edits a note. Settings still apply to rendered tables throughout the Vault and are saved automatically.
+The sample updates as you change the settings. Your choices are saved automatically and apply to rendered tables throughout the vault.
 
 Appearance settings affect only rendering; they never change Markdown.
 
@@ -284,24 +288,7 @@ Simply rendering a table never changes its Markdown. Edits and menu commands are
 <!-- section: development -->
 ## Development
 
-Use Node 24.19.0 and npm 11.17.0.
-
-```bash
-npm ci
-npm run check
-```
-
-Run `npm run test:browser -- /path/to/chromium` for the separate browser gate used by CI. It requires an installed Chromium and a loadable local font; the [testing strategy](https://github.com/ZHYX91/obsidian-structural-tables/blob/main/docs/testing-strategy.md#browser-fixtures) explains focused suites and retained diagnostics. These local fixtures do not run Obsidian.
-
-Developer references:
-
-- [Product requirements](https://github.com/ZHYX91/obsidian-structural-tables/blob/main/docs/product-requirements.md)
-- [UX specification](https://github.com/ZHYX91/obsidian-structural-tables/blob/main/docs/ux-spec.md)
-- [Architecture](https://github.com/ZHYX91/obsidian-structural-tables/blob/main/docs/architecture.md)
-- [Testing strategy](https://github.com/ZHYX91/obsidian-structural-tables/blob/main/docs/testing-strategy.md)
-- [Changelog](https://github.com/ZHYX91/obsidian-structural-tables/blob/main/CHANGELOG.md)
-- [Contributing guide](https://github.com/ZHYX91/obsidian-structural-tables/blob/main/CONTRIBUTING.md)
-- [Security policy](https://github.com/ZHYX91/obsidian-structural-tables/blob/main/SECURITY.md)
+[Developer documentation](https://github.com/ZHYX91/obsidian-structural-tables/blob/main/docs/README.md) · [Contributing](https://github.com/ZHYX91/obsidian-structural-tables/blob/main/CONTRIBUTING.md)
 
 <!-- section: support -->
 ## Support

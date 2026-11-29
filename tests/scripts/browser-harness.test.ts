@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 // @ts-expect-error The browser test transport is plain ESM.
-import { ensureVisiblePage, waitForDevToolsPort } from "../../scripts/browser-harness-runner.mjs";
+import { ensureVisiblePage, waitForDevToolsPort, waitForFixturePage } from "../../scripts/browser-harness-runner.mjs";
 
 const endpoint = "/devtools/browser/12345678-abcd-1234-abcd-1234567890ab";
 
@@ -104,5 +104,29 @@ describe("Chromium debugging endpoint readiness", () => {
       .rejects.toThrow("Chromium exited before opening CDP. launch diagnostics");
     expect(readPortFile).toHaveBeenCalledTimes(1);
     expect(wait).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Chromium fixture page discovery", () => {
+  const page = { type: "page", url: "about:blank", webSocketDebuggerUrl: "ws://127.0.0.1/devtools/page/test" };
+
+  it("waits through a refused connection and an initial list without the fixture page", async () => {
+    const listPages = vi.fn().mockRejectedValueOnce(new Error("ECONNREFUSED"))
+      .mockResolvedValueOnce([{ ...page, type: "worker" }]).mockResolvedValueOnce([page]);
+    const wait = vi.fn().mockResolvedValue(undefined);
+    await expect(waitForFixturePage({ listPages, assertRunning: vi.fn(), wait })).resolves.toBe(page);
+    expect(wait).toHaveBeenCalledTimes(2);
+  });
+
+  it("retains the last startup error at the deadline", async () => {
+    const listPages = vi.fn().mockRejectedValue(Object.assign(new TypeError("fetch failed"), { cause: new Error("ECONNREFUSED") }));
+    await expect(waitForFixturePage({ listPages, assertRunning: vi.fn(), timeoutMs: 0 })).rejects.toThrow(/ECONNREFUSED/u);
+  });
+
+  it("stops polling if the browser exits", async () => {
+    const listPages = vi.fn();
+    const assertRunning = () => { throw new Error("Browser exited"); };
+    await expect(waitForFixturePage({ listPages, assertRunning })).rejects.toThrow("Browser exited");
+    expect(listPages).not.toHaveBeenCalled();
   });
 });

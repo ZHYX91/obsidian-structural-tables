@@ -64,7 +64,7 @@
 
 *2026-10-31*
 
-和 [Number Suite](https://github.com/ZHYX91/obsidian-number-suite) 一樣，Structural Tables 起初也是我為了在 Obsidian 處理論文相關的小眾需求而做的小工具。我實際用到的 LaTeX 功能不多，便想透過少量 Markdown 語法擴充來代替其中一部分。早期主要按照自己的使用方式設計，沒有充分考慮其他使用者的需求，以及筆記在其他 Markdown 編輯器中的相容性。
+和 [Number Suite](https://github.com/ZHYX91/obsidian-number-suite/blob/main/docs/i18n/README.zh-TW.md) 一樣，Structural Tables 起初也是我為了在 Obsidian 處理論文相關的小眾需求而做的小工具。我實際用到的 LaTeX 功能不多，便想透過少量 Markdown 語法擴充來代替其中一部分。早期主要按照自己的使用方式設計，沒有充分考慮其他使用者的需求，以及筆記在其他 Markdown 編輯器中的相容性。
 
 原本沒有欄標題、列標題等擴充寫法不符合 GFM 的表格結構，導致部分 Markdown 編輯器無法正確辨識或顯示。這是我設計時考慮不周。對於閱讀、分享或搬移筆記時造成的不便，我很抱歉。
 
@@ -155,7 +155,7 @@ PNG 匯出上限為單邊 8192 像素或 1600 萬像素；如果完整內容無�
 
 「線條與底色」和「配置與間距」分組下方有即時更新的外觀範例。範例使用固定文字，不讀取或編輯筆記；設定會套用到全庫的表格顯示並自動儲存。
 
-合併儲存格與多列欄標題使用額外的 Markdown 語法，一般轉換工具可能無法辨識。[DocWen Assistant](https://github.com/ZHYX91/obsidian-docwen-assistant) 與另行安裝的本機 DocWen 應用程式可將支援的表格轉換至 Word。在 DocWen 設定中開啟「解析 Markdown」，啟用 Structural Tables 輸入擴充功能，再用 DocWen Assistant 將筆記匯出為 DOCX。在 DocWen 設定中開啟「產生 Markdown」，啟用 Structural Tables 輸出擴充功能，再將 DOCX 轉為 Markdown。這項搭配 DocWen Assistant 的轉換功能可在 Windows 和 Linux 電腦上使用。
+合併儲存格與多列欄標題使用額外的 Markdown 語法，一般轉換工具可能無法辨識。[DocWen Assistant](https://github.com/ZHYX91/obsidian-docwen-assistant/blob/main/docs/i18n/README.zh-TW.md) 與另行安裝的本機 DocWen 應用程式可將支援的表格轉換至 Word。在 DocWen 設定中開啟「解析 Markdown」，啟用 Structural Tables 輸入擴充功能，再用 DocWen Assistant 將筆記匯出為 DOCX。在 DocWen 設定中開啟「產生 Markdown」，啟用 Structural Tables 輸出擴充功能，再將 DOCX 轉為 Markdown。這項搭配 DocWen Assistant 的轉換功能可在 Windows 和 Linux 電腦上使用。
 
 <!-- section: limitations -->
 ## 限制

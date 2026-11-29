@@ -71,7 +71,7 @@ Structural Tables 要求 Obsidian 1.12.7 或更高版本，支持桌面版 Obsid
 
 *2026-10-31*
 
-与 [Number Suite](https://github.com/ZHYX91/obsidian-number-suite) 一样，Structural Tables 最初也是我为了方便自己在 Obsidian 中处理论文相关的小众需求而设计的小工具。由于我实际用到的 LaTeX 功能很少，所以希望通过少量 Markdown 语法扩展来代替其中一部分。早期设计主要围绕我自己的使用场景，没有充分考虑其他用户的需求，以及笔记在其他 Markdown 编辑器中的兼容性。
+与 [Number Suite](https://github.com/ZHYX91/obsidian-number-suite/blob/main/docs/i18n/README.zh-CN.md) 一样，Structural Tables 最初也是我为了方便自己在 Obsidian 中处理论文相关的小众需求而设计的小工具。由于我实际用到的 LaTeX 功能很少，所以希望通过少量 Markdown 语法扩展来代替其中一部分。早期设计主要围绕我自己的使用场景，没有充分考虑其他用户的需求，以及笔记在其他 Markdown 编辑器中的兼容性。
 
 原有的无列表头、行表头等扩展写法不符合 GFM 的表格结构要求，导致部分 Markdown 编辑器无法正确识别或渲染这些表格。这是我在设计时考虑不周造成的。对于因此给大家带来的阅读、分享和迁移上的不便，我很抱歉。
 
@@ -213,7 +213,7 @@ Shift+Enter 可在单元格内换行，源码写成 `<br>`。公式中单独的�
 
 外观设置只影响显示，不会修改 Markdown。
 
-**导出 Word 文档：** 本插件用扩展 Markdown 语法保存合并单元格和复杂表头。需要转换 DOCX 时，可以使用 [DocWen Assistant](https://github.com/ZHYX91/obsidian-docwen-assistant) 搭配另行安装的本机 DocWen，并在 **DocWen → 设置 → 解析 Markdown**中开启 **Structural Tables 输入扩展**；如果还需要从 Word 转回结构化 Markdown，则在 **设置 → 生成 Markdown**开启相应的输出扩展。这项可选的 Assistant 工作流支持 Windows 和 Linux，不支持 macOS 或移动端。
+**导出 Word 文档：** 本插件用扩展 Markdown 语法保存合并单元格和复杂表头。需要转换 DOCX 时，可以使用 [DocWen Assistant](https://github.com/ZHYX91/obsidian-docwen-assistant/blob/main/docs/i18n/README.zh-CN.md) 搭配另行安装的本机 DocWen，并在 **DocWen → 设置 → 解析 Markdown**中开启 **Structural Tables 输入扩展**；如果还需要从 Word 转回结构化 Markdown，则在 **设置 → 生成 Markdown**开启相应的输出扩展。这项可选的 Assistant 工作流支持 Windows 和 Linux，不支持 macOS 或移动端。
 
 <!-- section: limitations -->
 ## 局限

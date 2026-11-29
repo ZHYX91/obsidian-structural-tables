@@ -64,7 +64,7 @@ import { replaceTableSource } from "../editor/table-replacement";
 import { copyText, replaceSelectionFromClipboardTable } from "../editor/table-interchange";
 import { selectedStructuralTableCells } from "../editor/table-selection";
 import { StructuralTableReadingProcessor } from "../reading/table-postprocessor";
-import { attachedEditorContext, editorTableContext, editorTableDirection } from "../editor/editor-view-context";
+import { attachedEditorContext, editorTableContext, editorTableDirection, markdownViewForEditor } from "../editor/editor-view-context";
 import { StructuralTablesSettingTab } from "./settings-tab";
 import type { SettingsSaveStatus } from "./settings-save-coordinator";
 import { SettingsPersistenceSession } from "./settings-persistence-session";
@@ -712,8 +712,10 @@ export class StructuralTablesPlugin extends Plugin {
       new Notice(current.table.diagnostics[0] === undefined ? t("operation.tableInvalid") : diagnosticNotice(t, current.table.diagnostics[0]));
       return;
     }
-    const ownerDocument = viewHint?.containerEl?.ownerDocument ?? (typeof activeDocument === "undefined" ? undefined : activeDocument);
-    const direction = format === "HTML" ? editorTableDirection(this.app, editor, current.table, viewHint) : "ltr";
+    const issuingView = viewHint ?? markdownViewForEditor(this.app, editor) ?? undefined;
+    const ownerDocument = issuingView?.containerEl?.ownerDocument
+      ?? (typeof activeDocument === "undefined" ? undefined : activeDocument);
+    const direction = format === "HTML" ? editorTableDirection(this.app, editor, current.table, issuingView) : "ltr";
     if (format === "HTML") {
       // A command deliberately copies its invocation snapshot; unlike a menu
       // target it does not follow or reject subsequent source edits.

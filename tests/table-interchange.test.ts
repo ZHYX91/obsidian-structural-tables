@@ -136,7 +136,8 @@ describe("HTML table clipboard import", () => {
   it.each([
     ['<ol start="4"><li>Inspect</li><li value="9">Approve</li></ol>', "4. Inspect\n9. Approve"],
     ["<ul><li>Inspect</li><li>Approve</li></ul>", "• Inspect\n• Approve"],
-  ])("preserves list markers from the complete clipboard text: %s", (list, text) => {
+    ["<dl><dt>Owner</dt><dd>Ada</dd><dt>Status</dt><dd>Open</dd></dl>", "Owner\nAda\nStatus\nOpen"],
+  ])("preserves list structure from the complete clipboard text: %s", (list, text) => {
     const cell = `<td>${list}</td>`;
     const html = "<table><tr><th>Steps</th><th>Owner</th></tr><tr>" + cell + "<td>Ada</td></tr></table>";
     const complete = "Steps\tOwner\n" + text + "\tAda";

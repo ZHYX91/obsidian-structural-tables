@@ -60,6 +60,7 @@ export async function renderTableClipboard(
   appearance: TableAppearance,
   direction: "ltr" | "rtl" = "ltr",
   isCurrent: () => boolean = () => true,
+  ownerDocument: Document = window.document,
 ): Promise<{ html: string; text: string }> {
   const document = new DOMParser().parseFromString(structuralTableToHtml(table, `st-${crypto.randomUUID()}`), "text/html");
   const output = document.querySelector("table")!;
@@ -78,7 +79,7 @@ export async function renderTableClipboard(
         if (cell.covered) continue;
         if (!isCurrent()) throw new Error("The table copy was cancelled.");
         const element = elements[index++]!;
-        const rendered = window.document.createElement("div");
+        const rendered = ownerDocument.createElement("div");
         await MarkdownRenderer.render(app, withCellReferences(cell.content, table.referenceDefinitions), rendered, sourcePath, component);
         if (!isCurrent()) throw new Error("The table copy was cancelled.");
         element.replaceChildren();

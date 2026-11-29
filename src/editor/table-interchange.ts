@@ -290,20 +290,31 @@ export function replaceSelectionFromClipboardTable(
   return result.kind;
 }
 
-export async function copyText(text: string): Promise<void> {
-  await navigator.clipboard.writeText(text);
+function clipboardWindow(ownerDocument?: Document) {
+  if (ownerDocument === undefined) {
+    return { navigator, Blob, ClipboardItem: typeof ClipboardItem === "undefined" ? undefined : ClipboardItem };
+  }
+  const owner = ownerDocument.defaultView;
+  if (owner === null || owner.closed) throw new Error("The clipboard window has closed.");
+  return owner;
+}
+
+export async function copyText(text: string, ownerDocument?: Document): Promise<void> {
+  await clipboardWindow(ownerDocument).navigator.clipboard.writeText(text);
 }
 
 export type HtmlClipboardMode = "html" | "plain";
 
-export async function copyHtml(html: string, text: string): Promise<HtmlClipboardMode> {
-  if (Platform.isMobileApp || typeof ClipboardItem === "undefined" || navigator.clipboard.write === undefined) {
-    await copyText(text);
+export async function copyHtml(html: string, text: string, ownerDocument?: Document): Promise<HtmlClipboardMode> {
+  const owner = clipboardWindow(ownerDocument);
+  const clipboard = owner.navigator.clipboard;
+  if (Platform.isMobileApp || typeof owner.ClipboardItem !== "function" || clipboard.write === undefined) {
+    await clipboard.writeText(text);
     return "plain";
   }
-  await navigator.clipboard.write([new ClipboardItem({
-    "text/html": new Blob([html], { type: "text/html" }),
-    "text/plain": new Blob([text], { type: "text/plain" }),
+  await clipboard.write([new owner.ClipboardItem({
+    "text/html": new owner.Blob([html], { type: "text/html" }),
+    "text/plain": new owner.Blob([text], { type: "text/plain" }),
   })]);
   return "html";
 }

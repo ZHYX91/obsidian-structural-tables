@@ -50,7 +50,7 @@ export function installReadingOutputMenu(app: App, wrapper: HTMLElement, table: 
     addTableHtmlCopyMenuItem(menu, t(), () => {
       const appearance = wrapper.dataset.appearance;
       void copyTableForWord(app, table, appearance === "grid" || appearance === "three-line" ? appearance : "theme",
-        { sourcePath, direction, isCurrent }, t(), copySession);
+        { sourcePath, direction, ownerDocument: document, isCurrent }, t(), copySession);
     });
     if (exportImage !== undefined) addImageExportMenuItem(menu, t(), () => {
       void (async () => {

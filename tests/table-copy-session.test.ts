@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { Window } from "happy-dom";
 import { Component, MarkdownRenderer, type App, type Command, type Editor, type MarkdownFileInfo } from "obsidian";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -32,8 +33,8 @@ function fixture(app = { workspace: { iterateAllLeaves: () => {} } } as unknown 
     addCommand: (command: Command) => { commands.push(command); return command; },
   }) as unknown as StructuralTablesPlugin;
   (plugin as unknown as { registerCommands: () => void }).registerCommands();
-  const invoke = (format = "html") => commands.find(({ id }) => id === `copy-current-table-as-${format}`)!
-    .editorCallback!(editor, { file: { path: "Note.md" } } as MarkdownFileInfo);
+  const invoke = (format = "html", issuingEditor = editor, info = { file: { path: "Note.md" } } as MarkdownFileInfo) =>
+    commands.find(({ id }) => id === `copy-current-table-as-${format}`)!.editorCallback!(issuingEditor, info);
   return { app, plugin, invoke, setSource: (value: string) => { source = value; } };
 }
 
@@ -59,6 +60,24 @@ beforeEach(() => {
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); notices.length = 0; });
 
 describe("whole-table copy invocation ownership", () => {
+  it("routes the command through its attached pop-out editor when the callback supplies only file info", async () => {
+    const popout = new Window();
+    const f = tableCommandEditor(table("A"), [], popout.document as unknown as Document);
+    const product = fixture(f.app);
+    const popoutWrite = vi.spyOn(popout.navigator.clipboard, "writeText").mockResolvedValue();
+    vi.stubGlobal("activeDocument", document);
+    try {
+      product.invoke("tsv", f.editor, { file: f.view.file } as MarkdownFileInfo);
+      await vi.waitFor(() => expect(popoutWrite).toHaveBeenCalledExactlyOnceWith("A\tValue\ndata\titem"));
+      expect(writeText).not.toHaveBeenCalled();
+      expect(f.writes()).toBe(0);
+    } finally {
+      product.plugin.onunload();
+      f.destroy();
+      void popout.happyDOM.close();
+    }
+  });
+
   it("does not reuse an old widget interaction across plugin copy sessions", () => {
     const f = tableCommandEditor(table("A"));
     const model = parseEditableTables(f.source()).tables[0]!;

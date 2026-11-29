@@ -1300,7 +1300,7 @@ class StructuralTableInteraction {
     }
     menu.addItem((item) => item.setSection("structural-tables-output").setTitle(t("menu.copyWholeHtml")).setIcon("copy").onClick(() => activateClipboard(() => {
       void copyTableForWord(this.app, tableIdentity, this.getSettings().appearance, {
-        sourcePath: frozen.sourcePath, direction,
+        sourcePath: frozen.sourcePath, direction, ownerDocument,
         isCurrent: () => clipboardCurrent() && this.host === frozen.host && frozen.host.isConnected
           && view.dom.isConnected && view.dom.ownerDocument === ownerDocument
           && view.state.field(editorInfoField, false)?.editor === editorIdentity

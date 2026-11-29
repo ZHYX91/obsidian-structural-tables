@@ -8,6 +8,7 @@ import { renderTableClipboard } from "../rendering/table-clipboard";
 
 export interface TableHtmlCopyTarget {
   sourcePath: string;
+  ownerDocument?: Document | undefined;
   direction: "ltr" | "rtl";
   isCurrent: () => boolean | Promise<boolean>;
 }
@@ -49,11 +50,11 @@ export async function copyTableForWord(app: App, table: StructuralTable, appeara
     const before = await target.isCurrent();
     if (!isCurrent()) return;
     if (!before) { new Notice(t("notice.staleTable")); return; }
-    const { html, text } = await renderTableClipboard(app, table, target.sourcePath, appearance, target.direction, isCurrent);
+    const { html, text } = await renderTableClipboard(app, table, target.sourcePath, appearance, target.direction, isCurrent, target.ownerDocument);
     const after = await target.isCurrent();
     if (!isCurrent()) return;
     if (!after) { new Notice(t("notice.staleTable")); return; }
-    const mode = await copyHtml(html, text);
+    const mode = await copyHtml(html, text, target.ownerDocument);
     if (!isCurrent()) return;
     new Notice(mode === "plain" ? t("notice.copiedHtmlPlain") : t("notice.copied").replace("{format}", "HTML"));
   } catch { if (isCurrent()) new Notice(t("notice.clipboardFailed")); }

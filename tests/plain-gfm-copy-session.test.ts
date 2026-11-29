@@ -40,7 +40,7 @@ function deferred<T>() {
 function recordWrite(value: ClipboardContents): void { clipboard = value; writes.push(value); }
 
 function fixture() {
-  const app = new App();
+  const app = Object.assign(new App(), { workspace: { iterateAllLeaves: () => {} } });
   const commands: Command[] = [];
   const plugin = Object.assign(Object.create(StructuralTablesPlugin.prototype) as StructuralTablesPlugin, {
     app, settings: { ...DEFAULT_SETTINGS, language: "en" }, localizedCommands: [],

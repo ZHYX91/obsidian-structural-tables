@@ -85,12 +85,20 @@ const declaredLocaleIds = [...(await readFile("src/config/locale.ts", "utf8"))
   .matchAll(/\{ id: "([^"]+)", name: "[^"]+", direction: "(?:ltr|rtl)" \}/gu)]
   .map((match) => match[1]);
 assert.equal(declaredLocaleIds.length, 12, "Expected the current twelve supported interface locales");
+const assistantRegionTags = { de: "de-DE", es: "es-ES", fr: "fr-FR", ja: "ja-JP", ko: "ko-KR", ru: "ru-RU", vi: "vi-VN" };
 for (const localeId of declaredLocaleIds) {
   const path = localeId === "en" ? "README.md" : `docs/i18n/README.${localeId}.md`;
   const source = path === englishPath ? english : path === chinesePath
     ? chinese : await readFile(path, "utf8");
+  const numberSuiteSuffix = localeId === "en" ? "" : "/blob/main/" + path;
+  const assistantLocale = assistantRegionTags[localeId] ?? localeId;
+  const assistantSuffix = localeId === "en" ? "" : `/blob/main/docs/i18n/README.${assistantLocale}.md`;
+  assert.ok(source.includes(`[Number Suite](https://github.com/ZHYX91/obsidian-number-suite${numberSuiteSuffix})`),
+    `${path} must link the author's note to the matching Number Suite guide`);
+  assert.ok(source.includes(`[DocWen Assistant](https://github.com/ZHYX91/obsidian-docwen-assistant${assistantSuffix})`),
+    `${path} must link Word export to the matching DocWen Assistant guide`);
   const catalog = await readFile(`src/config/locales/${localeId}.ts`, "utf8");
-  for (const key of ["command.createBaseRecord", "command.validate", "command.recoverDrafts", "command.convertHtmlTable", "command.convertMarkdownTable"]) {
+  for (const key of ["command.insert", "command.transpose", "command.createBaseRecord", "command.validate", "command.recoverDrafts", "command.convertHtmlTable", "command.convertMarkdownTable"]) {
     const match = catalog.match(new RegExp(`"${key.replaceAll(".", "\\.")}"\\s*:\\s*"([^"]+)"`, "u"));
     assert.ok(match?.[1], `Missing ${key} from ${localeId} catalog`);
     assert.ok(source.includes(`**${match[1]}**`),
@@ -103,9 +111,7 @@ for (const [, filename] of locales) {
   const path = filename === "README.md" ? filename : "docs/i18n/" + filename;
   const source = path === englishPath ? english : path === chinesePath ? chinese : await readFile(path, "utf8");
   sectionMarkers(source, path);
-  assert.ok(source.includes("*2026-10-31*")
-    && source.includes("[Number Suite](https://github.com/ZHYX91/obsidian-number-suite)"),
-    `${path} must retain the dated compatibility apology and correct plugin link`);
+  assert.ok(source.includes("*2026-10-31*"), `${path} must retain the dated compatibility apology`);
   const navigation = source.split("\n")[2] ?? "";
   const navigationLinks = [...navigation.matchAll(/\]\([^)]*\)/gu)];
   assert.equal(navigationLinks.length, locales.length, `${path} must have exactly ${locales.length} language links`);
@@ -127,7 +133,7 @@ for (const [, filename] of locales) {
   assert.equal(navigation, expectedNavigation.join(" · "), `${path} must preserve the shared language order and exact destinations`);
   assert.ok(source.includes("||") && source.includes("^") && source.includes("<"),
     path + " must explain the same table syntax");
-  const requiredTopics = ["<br>", "_promotion.json", "8192", "16", "Base", "Markdown", "DocWen Assistant", "Windows", "Linux"];
+  const requiredTopics = ["Delete", "Backspace", "<br>", "_promotion.json", "8192", "16", "Base", "Markdown", "DocWen Assistant", "Windows", "Linux"];
   for (const topic of requiredTopics) {
     assert.ok(source.includes(topic), `${path} is missing the required user guidance: ${topic}`);
   }
@@ -137,8 +143,9 @@ for (const [, filename] of locales) {
     assert.ok(!source.includes("![" + image + "]"), `${path} contains an untranslated screenshot label`);
   }
 }
-const gfmExample = english.split("For example, this table has only row headers:")[1]?.split("### Export a table image")[0];
-assert.ok(gfmExample, "English README must retain the GFM conversion example");
+const formatReference = await readFile("docs/compatibility.md", "utf8");
+const gfmExample = formatReference.split("For example, this table has only row headers:")[1]?.split("### ")[0];
+assert.ok(gfmExample, "The English format reference must retain the GFM conversion example");
 assert.doesNotMatch(gfmExample, /[\u3400-\u9fff]/u,
   "English GFM conversion example must use localized content");
 const supportedLocaleNames = [...(await readFile("src/config/locale.ts", "utf8")).matchAll(/\{ id: "[^"]+", name: "([^"]+)"/gu)]

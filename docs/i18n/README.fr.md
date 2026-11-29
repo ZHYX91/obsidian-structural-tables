@@ -2,11 +2,19 @@
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Tiếng Việt](README.vi.md) · [العربية](README.ar.md)
 
-Voici les opérations courantes et les précautions à connaître. Les guides [anglais](../../README.md) et [chinois simplifié](README.zh-CN.md) détaillent les cas particuliers.
-
 Ajoutez des cellules fusionnées, plusieurs lignes d’en-têtes, des en-têtes de lignes et des tableaux sans en-tête à vos tableaux Markdown. Afficher une table ne réécrit jamais le Markdown de la note.
 
+Voici les opérations courantes et les précautions à connaître. Les guides [anglais](../../README.md) et [chinois simplifié](README.zh-CN.md) détaillent les cas particuliers.
+
 [Installation](#st-installation) · [Utilisation](#st-usage)
+
+Exemples et détails des formats · [English](../compatibility.md#table-exchange) · [简体中文](../compatibility.zh-CN.md#table-exchange)
+
+## Créer son premier tableau
+
+1. Placez le curseur sur une ligne vide, sans sélectionner de texte. Dans la palette de commandes, lancez **Insérer un tableau structuré** pour insérer un exemple.
+2. Dans l’aperçu en direct, sortez le curseur du tableau ou passez en mode lecture pour voir les cellules fusionnées.
+3. Dans l’aperçu en direct, cliquez sur une cellule ou touchez-la deux fois sur écran tactile. Saisissez du texte. Entrée enregistre la modification, Échap l’annule.
 
 ## Captures d’écran
 
@@ -51,13 +59,18 @@ Obsidian 1.12.7 ou une version ultérieure est nécessaire. Compatible avec ordi
 
 ### À propos de la compatibilité des tableaux : une explication et mes excuses
 
+<details>
+<summary>Lire la note de l’auteur</summary>
+
 *2026-10-31*
 
-Comme [Number Suite](https://github.com/ZHYX91/obsidian-number-suite), Structural Tables était au départ un petit outil conçu pour mes besoins particuliers lorsque je travaillais sur des articles scientifiques dans Obsidian. Je n’utilisais qu’une petite partie de LaTeX et je pensais pouvoir la remplacer par quelques extensions Markdown. Je me suis surtout concentré sur mon propre usage, sans assez tenir compte des autres utilisateurs ni de la compatibilité avec d’autres éditeurs Markdown.
+Comme [Number Suite](https://github.com/ZHYX91/obsidian-number-suite/blob/main/docs/i18n/README.fr.md), Structural Tables était au départ un petit outil conçu pour mes besoins particuliers lorsque je travaillais sur des articles scientifiques dans Obsidian. Je n’utilisais qu’une petite partie de LaTeX et je pensais pouvoir la remplacer par quelques extensions Markdown. Je me suis surtout concentré sur mon propre usage, sans assez tenir compte des autres utilisateurs ni de la compatibilité avec d’autres éditeurs Markdown.
 
 L’ancienne syntaxe des tableaux sans en-têtes de colonne et des en-têtes de ligne ne respecte pas la structure des tableaux GFM. Certains éditeurs ne peuvent donc pas reconnaître ou afficher ces tableaux correctement. C’était une erreur de conception de ma part. Je suis désolé des difficultés rencontrées lors de la lecture, du partage ou du déplacement de notes.
 
 Pour améliorer cela, le plugin permet maintenant de convertir les tableaux entre Markdown et HTML. Il peut conserver les en-têtes complexes et les cellules fusionnées lors du passage vers HTML, ou convertir un tableau HTML pris en charge vers Markdown. Il utilise le GFM ordinaire quand c’est possible et les extensions existantes seulement si nécessaire. Un aperçu permet de vérifier les éventuelles différences de contenu ou de présentation avant remplacement.
+
+</details>
 
 <a id="st-installation"></a>
 
@@ -77,8 +90,6 @@ Pour l’installation manuelle, extrayez `structural-tables-<version>.zip` dans 
 <!-- section: usage -->
 ## Utilisation
 
-Placez le curseur sur une ligne vide, sans texte sélectionné, puis lancez **Insérer un tableau structuré** dans la palette de commandes. Le tableau d’exemple est inséré directement. Sortez le curseur du tableau dans l’aperçu en direct, ou passez en mode lecture, pour voir le résultat. Voici un exemple de même structure à adapter :
-
 ```markdown
 | Région | Ventes | < |
 | Trimestre | Q1 | Q2 |
@@ -93,15 +104,9 @@ Si un tableau s’affiche mal, lancez **Vérifier les tableaux de cette note** d
 
 Cliquez une cellule en aperçu en direct. Entrée enregistre et passe à la suivante, Maj+Entrée insère un saut de ligne, Échap annule. Faites glisser les poignées pour déplacer les lignes et colonnes.
 
-Avec une sélection de cellules, Suppr/Retour arrière efface uniquement le texte sans supprimer les lignes ou fusions. Utilisez le menu contextuel pour supprimer lignes, colonnes ou tableau. Les modifications peuvent être annulées.
+Terminez la modification de la cellule, puis étendez la sélection avec Maj et les flèches. `Delete` (Suppr) ou `Backspace` (Retour arrière) efface le contenu des cellules en conservant les lignes, les colonnes, les en-têtes et les fusions. Pour supprimer des lignes, des colonnes ou le tableau entier, utilisez la commande correspondante du menu contextuel. Une seule annulation suffit pour revenir en arrière.
 
-La copie, la coupe et le collage de plages conservent la structure fusionnée lorsque la cible est compatible. Sur mobile, cette information de fusion disparaît après redémarrage ou remplacement du presse-papiers.
-
-Sur ordinateur, prévisualisez, copiez ou enregistrez une image PNG du tableau entier. Les modifications de cellule non enregistrées sont exclues. L’export PNG n’est pas disponible sur mobile.
-
-Enregistrez la note et sortez le tableau des listes ou citations. Les en-têtes deviennent des propriétés. Séparez les cellules de données fusionnées avant la conversion en Base. Restaurer le tableau conserve les notes créées.
-
-Les cellules fusionnées dans les lignes de données doivent être séparées avant la conversion en Base. Après conversion, placez le curseur dans le bloc Base et lancez **Créer un enregistrement dans la Base actuelle** pour ajouter un enregistrement vide.
+« **Intervertir les lignes et les colonnes du tableau** » échange les lignes et les colonnes de tout le tableau, même si seules quelques cellules sont sélectionnées. Si l’alignement des colonnes ou la syntaxe Markdown doit changer, vérifiez la demande de confirmation. Une seule annulation rétablit le tableau d’origine.
 
 ### Tableaux Markdown ordinaires
 
@@ -113,19 +118,23 @@ Maj+Entrée insère un saut de ligne visuel qui est enregistré sous une forme `
 
 ### Collage et copie
 
+Pour coller des cellules copiées ou coupées, sélectionnez une plage avec les mêmes fusions ou une seule cellule de départ non fusionnée. Dans ce dernier cas, le tableau peut s’agrandir. Si une fusion déborde de la zone de destination, le collage est refusé. Une seule annulation rétablit le tableau. Sur mobile, la structure copiée est oubliée si le presse-papiers change ou si vous redémarrez le plugin ou Obsidian.
+
 Le collage de tableaux HTML ne convertit que les structures pouvant être conservées sans perte. Si un format ne peut pas être repris, la version complète en texte brut peut être insérée ou le collage est laissé à Obsidian. Le texte brut ne conserve pas les cellules fusionnées ni la mise en forme. Vérifiez toujours le résultat lorsque vous convertissez un tableau en GFM ordinaire.
 
 ### Convertir en GFM standard
 
 Faites un clic droit sur le tableau et choisissez « Convertir en tableau GFM simple… ». Dans l’éditeur, vous pouvez aussi placer le curseur dans le code du tableau et lancer la commande de conversion en GFM simple.
 
-Pour un tableau qui n’a que des en-têtes de ligne, il est recommandé d’échanger les lignes et les colonnes : ces libellés deviennent la ligne d’en-tête supérieure. Si vous conservez l’orientation sans en-têtes de colonne, une ligne d’en-tête vide est ajoutée en haut et toutes les lignes de données sont conservées.
+GFM ne permet qu’une ligne d’en-tête et aucune cellule fusionnée. L’aperçu répète les valeurs fusionnées et regroupe les en-têtes. Si les libellés sont sur le côté, essayez d’intervertir lignes et colonnes.
 
-Les cellules fusionnées sont séparées. Leur contenu est répété à chaque position auparavant couverte. Les différentes lignes d’en-tête sont réunies en une seule. Les niveaux sont séparés par « / ». Les en-têtes de ligne qui restent sur le côté deviennent des cellules ordinaires ; GFM ne conserve pas leur rôle d’en-tête.
-
-Alternez entre l’aperçu du résultat et la source Markdown, puis copiez le résultat courant ou remplacez le tableau d’origine. Le mode lecture propose uniquement la copie. Le remplacement constitue une seule modification, annulable en une fois ; fermer la fenêtre ne modifie pas la source. Terminez d’abord les modifications de cellule. Si le tableau ou son fichier a changé, rouvrez l’aperçu. La commande de copie directe en GFM utilise l’orientation recommandée.
+Copier le résultat conserve le tableau d’origine. Seul le remplacement dans l’éditeur modifie la note et il s’annule en une fois. En lecture, seule la copie est proposée.
 
 ### Limites PNG et restauration de Base
+
+Sur ordinateur, prévisualisez, copiez ou enregistrez une image PNG du tableau entier. Les modifications de cellule non enregistrées sont exclues. L’export PNG n’est pas disponible sur mobile.
+
+Enregistrez la note et sortez le tableau des listes ou citations. Les en-têtes deviennent des propriétés. Séparez les cellules de données fusionnées avant la conversion en Base. Restaurer le tableau conserve les notes créées. Après conversion, placez le curseur dans le bloc Base et lancez **Créer un enregistrement dans la Base actuelle** pour ajouter un enregistrement vide.
 
 Un PNG ne peut pas dépasser 8192 pixels par côté ou 16 mégapixels au total. Si le tableau complet ne peut pas être capturé, aucune image tronquée n’est créée. La conversion en Base crée des notes d’enregistrement et le fichier `_promotion.json`. Restaurer le tableau ne récupère pas les modifications ultérieures de Base et ne supprime pas les notes déjà créées.
 
@@ -146,7 +155,7 @@ Choisissez Suivre le thème, Grille ou Tableau à trois lignes. Modifier l’app
 
 Sous « Traits et fond » et « Disposition et espacement », un tableau d’exemple reflète immédiatement les changements. Il utilise du texte fixe et ne lit ni ne modifie aucune note. Les réglages s’appliquent aux tableaux du coffre et sont enregistrés automatiquement.
 
-Les fusions et les en-têtes sur plusieurs lignes utilisent une syntaxe Markdown que les convertisseurs habituels ne comprennent pas toujours. [DocWen Assistant](https://github.com/ZHYX91/obsidian-docwen-assistant) et l’application locale DocWen peuvent convertir les tableaux pris en charge vers Word. Dans les paramètres de DocWen, ouvrez « Analyser Markdown » et activez l’extension d’entrée Structural Tables. Exportez ensuite la note au format DOCX avec DocWen Assistant. Dans les paramètres de DocWen, ouvrez « Générer Markdown » et activez l’extension de sortie Structural Tables. Convertissez ensuite le fichier DOCX en Markdown. Cette conversion avec DocWen Assistant est disponible sur les ordinateurs Windows et Linux.
+Les fusions et les en-têtes sur plusieurs lignes utilisent une syntaxe Markdown que les convertisseurs habituels ne comprennent pas toujours. [DocWen Assistant](https://github.com/ZHYX91/obsidian-docwen-assistant/blob/main/docs/i18n/README.fr-FR.md) et l’application locale DocWen peuvent convertir les tableaux pris en charge vers Word. Dans les paramètres de DocWen, ouvrez « Analyser Markdown » et activez l’extension d’entrée Structural Tables. Exportez ensuite la note au format DOCX avec DocWen Assistant. Dans les paramètres de DocWen, ouvrez « Générer Markdown » et activez l’extension de sortie Structural Tables. Convertissez ensuite le fichier DOCX en Markdown. Cette conversion avec DocWen Assistant est disponible sur les ordinateurs Windows et Linux.
 
 <!-- section: limitations -->
 ## Limites
@@ -165,14 +174,7 @@ Les images et polices distantes suivent le comportement réseau d’Obsidian et 
 <!-- section: development -->
 ## Développement
 
-Utilisez Node 24.19.0 et npm 11.17.0. Installez les dépendances et lancez les contrôles :
-
-```bash
-npm ci
-npm run check
-```
-
-[Architecture](../architecture.md) · [Contribuer](../../CONTRIBUTING.md) · [Historique des versions](../../CHANGELOG.md)
+[Documentation de développement](../README.md) · [Contribuer](../../CONTRIBUTING.md)
 
 <!-- section: support -->
 ## Assistance

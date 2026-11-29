@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { Decoration, EditorView } from "@codemirror/view";
+import { Window } from "happy-dom";
 import { StateEffect } from "@codemirror/state";
 import { Component, MarkdownRenderer, type Menu } from "obsidian";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -60,6 +61,25 @@ function fixture(mode: "source" | "native" | "reading") {
 }
 
 describe("whole-table HTML menu entry points", () => {
+  it("renders and writes a table copy through the issuing pop-out document", async () => {
+    const f = fixture("reading");
+    const owner = new Window();
+    cleanup.push(() => { void owner.happyDOM.close(); });
+    const ownerDocument = owner.document as unknown as Document;
+    const write = vi.fn(async (_items: ClipboardItem[]) => {});
+    const blobs: Record<string, Blob>[] = [];
+    Object.defineProperty(owner.navigator, "clipboard", { configurable: true, value: { write } });
+    Object.defineProperty(owner, "ClipboardItem", { configurable: true, value: class {
+      constructor(data: Record<string, Blob>) { blobs.push(data); }
+    } });
+    await copyTableForWord(f.app, parseEditableTables(TABLE).tables[0]!, "theme",
+      { sourcePath: f.file.path, direction: "ltr", ownerDocument, isCurrent: () => true }, t);
+    expect(writeText).not.toHaveBeenCalled();
+    expect(write).toHaveBeenCalledOnce();
+    expect(Object.keys(blobs[0]!)).toEqual(["text/html", "text/plain"]);
+    expect(await blobs[0]!["text/plain"]!.text()).toBe("Name\tValue\nAlice\t00123");
+    expect(vi.mocked(MarkdownRenderer.render).mock.calls.every(([, , element]) => element.ownerDocument === ownerDocument)).toBe(true);
+  });
   it.each(["source", "native", "reading"] as const)("keeps an old %s menu bound to its disposed instance", async (mode) => {
     const f = fixture(mode);
     startTableCopySession(f.app);

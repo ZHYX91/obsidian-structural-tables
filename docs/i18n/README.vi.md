@@ -104,7 +104,9 @@ Nếu bảng hiển thị không đúng, hãy chạy lệnh **Kiểm tra bảng 
 
 Nhấp vào ô trong bản xem trước để sửa. Enter lưu và chuyển ô, Shift+Enter xuống dòng, Escape hủy. Kéo tay nắm hàng hoặc cột để di chuyển.
 
-Khi chọn một vùng ô, Delete/Backspace chỉ xóa nội dung, không xóa hàng, cột hay cấu trúc gộp. Dùng menu chuột phải để xóa hàng, cột hoặc bảng; có thể hoàn tác bằng Undo.
+Kết thúc chỉnh sửa ô, rồi giữ Shift và dùng các phím mũi tên để mở rộng vùng chọn. `Delete` hoặc `Backspace` chỉ xóa nội dung, giữ nguyên hàng, cột, tiêu đề và các ô đã gộp. Để xóa hàng, cột hoặc cả bảng, chọn mục xóa tương ứng trong menu ngữ cảnh. Bạn có thể hoàn tác thay đổi bằng một lần thao tác.
+
+“**Hoán đổi hàng và cột của bảng**” hoán đổi hàng và cột của toàn bộ bảng, ngay cả khi bạn chỉ chọn một vài ô. Nếu cần đổi căn chỉnh cột hoặc cú pháp Markdown, hãy đọc thông báo trước khi xác nhận. Một lần hoàn tác sẽ khôi phục bảng ban đầu.
 
 ### Bảng Markdown thông thường
 

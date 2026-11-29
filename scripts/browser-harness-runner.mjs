@@ -29,6 +29,25 @@ export async function waitForDevToolsPort({ readPortFile, assertRunning, wait = 
   assert.fail("Chromium did not start its isolated debugging endpoint. Check the executable, dependencies and CHROMIUM_ARGS_JSON.");
 }
 
+export async function waitForFixturePage({ listPages, assertRunning, wait = pause, timeoutMs = 10_000 }) {
+  const deadline = Date.now() + timeoutMs;
+  let lastObservation = "fixture page has not appeared";
+  do {
+    assertRunning();
+    try {
+      const pages = await listPages();
+      const page = pages.find((entry) => entry.type === "page" && entry.url === "about:blank" && entry.webSocketDebuggerUrl);
+      if (page) return page;
+      lastObservation = "fixture page has not appeared";
+    } catch (error) {
+      lastObservation = String(error.cause ?? error);
+    }
+    if (Date.now() < deadline) await wait(100);
+  } while (Date.now() < deadline);
+  assertRunning();
+  throw new Error("Chromium did not expose the fixture page before the startup deadline: " + lastObservation);
+}
+
 /** Shared local fixture transport. No Obsidian host, profile or user browser is used. */
 export async function startBrowserHarness({ name, browser = process.argv[2] || process.env.CHROMIUM_PATH, width = 980, height = 740 }) {
   assert.ok(browser, "Provide a Chromium executable as the first argument or set CHROMIUM_PATH.");
@@ -124,19 +143,25 @@ export async function startBrowserHarness({ name, browser = process.argv[2] || p
     child = spawn(browser, args, { stdio: ["ignore", "ignore", "pipe"], windowsHide: true });
     child.on("error", (error) => { launchError = error; });
     child.stderr.on("data", (data) => { stderr = (stderr + data.toString()).slice(-65536); });
+    const assertRunning = () => {
+      if (launchError !== undefined) throw launchError;
+      if (child.exitCode !== null || child.signalCode !== null) throw new Error("Chromium exited before opening CDP. " + stderr.slice(-2000));
+    };
     const port = await waitForDevToolsPort({
       firstLaunch,
       readPortFile: () => readFile(path.join(profile, "DevToolsActivePort"), "utf8"),
-      assertRunning: () => {
-        if (launchError !== undefined) throw launchError;
-        if (child.exitCode !== null || child.signalCode !== null) throw new Error("Chromium exited before opening CDP. " + stderr.slice(-2000));
-      },
+      assertRunning,
     });
     const portReadyMs = Math.round(performance.now() - launchTime);
     metadata = { ...metadata, portReadyMs };
-    const tabs = await (await globalThis.fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(5000) })).json();
-    const tab = tabs.find((candidate) => candidate.type === "page");
-    assert.ok(tab, "Chromium did not create a fixture page.");
+    const tab = await waitForFixturePage({
+      listPages: async () => {
+        const response = await globalThis.fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(2_000) });
+        if (!response.ok) throw new Error("Chromium page list returned HTTP " + response.status);
+        return response.json();
+      },
+      assertRunning,
+    });
     socket = new WebSocket(tab.webSocketDebuggerUrl);
     await new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error("Chromium WebSocket did not connect")), 5000);

@@ -55,8 +55,10 @@ Obsidian 1.12.7 ou une version ultérieure est nécessaire. Compatible avec ordi
 
 `<`, `^` et `||` sont une extension de syntaxe : d’autres éditeurs Markdown peuvent afficher les fusions différemment. Avec Advanced Tables, utilisez « Modifier le code Markdown du tableau » et vérifiez les données après tout tri externe.
 
+### À propos de la compatibilité des tableaux : une explication et mes excuses
+
 <details>
-<summary>À propos de la compatibilité des tableaux : une explication et mes excuses</summary>
+<summary>Lire la note de l’auteur</summary>
 
 *2026-10-31*
 

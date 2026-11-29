@@ -62,8 +62,10 @@ Structural Tables 要求 Obsidian 1.12.7 或更高版本，支持桌面版 Obsid
 
 其他 Markdown 编辑器可能无法正确显示无列标题的表格或行标题。若要保留布局，可以把表格复制为 HTML。
 
+### 关于表格兼容性的说明与致歉
+
 <details>
-<summary>关于表格兼容性的说明与致歉</summary>
+<summary>展开作者说明</summary>
 
 *2026-10-31*
 

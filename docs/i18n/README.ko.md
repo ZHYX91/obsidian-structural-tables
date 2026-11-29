@@ -55,8 +55,10 @@ Obsidian 1.12.7 이상이 필요하며 데스크톱과 Android를 지원합니�
 
 `<`, `^`, `||` 는 확장 Markdown 문법으로, 다른 편집기에서는 병합 상태가 다르게 보일 수 있습니다. Advanced Tables를 사용할 때는 “표의 Markdown 원문 편집”을 열고 외부 정렬 뒤 내용을 확인하세요.
 
+### 표 호환성에 관한 설명과 사과
+
 <details>
-<summary>표 호환성에 관한 설명과 사과</summary>
+<summary>작성자의 설명 읽기</summary>
 
 *2026-10-31*
 

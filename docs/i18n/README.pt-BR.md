@@ -55,8 +55,10 @@ Requer Obsidian 1.12.7 ou mais recente. Compatível com desktop e Android. Para 
 
 `<`, `^` e `||` são extensões de sintaxe, então outros editores Markdown podem exibir as mesclagens de forma diferente. Para usar o Advanced Tables, escolha “Editar código Markdown da tabela” e confira os dados depois de ordenar com outro plug-in.
 
+### Sobre a compatibilidade das tabelas: uma explicação e um pedido de desculpas
+
 <details>
-<summary>Sobre a compatibilidade das tabelas: uma explicação e um pedido de desculpas</summary>
+<summary>Ler a nota do autor</summary>
 
 *2026-10-31*
 

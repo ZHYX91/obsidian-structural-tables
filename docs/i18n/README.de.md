@@ -55,8 +55,10 @@ Benötigt Obsidian 1.12.7 oder neuer. Unterstützt Desktop und Android. Für die
 
 `<`, `^` und `||` sind zusätzliche Markdown-Syntax und werden in anderen Editoren möglicherweise anders angezeigt. Für Advanced Tables zuerst „Tabellenquelltext bearbeiten“ wählen und nach externem Sortieren Inhalt und Verbindungen prüfen.
 
+### Zur Tabellenkompatibilität – eine Erklärung und Entschuldigung
+
 <details>
-<summary>Zur Tabellenkompatibilität – eine Erklärung und Entschuldigung</summary>
+<summary>Anmerkung des Autors lesen</summary>
 
 *2026-10-31*
 

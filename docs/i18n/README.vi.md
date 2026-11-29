@@ -55,8 +55,10 @@ Cần Obsidian 1.12.7 trở lên. Hỗ trợ máy tính và Android. Muốn chuy
 
 `<`, `^` và `||` là cú pháp mở rộng nên các trình chỉnh sửa Markdown khác có thể hiển thị bảng gộp khác đi. Khi dùng Advanced Tables, chọn “Sửa mã Markdown của bảng” rồi kiểm tra lại dữ liệu sau khi sắp xếp bằng công cụ khác.
 
+### Lưu ý và lời xin lỗi về khả năng tương thích của bảng
+
 <details>
-<summary>Lưu ý và lời xin lỗi về khả năng tương thích của bảng</summary>
+<summary>Đọc lời tác giả</summary>
 
 *2026-10-31*
 

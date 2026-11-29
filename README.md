@@ -62,8 +62,10 @@ Inside a Structural Table, exact `<`, `^`, and delimiter `||` tokens have specia
 
 For Advanced Tables, FakeLink, and Markdown-based image exporters, see the [compatibility notes](https://github.com/ZHYX91/obsidian-structural-tables/blob/main/docs/compatibility.md). They cover the source-editing handoff, third-party sorting risks, and the Obsidian 1.13.7 separate-window workaround.
 
+### A note on table compatibility and an apology
+
 <details>
-<summary>A note on table compatibility and an apology</summary>
+<summary>Read the author’s note</summary>
 
 *2026-10-31*
 

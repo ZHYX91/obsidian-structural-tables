@@ -55,8 +55,10 @@ Requiere Obsidian 1.12.7 o posterior. Compatible con escritorio y Android. Para 
 
 `<`, `^` y `||` son extensiones de sintaxis; otros editores Markdown pueden mostrar las combinaciones de forma distinta. Para usar Advanced Tables, abre «Editar código fuente de la tabla» y revisa los datos después de ordenar con otras herramientas.
 
+### Sobre la compatibilidad de las tablas: una explicación y una disculpa
+
 <details>
-<summary>Sobre la compatibilidad de las tablas: una explicación y una disculpa</summary>
+<summary>Leer la nota del autor</summary>
 
 *2026-10-31*
 

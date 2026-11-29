@@ -8,6 +8,8 @@ Trang này hướng dẫn những thao tác thường dùng và các giới hạ
 
 [Cài đặt](#st-installation) · [Cách sử dụng](#st-usage)
 
+Ví dụ chuyển đổi và chi tiết định dạng · [English](../compatibility.md#table-exchange) · [简体中文](../compatibility.zh-CN.md#table-exchange)
+
 ## Tạo bảng đầu tiên
 
 1. Đặt con trỏ ở một dòng trống và không chọn văn bản. Chạy **Chèn bảng có cấu trúc** từ bảng lệnh để chèn bảng mẫu.
@@ -122,11 +124,9 @@ Plugin chỉ chuyển bảng HTML sang Markdown khi có thể giữ cấu trúc 
 
 Nhấp chuột phải vào bảng và chọn “Chuyển sang bảng GFM thông thường…”. Trong trình soạn thảo, bạn cũng có thể đặt con trỏ trong mã nguồn bảng rồi chạy lệnh chuyển sang GFM thông thường.
 
-Nếu bảng chỉ có tiêu đề hàng, nên hoán đổi hàng và cột để chuyển các nhãn đó lên hàng tiêu đề trên cùng. Nếu giữ nguyên hướng mà không có tiêu đề cột, một hàng tiêu đề trống được thêm ở trên và mọi hàng dữ liệu được giữ lại.
+GFM chỉ có một hàng tiêu đề và không hỗ trợ ô gộp. Bản xem trước lặp lại giá trị của ô gộp và gộp các cấp tiêu đề thành một hàng. Nếu nhãn nằm ở bên cạnh, hãy thử đổi hàng và cột.
 
-Các ô đã gộp được tách ra. Nội dung của chúng được lặp lại tại từng vị trí đã bị che. Nhiều hàng tiêu đề được gộp thành một hàng. Các cấp tiêu đề được nối bằng “ / ”. Các tiêu đề hàng còn ở bên cạnh trở thành ô thông thường; GFM không giữ vai trò tiêu đề của chúng.
-
-Chuyển giữa bản xem trước kết quả và mã nguồn Markdown, rồi sao chép kết quả hiện tại hoặc thay thế bảng gốc. Chế độ đọc chỉ cho phép sao chép. Việc thay thế là một thay đổi duy nhất và có thể phục hồi bằng một lần Hoàn tác; đóng cửa sổ không sửa mã nguồn. Hãy hoàn tất việc sửa ô trước. Nếu bảng hoặc tệp gốc thay đổi, hãy mở lại bản xem trước. Lệnh sao chép nhanh sang GFM dùng hướng được khuyên dùng.
+Sao chép bản xem trước để giữ nguyên bảng gốc. Chỉ khi thay bảng trong trình soạn thảo thì ghi chú mới thay đổi; bạn có thể hoàn tác trong một bước. Chế độ đọc chỉ cho phép sao chép.
 
 ### Giới hạn PNG và khôi phục Base
 

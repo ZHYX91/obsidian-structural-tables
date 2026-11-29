@@ -8,6 +8,8 @@ Aquí tienes las operaciones habituales y las precauciones principales. Para los
 
 [Instalación](#st-installation) · [Uso](#st-usage)
 
+Ejemplos y detalles de formato · [English](../compatibility.md#table-exchange) · [简体中文](../compatibility.zh-CN.md#table-exchange)
+
 ## Crea tu primera tabla
 
 1. Coloca el cursor en una línea vacía de la nota, sin seleccionar texto. Ejecuta **Insertar tabla estructural** desde la paleta de comandos para insertar una tabla de ejemplo.
@@ -122,11 +124,9 @@ Las tablas HTML solo se convierten cuando es posible conservar su estructura de 
 
 Haz clic derecho en la tabla y elige «Convertir a tabla GFM simple…». En el editor también puedes colocar el cursor en el código de la tabla y ejecutar el comando de conversión a GFM simple.
 
-Si la tabla solo tiene encabezados de fila, se recomienda intercambiar filas y columnas para llevar esas etiquetas al encabezado superior. Si mantienes la orientación sin encabezados de columna, se añade una fila vacía de encabezados arriba y se conservan todas las filas de datos.
+GFM solo admite una fila de encabezados y ninguna celda combinada. La vista previa repite los valores combinados y agrupa los encabezados. Si las etiquetas están en un lateral, prueba a intercambiar filas y columnas.
 
-Las celdas combinadas se separan. Su contenido se repite en todas las posiciones que cubrían. Las múltiples filas de encabezados se unen en una sola. Los niveles se separan con « / ». Los encabezados de fila que permanecen a un lado pasan a ser celdas normales; GFM no conserva su función de encabezado.
-
-Alterna entre la vista previa del resultado y el código Markdown; después copia el resultado actual o reemplaza la tabla original. La vista de lectura solo permite copiar. El reemplazo es un único cambio que se revierte con un solo Deshacer; cerrar la ventana no modifica el código. Termina primero la edición de celdas. Si cambia la tabla o su archivo, vuelve a abrir la vista previa. El comando de copia directa a GFM utiliza la orientación recomendada.
+Copia el resultado para conservar el original. Solo reemplazar la tabla en el editor modifica la nota; puedes deshacerlo en un paso. En la vista de lectura solo puedes copiar.
 
 ### Límites de PNG y recuperación de Base
 

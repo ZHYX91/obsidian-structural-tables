@@ -8,6 +8,8 @@ Voici les opérations courantes et les précautions à connaître. Les guides [a
 
 [Installation](#st-installation) · [Utilisation](#st-usage)
 
+Exemples et détails des formats · [English](../compatibility.md#table-exchange) · [简体中文](../compatibility.zh-CN.md#table-exchange)
+
 ## Créer son premier tableau
 
 1. Placez le curseur sur une ligne vide, sans sélectionner de texte. Dans la palette de commandes, lancez **Insérer un tableau structuré** pour insérer un exemple.
@@ -122,11 +124,9 @@ Le collage de tableaux HTML ne convertit que les structures pouvant être conser
 
 Faites un clic droit sur le tableau et choisissez « Convertir en tableau GFM simple… ». Dans l’éditeur, vous pouvez aussi placer le curseur dans le code du tableau et lancer la commande de conversion en GFM simple.
 
-Pour un tableau qui n’a que des en-têtes de ligne, il est recommandé d’échanger les lignes et les colonnes : ces libellés deviennent la ligne d’en-tête supérieure. Si vous conservez l’orientation sans en-têtes de colonne, une ligne d’en-tête vide est ajoutée en haut et toutes les lignes de données sont conservées.
+GFM ne permet qu’une ligne d’en-tête et aucune cellule fusionnée. L’aperçu répète les valeurs fusionnées et regroupe les en-têtes. Si les libellés sont sur le côté, essayez d’intervertir lignes et colonnes.
 
-Les cellules fusionnées sont séparées. Leur contenu est répété à chaque position auparavant couverte. Les différentes lignes d’en-tête sont réunies en une seule. Les niveaux sont séparés par « / ». Les en-têtes de ligne qui restent sur le côté deviennent des cellules ordinaires ; GFM ne conserve pas leur rôle d’en-tête.
-
-Alternez entre l’aperçu du résultat et la source Markdown, puis copiez le résultat courant ou remplacez le tableau d’origine. Le mode lecture propose uniquement la copie. Le remplacement constitue une seule modification, annulable en une fois ; fermer la fenêtre ne modifie pas la source. Terminez d’abord les modifications de cellule. Si le tableau ou son fichier a changé, rouvrez l’aperçu. La commande de copie directe en GFM utilise l’orientation recommandée.
+Copier le résultat conserve le tableau d’origine. Seul le remplacement dans l’éditeur modifie la note et il s’annule en une fois. En lecture, seule la copie est proposée.
 
 ### Limites PNG et restauration de Base
 

@@ -137,8 +137,9 @@ for (const [, filename] of locales) {
     assert.ok(!source.includes("![" + image + "]"), `${path} contains an untranslated screenshot label`);
   }
 }
-const gfmExample = english.split("For example, this table has only row headers:")[1]?.split("### Export a table image")[0];
-assert.ok(gfmExample, "English README must retain the GFM conversion example");
+const formatReference = await readFile("docs/compatibility.md", "utf8");
+const gfmExample = formatReference.split("For example, this table has only row headers:")[1]?.split("### ")[0];
+assert.ok(gfmExample, "The English format reference must retain the GFM conversion example");
 assert.doesNotMatch(gfmExample, /[\u3400-\u9fff]/u,
   "English GFM conversion example must use localized content");
 const supportedLocaleNames = [...(await readFile("src/config/locale.ts", "utf8")).matchAll(/\{ id: "[^"]+", name: "([^"]+)"/gu)]

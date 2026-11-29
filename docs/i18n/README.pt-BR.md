@@ -8,6 +8,8 @@ Veja aqui como realizar as tarefas mais comuns e quais cuidados tomar. Os guias 
 
 [Instalação](#st-installation) · [Como usar](#st-usage)
 
+Exemplos e detalhes dos formatos · [English](../compatibility.md#table-exchange) · [简体中文](../compatibility.zh-CN.md#table-exchange)
+
 ## Crie sua primeira tabela
 
 1. Coloque o cursor em uma linha vazia, sem selecionar texto. Na paleta de comandos, execute **Inserir tabela estrutural** para inserir uma tabela de exemplo.
@@ -122,11 +124,9 @@ A conversão de tabelas HTML só acontece quando é possível manter a estrutura
 
 Clique com o botão direito na tabela e escolha “Converter em tabela GFM simples…”. No editor, você também pode posicionar o cursor no código da tabela e executar o comando de conversão para GFM simples.
 
-Se a tabela tiver apenas cabeçalhos de linha, recomenda-se trocar linhas e colunas para mover esses rótulos ao cabeçalho superior. Ao manter a orientação sem cabeçalhos de coluna, uma linha vazia de cabeçalho é adicionada no topo e todas as linhas de dados são preservadas.
+O GFM aceita uma linha de cabeçalho e nenhuma célula mesclada. A prévia repete os valores mesclados e junta os cabeçalhos. Se os rótulos estiverem na lateral, experimente trocar linhas e colunas.
 
-As células mescladas são separadas. Seu conteúdo se repete em cada posição que ocupavam. Várias linhas de cabeçalho são unidas em uma só. Os níveis são separados por “ / ”. Os cabeçalhos de linha que permanecem na lateral viram células comuns; o GFM não mantém sua função de cabeçalho.
-
-Alterne entre a prévia do resultado e o código Markdown; depois copie o resultado atual ou substitua a tabela original. A visualização de leitura permite apenas copiar. A substituição é uma única alteração, reversível com um Desfazer; fechar a janela não altera o código. Conclua primeiro a edição das células. Se a tabela ou o arquivo mudar, abra a prévia novamente. O comando de cópia direta em GFM usa a orientação recomendada.
+Copiar a prévia preserva o original. Só a substituição no editor altera a nota, e uma ação de desfazer restaura a tabela. No modo de leitura, é possível apenas copiar.
 
 ### Limites de PNG e restauração da Base
 

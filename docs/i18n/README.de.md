@@ -8,6 +8,8 @@ Hier finden Sie die wichtigsten Handgriffe und Einschränkungen. Details stehen 
 
 [Installation](#st-installation) · [Verwendung](#st-usage)
 
+Beispiele und Formatdetails · [English](../compatibility.md#table-exchange) · [简体中文](../compatibility.zh-CN.md#table-exchange)
+
 ## Erste Tabelle
 
 1. Setzen Sie den Cursor ohne Textauswahl auf eine leere Zeile. Führen Sie in der Befehlspalette **Strukturtabelle einfügen** aus, um eine Beispieltabelle einzufügen.
@@ -122,11 +124,9 @@ HTML-Tabellen werden nur dann in Markdown umgewandelt, wenn die Zellstruktur sic
 
 Klicken Sie mit der rechten Maustaste auf die Tabelle und wählen Sie „In einfache GFM-Tabelle umwandeln…“. Im Editor können Sie den Cursor auch in den Tabellenquelltext setzen und den Befehl zur Umwandlung aufrufen.
 
-Bei Tabellen mit ausschließlich Zeilenüberschriften empfiehlt sich das Tauschen von Zeilen und Spalten: Die Beschriftungen werden zur obersten Kopfzeile. Bleibt die ursprüngliche Ausrichtung ohne Spaltenüberschriften erhalten, wird oben eine leere Kopfzeile ergänzt; alle vorhandenen Datenzeilen bleiben bestehen.
+GFM erlaubt eine Kopfzeile und keine verbundenen Zellen. In der Vorschau werden verbundene Werte wiederholt und Kopfzeilen zusammengefasst. Stehen die Überschriften am Rand, tauschen Sie probeweise Zeilen und Spalten.
 
-Verbundene Zellen werden getrennt. Ihr Inhalt wird an jeder zuvor überdeckten Position wiederholt. Mehrere Kopfzeilen werden zu einer Zeile zusammengeführt. Die Ebenen werden mit „ / “ verbunden. An der Seite verbleibende Zeilenüberschriften werden zu normalen Zellen; GFM erhält ihre Überschriftenrolle nicht.
-
-Wechseln Sie zwischen Ergebnisvorschau und Markdown-Quelltext. Sie können das Ergebnis kopieren oder die ursprüngliche Tabelle ersetzen; in der Leseansicht ist nur das Kopieren möglich. Ein Ersetzen lässt sich mit einem Undo rückgängig machen. Schließen allein ändert nichts. Beenden Sie zuvor offene Zellenbearbeitungen. Wenn sich die Tabelle oder Datei geändert hat, öffnen Sie die Vorschau erneut. Der direkte GFM-Kopierbefehl nutzt die empfohlene Ausrichtung.
+Kopieren Sie die Vorschau, um das Original zu behalten. Nur das Ersetzen im Editor ändert die Notiz und lässt sich mit einem Schritt rückgängig machen. In der Leseansicht können Sie nur kopieren.
 
 ### PNG-Grenzen und Base-Wiederherstellung
 

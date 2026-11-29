@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.9 - 2026-11-30
+
+- Preserve list markers and description terms by using the complete plain-text clipboard alternative when pasted HTML tables contain lists. Keep the destination selection when the alternative is absent.
+- Preserve cell contents, the active selection and Undo history when Paste as plain text finds no text on the clipboard.
+- Copy whole tables through the window that issued the command or menu, including separate Obsidian windows.
+- Leave modified tab-navigation shortcuts available to Obsidian in settings and put the first table, safe paste and whole-table actions first in the localized guides.
+
 ## 0.11.8 - 2026-11-27
 
 - Keep keyboard focus on Copy while copying a plain GFM preview. Pressing Enter again while copying starts no additional clipboard write.

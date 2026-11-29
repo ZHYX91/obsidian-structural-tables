@@ -2794,6 +2794,30 @@ describe("grid gestures and editing events", () => {
     } finally { view.destroy(); vi.unstubAllGlobals(); }
   });
 
+  it.each(["draft", "grid"] as const)("preserves the %s selection when the clipboard contains no plain text", async (mode) => {
+    const source = "Before\n\n| H | V | X |\n| --- || --- | --- |\n| KEEP | Merged | < |\n\nEnd";
+    const readText = vi.fn(async () => "");
+    vi.stubGlobal("navigator", { clipboard: { readText } });
+    const { parent, view } = mountEditor(source, { anchor: 0 }, [history()]);
+    try {
+      const cell = parent.querySelector<HTMLElement>("[data-structural-row='1'][data-structural-column='1']")!;
+      if (mode === "draft") mouseGesture(cell);
+      const draft = parent.querySelector<HTMLTextAreaElement>("textarea");
+      if (mode === "draft") {
+        expect(draft).not.toBeNull();
+        draft!.setSelectionRange(1, 4);
+      }
+      (draft ?? cell).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+      clickCurrentMenuItem("Paste as plain text", true);
+      await vi.waitFor(() => expect(readText).toHaveBeenCalledOnce());
+      expect(view.state.doc.toString()).toBe(source);
+      if (draft !== null) {
+        expect(draft.value).toBe("Merged");
+        expect([draft.selectionStart, draft.selectionEnd]).toEqual([1, 4]);
+      }
+      expect(undoDepth(view.state)).toBe(0);
+    } finally { view.destroy(); vi.unstubAllGlobals(); }
+  });
   it("allows one merged owner for plain-text grid paste and disables multiple owners", async () => {
     const source = "Before\n\n| H | V | X |\n| --- || --- | --- |\n| KEEP | Merged | < |\n| A | B | C |\n\nEnd";
     const readText = vi.fn(async () => "< ^ | literal");

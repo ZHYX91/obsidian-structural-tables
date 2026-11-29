@@ -1255,7 +1255,7 @@ class StructuralTableInteraction {
           if (!clipboardCurrent() || view.state.doc !== initial || this.currentTableForFrozenSelection(view, frozen) === null) {
             new Notice(t("notice.staleTable")); return;
           }
-          const literal = pasteLiteralCellText("", 0, 0, text);
+          const literal = text === "" ? null : pasteLiteralCellText("", 0, 0, text);
           if (literal === null) { new Notice(t("notice.clipboardUnsupported")); return; }
           this.applyMenuOperation(view, (table) => editCellContent(table, frozen.anchor.row, frozen.anchor.column, literal),
             undefined, undefined, "owned-grid", frozen);
@@ -2048,7 +2048,7 @@ class StructuralTableInteraction {
         }
         void Promise.resolve().then(() => clipboard.readText()).then((text) => {
           if (!currentDraft()) { new Notice(t("notice.staleTable")); return; }
-          const value = pasteLiteralCellText(snapshot.value, snapshot.start, snapshot.end, text);
+          const value = text === "" ? null : pasteLiteralCellText(snapshot.value, snapshot.start, snapshot.end, text);
           if (value === null) { new Notice(t("notice.clipboardUnsupported")); return; }
           const inserted = value.length - snapshot.value.length + snapshot.end - snapshot.start;
           applyDraftMutation("paste", () => { editor.value = value; editor.setSelectionRange(snapshot.start + inserted, snapshot.start + inserted); });

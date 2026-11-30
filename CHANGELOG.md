@@ -5,6 +5,8 @@
 - Preserve list markers and description terms by using the complete plain-text clipboard alternative when pasted HTML tables contain lists. Keep the destination selection when the alternative is absent.
 - Preserve cell contents, the active selection and Undo history when Paste as plain text finds no text on the clipboard.
 - Copy whole tables through the window that issued the command or menu, including separate Obsidian windows.
+- Preserve literal entity and tag spellings in the plain-text version of a copied HTML table.
+- Insert a sample table only on an empty line where it can form a separate table, preserving existing selections and adjacent tables on refusal.
 - Leave modified tab-navigation shortcuts available to Obsidian in settings and put the first table, safe paste and whole-table actions first in the localized guides.
 
 ## 0.11.8 - 2026-11-27

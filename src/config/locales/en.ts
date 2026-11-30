@@ -169,6 +169,7 @@ const en = {
   "notice.htmlEmptyTableBlocked": "The HTML table was empty and no plain-text alternative was available. The current selection was kept.",
   "notice.htmlTextSemanticsBlocked": "This HTML table contains text formatting that cannot be preserved safely, and no plain-text alternative was available. The current selection was kept.",
   "notice.inserted": "Structural table inserted.",
+  "notice.insertTableLocation": "Place a single cursor on an empty line outside any existing table or protected block, then try again.",
   "notice.noTable": "Place the cursor inside a structural table.",
   "notice.noFile": "Open a saved Markdown note before using this command.",
   "notice.noPromotedBase": "Place the cursor inside a Base created by Structural Tables.",

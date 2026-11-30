@@ -266,9 +266,26 @@ export class StructuralTablesPlugin extends Plugin {
     this.localizedCommands.push(register({
       id: "insert-structural-table",
       name: t("command.insert"),
-      editorCallback: (editor) => {
-        editor.replaceSelection(TEMPLATE);
-        new Notice(createTranslator(this.settings.language)("notice.inserted"));
+      editorCallback: (editor, info) => {
+        const t = createTranslator(this.settings.language);
+        const selections = editor.listSelections();
+        const selection = selections[0];
+        if (selections.length !== 1 || selection === undefined
+          || selection.anchor.line !== selection.head.line || selection.anchor.ch !== selection.head.ch
+          || editor.getLine(selection.head.line) !== "") {
+          new Notice(t("notice.insertTableLocation"));
+          return;
+        }
+        const from = editor.posToOffset(selection.head);
+        const range = { from, to: from };
+        if (!validateDocumentReplacement(editor.getValue(), range, TEMPLATE, true)) {
+          new Notice(t("notice.insertTableLocation"));
+          return;
+        }
+        const target = captureSourceConversionTarget(this.app, editor, info.file, isActive);
+        if (target === null) { new Notice(t("notice.noFile")); return; }
+        if (!target.replace(range, TEMPLATE)) { new Notice(t("notice.insertTableLocation")); return; }
+        new Notice(t("notice.inserted"));
       },
     }));
     this.localizedCommands.push(register({

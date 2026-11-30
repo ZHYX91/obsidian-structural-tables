@@ -171,6 +171,7 @@ const zhCN = {
   "notice.htmlEmptyTableBlocked": "HTML 表格为空且没有可用的纯文本版本，已保留当前选区内容。",
   "notice.htmlTextSemanticsBlocked": "该 HTML 表格包含无法安全保留的文本格式，且没有可用的纯文本版本，已保留当前选区内容。",
   "notice.inserted": "已插入结构表格。",
+  "notice.insertTableLocation": "请把唯一的光标放到现有表格和受保护内容块之外的空行，再试一次。",
   "notice.noTable": "请将光标放在结构表格内。",
   "notice.noFile": "请先打开一篇已保存的 Markdown 笔记。",
   "notice.noPromotedBase": "请将光标放在 Structural Tables 创建的 Base 内。",

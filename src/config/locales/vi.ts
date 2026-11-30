@@ -171,6 +171,7 @@ const vi = {
   "notice.htmlEmptyTableBlocked": "Bảng HTML trống và không có bản văn bản thuần để dùng. Vùng chọn hiện tại được giữ nguyên.",
   "notice.htmlTextSemanticsBlocked": "Bảng HTML có định dạng văn bản không thể giữ an toàn và không có bản văn bản thuần. Vùng chọn hiện tại được giữ nguyên.",
   "notice.inserted": "Đã chèn bảng có cấu trúc.",
+  "notice.insertTableLocation": "Đặt một con trỏ duy nhất trên dòng trống nằm ngoài các bảng hiện có và khối được bảo vệ, rồi thử lại.",
   "notice.noTable": "Đặt con trỏ vào một bảng có cấu trúc.",
   "notice.noFile": "Hãy mở ghi chú Markdown đã lưu trước khi dùng lệnh này.",
   "notice.noPromotedBase": "Đặt con trỏ vào Base do Structural Tables tạo.",

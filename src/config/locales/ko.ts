@@ -171,6 +171,7 @@ const ko = {
   "notice.htmlEmptyTableBlocked": "HTML 표가 비어 있고 사용할 수 있는 일반 텍스트도 없습니다. 현재 선택 영역은 유지됩니다.",
   "notice.htmlTextSemanticsBlocked": "HTML 표에 안전하게 보존할 수 없는 서식이 있고 일반 텍스트 대안도 없습니다. 현재 선택 영역은 유지됩니다.",
   "notice.inserted": "구조화 표를 삽입했습니다.",
+  "notice.insertTableLocation": "기존 표나 보호된 블록 밖의 빈 줄에 커서 하나만 놓고 다시 시도하세요.",
   "notice.noTable": "구조화 표 안에 커서를 놓으세요.",
   "notice.noFile": "저장된 Markdown 노트를 먼저 여세요.",
   "notice.noPromotedBase": "Structural Tables가 만든 Base 안에 커서를 놓으세요.",

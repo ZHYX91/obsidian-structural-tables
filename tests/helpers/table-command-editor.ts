@@ -13,6 +13,10 @@ export function tableCommandEditor(source: string, extension: Extension = [], ow
   let writes = 0;
   let cm: EditorView;
   const toOffset = ({ line, ch }: { line: number; ch: number }) => cm.state.doc.line(line + 1).from + ch;
+  const toPosition = (offset: number) => {
+    const line = cm.state.doc.lineAt(offset);
+    return { line: line.number - 1, ch: offset - line.from };
+  };
   const editor = {
     getValue: () => cm.state.doc.toString(),
     undo: () => undo(cm),
@@ -20,7 +24,9 @@ export function tableCommandEditor(source: string, extension: Extension = [], ow
     getCursor: () => { const line = cm.state.doc.lineAt(cm.state.selection.main.head); return { line: line.number - 1, ch: cm.state.selection.main.head - line.from }; },
     getLine: (line: number) => cm.state.doc.line(line + 1).text,
     posToOffset: toOffset,
-    offsetToPos: (offset: number) => { const line = cm.state.doc.lineAt(offset); return { line: line.number - 1, ch: offset - line.from }; },
+    offsetToPos: toPosition,
+    listSelections: () => cm.state.selection.ranges.map(({ anchor, head }) => ({ anchor: toPosition(anchor), head: toPosition(head) })),
+    replaceSelection: (insert: string) => cm.dispatch(cm.state.replaceSelection(insert)),
     setCursor: (position: { line: number; ch: number }) => cm.dispatch({ selection: { anchor: toOffset(position) } }),
     replaceRange: (insert: string, from: { line: number; ch: number }, to: { line: number; ch: number }) => cm.dispatch({ changes: { from: toOffset(from), to: toOffset(to), insert } }),
   } as unknown as Editor;

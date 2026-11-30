@@ -13,7 +13,9 @@ import { DEFAULT_SETTINGS, type StructuralTablesSettings } from "../src/config/s
 import { MarkdownView, Menu, TFile as MockTFile, notices } from "./mocks/obsidian";
 
 import { tableCommandEditor } from "./helpers/table-command-editor";
-import { undo, redo } from "@codemirror/commands";
+import { insertNewlineAndIndent, undo, redo } from "@codemirror/commands";
+import { EditorSelection, EditorState, Transaction } from "@codemirror/state";
+import { parseEditableTables } from "../src/core/parser";
 
 const SOURCE = "| A | B | < |\n| --- | --- | --- |\n| x | y | z |";
 
@@ -294,6 +296,108 @@ describe("registered structural commands preserve protected blocks", () => {
       expect(undo(f.cm)).toBe(true);
       expect(f.source()).toBe(source);
       expect(undo(f.cm)).toBe(false);
+    } finally { f.destroy(); }
+  });
+});
+
+describe("insert structural table command", () => {
+  function runInsert(f: ReturnType<typeof tableCommandEditor>) {
+    const commands: Command[] = [];
+    const plugin = Object.assign(Object.create(StructuralTablesPlugin.prototype) as StructuralTablesPlugin, {
+      app: f.app,
+      settings: { ...DEFAULT_SETTINGS, language: "en" },
+      localizedCommands: [],
+      addCommand: (command: Command) => { commands.push(command); return command; },
+    }) as unknown as { registerCommands: () => void };
+    plugin.registerCommands();
+    commands.find((command) => command.id === "insert-structural-table")!.editorCallback!(f.editor, f.view);
+  }
+
+  it.each([
+    { note: "Before\n\nAfter", offsets: [[0, 6]] },
+    { note: "Before\n\nAfter", offsets: [[2]] },
+    { note: "Before\n\n\nAfter", offsets: [[7], [8]] },
+    { note: SOURCE, offsets: [[2, 5]] },
+    { note: "```md\n\n```", offsets: [[6]] },
+    { note: SOURCE + "\n\nAfter", offsets: [[SOURCE.length + 1]] },
+  ])("keeps the original note, selection and history for a refused insertion at $offsets", ({ note, offsets }) => {
+    const f = tableCommandEditor(note, EditorState.allowMultipleSelections.of(true));
+    try {
+      const selection = EditorSelection.create(offsets.map(([anchor, head]) => EditorSelection.range(anchor!, head ?? anchor!)));
+      f.cm.dispatch({ selection });
+      runInsert(f);
+      expect(f.source()).toBe(note);
+      expect(f.cm.state.selection.eq(selection)).toBe(true);
+      expect(f.writes()).toBe(0);
+      expect(undo(f.cm)).toBe(false);
+      expect(notices).toEqual([createTranslator("en")("notice.insertTableLocation")]);
+    } finally { f.destroy(); }
+  });
+
+  it.each([
+    { prefix: "", suffix: "" },
+    { prefix: "Before\n\n", suffix: "\n\nAfter" },
+  ])("inserts one complete table at a safe blank line and restores the note with one Undo ($prefix)", ({ prefix, suffix }) => {
+    const before = prefix + suffix;
+    const f = tableCommandEditor(before);
+    try {
+      f.cm.dispatch({ selection: { anchor: prefix.length } });
+      runInsert(f);
+      const [table] = parseEditableTables(f.source()).tables;
+      expect(table?.valid).toBe(true);
+      expect(f.source()).toBe(prefix + table!.source + suffix);
+      expect(f.writes()).toBe(1);
+      expect(undo(f.cm)).toBe(true);
+      expect(f.source()).toBe(before);
+      expect(undo(f.cm)).toBe(false);
+    } finally { f.destroy(); }
+  });
+
+  it("isolates insertion from a preceding Enter and subsequent typing in Undo and Redo", () => {
+    const f = tableCommandEditor("prose");
+    const now = vi.spyOn(Date, "now").mockReturnValue(1000);
+    try {
+      f.editor.setCursor({ line: 0, ch: 5 });
+      expect(insertNewlineAndIndent(f.cm)).toBe(true);
+      const beforeInsert = f.source();
+      expect(beforeInsert).toBe("prose\n");
+
+      now.mockReturnValue(1010);
+      runInsert(f);
+      const afterInsert = f.source();
+      expect(parseEditableTables(afterInsert).tables[0]?.valid).toBe(true);
+
+      now.mockReturnValue(1020);
+      const end = f.cm.state.doc.length;
+      f.cm.dispatch({
+        changes: { from: end, insert: " typing" },
+        selection: { anchor: end + " typing".length },
+        annotations: Transaction.userEvent.of("input.type"),
+      });
+      expect(undo(f.cm)).toBe(true);
+      expect(f.source()).toBe(afterInsert);
+      expect(undo(f.cm)).toBe(true);
+      expect(f.source()).toBe(beforeInsert);
+      expect(undo(f.cm)).toBe(true);
+      expect(f.source()).toBe("prose");
+      expect(redo(f.cm)).toBe(true);
+      expect(f.source()).toBe(beforeInsert);
+      expect(redo(f.cm)).toBe(true);
+      expect(f.source()).toBe(afterInsert);
+      expect(redo(f.cm)).toBe(true);
+      expect(f.source()).toBe(afterInsert + " typing");
+    } finally { now.mockRestore(); f.destroy(); }
+  });
+
+  it("leaves the note intact when it has no attached editor for an isolated write", () => {
+    const f = tableCommandEditor("");
+    try {
+      f.leaves.length = 0;
+      runInsert(f);
+      expect(f.source()).toBe("");
+      expect(f.writes()).toBe(0);
+      expect(undo(f.cm)).toBe(false);
+      expect(notices).toEqual([createTranslator("en")("notice.noFile")]);
     } finally { f.destroy(); }
   });
 });

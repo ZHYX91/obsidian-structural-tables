@@ -127,12 +127,16 @@ function delimitedCell(value: string, delimiter: "," | "\t"): string {
   return /[",\r\n]/u.test(normalized) ? `"${normalized.replace(/"/gu, "\"\"")}"` : normalized;
 }
 
-export function structuralTableToDelimited(table: StructuralTable, delimiter: "," | "\t"): string {
-  const projection = projectStructuralTable(table, { generateColumnNames: false, cellText: delimitedTableCellText });
-  const rows = table.headerRowCount === 0 ? projection.rows : [projection.columnNames, ...projection.rows];
+export function formatDelimitedTable(projection: TabularProjection, delimiter: "," | "\t", includeColumnNames: boolean): string {
+  const rows = includeColumnNames ? [projection.columnNames, ...projection.rows] : projection.rows;
   return rows
     .map((row) => row.map((value) => delimitedCell(value, delimiter)).join(delimiter))
     .join("\n");
+}
+
+export function structuralTableToDelimited(table: StructuralTable, delimiter: "," | "\t"): string {
+  const projection = projectStructuralTable(table, { generateColumnNames: false, cellText: delimitedTableCellText });
+  return formatDelimitedTable(projection, delimiter, table.headerRowCount > 0);
 }
 
 function escapeHtml(value: string): string {

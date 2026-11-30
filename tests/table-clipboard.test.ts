@@ -4,7 +4,8 @@ import { App, Component, MarkdownRenderer, Platform } from "obsidian";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { parseEditableTables } from "../src/core/parser";
-import { copyHtml } from "../src/editor/table-interchange";
+import { structuralTableToDelimited } from "../src/core/interchange";
+import { copyHtml, structuralSourceFromClipboardHtml } from "../src/editor/table-interchange";
 import { renderTableClipboard } from "../src/rendering/table-clipboard";
 
 const source = `| Region | Sales | < |
@@ -26,6 +27,35 @@ afterEach(() => {
 });
 
 describe("portable table clipboard", () => {
+  it("keeps imported literal entities and tag spellings in HTML and both clipboard text alternatives", async () => {
+    const markdown = new MarkdownIt({ html: true });
+    vi.spyOn(MarkdownRenderer, "render").mockImplementation(async (_app, value, element) => {
+      element.innerHTML = `<p>${markdown.renderInline(value)}</p>`;
+    });
+    const source = structuralSourceFromClipboardHtml("<table><tr><td>&amp;#38;</td><td>&lt;br&gt;</td></tr></table>")!;
+    const table = parseEditableTables(source).tables[0]!;
+    const result = await renderTableClipboard(new App(), table, "Note.md", "theme");
+    const html = new DOMParser().parseFromString(result.html, "text/html");
+    expect([...html.querySelectorAll("td")].map((cell) => cell.textContent)).toEqual(["&#38;", "<br>"]);
+    const plain = "&#38;\t<br>";
+    expect(structuralTableToDelimited(table, "\t")).toBe(plain);
+
+    const write = vi.spyOn(navigator.clipboard, "write").mockResolvedValue();
+    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    const richItem = vi.fn(function ClipboardItem(_items: Record<string, Blob>) {});
+    vi.stubGlobal("ClipboardItem", richItem);
+    expect(await copyHtml(result.html, result.text)).toBe("html");
+    const flavors = richItem.mock.calls[0]![0];
+    expect(await flavors["text/html"]!.text()).toBe(result.html);
+    expect(await flavors["text/plain"]!.text()).toBe(plain);
+    expect(write).toHaveBeenCalledOnce();
+
+    Platform.isMobileApp = true;
+    expect(await copyHtml(result.html, result.text)).toBe("plain");
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(plain);
+    expect(write).toHaveBeenCalledOnce();
+  });
+
   it("preserves RTL visual columns and explicit physical alignment while TSV stays in source order", async () => {
     vi.spyOn(MarkdownRenderer, "render").mockImplementation(async (_app, text, element) => { element.textContent = text; });
     const input = "| Region | Text | Number |\n| --- || :--- | ---: |\n| North | مرحبا ABC | 12 |";

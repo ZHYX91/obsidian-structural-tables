@@ -171,6 +171,7 @@ const catalog = {
   "notice.htmlEmptyTableBlocked": "Die HTML-Tabelle war leer und es war keine Klartextalternative verfügbar. Die aktuelle Auswahl wurde beibehalten.",
   "notice.htmlTextSemanticsBlocked": "Diese HTML-Tabelle enthält Textformatierung, die sich nicht sicher beibehalten lässt, und es war keine Klartextalternative verfügbar. Die aktuelle Auswahl wurde beibehalten.",
   "notice.inserted": "Strukturtabelle eingefügt.",
+  "notice.insertTableLocation": "Setzen Sie einen einzelnen Cursor in eine leere Zeile außerhalb bestehender Tabellen und geschützter Blöcke und versuchen Sie es erneut.",
   "notice.noTable": "Setzen Sie den Cursor in eine Strukturtabelle.",
   "notice.noFile": "Öffnen Sie eine gespeicherte Markdown-Notiz, bevor Sie diesen Befehl verwenden.",
   "notice.noPromotedBase": "Setzen Sie den Cursor in eine von Structural Tables erstellte Base.",

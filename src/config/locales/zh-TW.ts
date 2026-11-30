@@ -171,6 +171,7 @@ const catalog = {
   "notice.htmlEmptyTableBlocked": "HTML 表格為空，且沒有可用的純文字替代內容。已保留目前選取範圍的內容。",
   "notice.htmlTextSemanticsBlocked": "此 HTML 表格含有無法安全保留的文字格式，且沒有可用的純文字替代內容。已保留目前選取範圍的內容。",
   "notice.inserted": "已插入結構化表格。",
+  "notice.insertTableLocation": "請將唯一的游標移到現有表格及受保護內容區塊以外的空白行，再試一次。",
   "notice.noTable": "請將游標放在結構化表格內。",
   "notice.noFile": "使用此指令前，請先開啟已儲存的 Markdown 筆記。",
   "notice.noPromotedBase": "請將游標放在 Structural Tables 建立的 Base 內。",

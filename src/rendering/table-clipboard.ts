@@ -1,7 +1,8 @@
 import { App, Component, MarkdownRenderer } from "obsidian";
 
 import type { TableAppearance } from "../config/settings";
-import { structuralTableToDelimited, structuralTableToHtml } from "../core/interchange";
+import { formatDelimitedTable, projectStructuralTable, structuralTableToHtml } from "../core/interchange";
+import { delimitedTableCellText } from "../core/literal-cell-text";
 import type { StructuralTable } from "../core/model";
 import { withCellReferences } from "../core/portable-markdown-cell";
 
@@ -89,10 +90,11 @@ export async function renderTableClipboard(
           // Keep the original source when inline HTML would lose block boundaries,
           // math semantics or attachment/link references.
           element.textContent = cell.content;
+          textTable.rows[cell.row]!.cells[cell.column]!.content = delimitedTableCellText(cell.content);
         } else {
           for (const child of rendered.childNodes) appendPortableContent(child, element);
+          textTable.rows[cell.row]!.cells[cell.column]!.content = portableText(element);
         }
-        textTable.rows[cell.row]!.cells[cell.column]!.content = portableText(element);
         const styles: Partial<CSSStyleDeclaration> = {
           padding: "4pt 6pt",
           verticalAlign: "middle",
@@ -110,7 +112,8 @@ export async function renderTableClipboard(
         element.setCssStyles(styles);
       }
     }
-    return { html: output.outerHTML, text: structuralTableToDelimited(textTable, "\t") };
+    const projection = projectStructuralTable(textTable, { generateColumnNames: false });
+    return { html: output.outerHTML, text: formatDelimitedTable(projection, "\t", table.headerRowCount > 0) };
   } finally {
     component.unload();
   }

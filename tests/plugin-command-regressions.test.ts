@@ -14,6 +14,8 @@ import { MarkdownView, Menu, TFile as MockTFile, notices } from "./mocks/obsidia
 
 import { tableCommandEditor } from "./helpers/table-command-editor";
 import { undo, redo } from "@codemirror/commands";
+import { EditorSelection, EditorState } from "@codemirror/state";
+import { parseEditableTables } from "../src/core/parser";
 
 const SOURCE = "| A | B | < |\n| --- | --- | --- |\n| x | y | z |";
 
@@ -293,6 +295,60 @@ describe("registered structural commands preserve protected blocks", () => {
       expect(f.source()).not.toBe(source);
       expect(undo(f.cm)).toBe(true);
       expect(f.source()).toBe(source);
+      expect(undo(f.cm)).toBe(false);
+    } finally { f.destroy(); }
+  });
+});
+
+describe("insert structural table command", () => {
+  function runInsert(f: ReturnType<typeof tableCommandEditor>) {
+    const commands: Command[] = [];
+    const plugin = Object.assign(Object.create(StructuralTablesPlugin.prototype) as StructuralTablesPlugin, {
+      app: f.app,
+      settings: { ...DEFAULT_SETTINGS, language: "en" },
+      localizedCommands: [],
+      addCommand: (command: Command) => { commands.push(command); return command; },
+    }) as unknown as { registerCommands: () => void };
+    plugin.registerCommands();
+    commands.find((command) => command.id === "insert-structural-table")!.editorCallback!(f.editor, f.view);
+  }
+
+  it.each([
+    { note: "Before\n\nAfter", offsets: [[0, 6]] },
+    { note: "Before\n\nAfter", offsets: [[2]] },
+    { note: "Before\n\n\nAfter", offsets: [[7], [8]] },
+    { note: SOURCE, offsets: [[2, 5]] },
+    { note: "```md\n\n```", offsets: [[6]] },
+    { note: SOURCE + "\n\nAfter", offsets: [[SOURCE.length + 1]] },
+  ])("keeps the original note, selection and history for a refused insertion at $offsets", ({ note, offsets }) => {
+    const f = tableCommandEditor(note, EditorState.allowMultipleSelections.of(true));
+    try {
+      const selection = EditorSelection.create(offsets.map(([anchor, head]) => EditorSelection.range(anchor!, head ?? anchor!)));
+      f.cm.dispatch({ selection });
+      runInsert(f);
+      expect(f.source()).toBe(note);
+      expect(f.cm.state.selection.eq(selection)).toBe(true);
+      expect(f.writes()).toBe(0);
+      expect(undo(f.cm)).toBe(false);
+      expect(notices).toEqual([createTranslator("en")("notice.insertTableLocation")]);
+    } finally { f.destroy(); }
+  });
+
+  it.each([
+    { prefix: "", suffix: "" },
+    { prefix: "Before\n\n", suffix: "\n\nAfter" },
+  ])("inserts one complete table at a safe blank line and restores the note with one Undo ($prefix)", ({ prefix, suffix }) => {
+    const before = prefix + suffix;
+    const f = tableCommandEditor(before);
+    try {
+      f.cm.dispatch({ selection: { anchor: prefix.length } });
+      runInsert(f);
+      const [table] = parseEditableTables(f.source()).tables;
+      expect(table?.valid).toBe(true);
+      expect(f.source()).toBe(prefix + table!.source + suffix);
+      expect(f.writes()).toBe(1);
+      expect(undo(f.cm)).toBe(true);
+      expect(f.source()).toBe(before);
       expect(undo(f.cm)).toBe(false);
     } finally { f.destroy(); }
   });

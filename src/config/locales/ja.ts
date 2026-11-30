@@ -171,6 +171,7 @@ const catalog = {
   "notice.htmlEmptyTableBlocked": "HTML テーブルが空で、代替のプレーンテキストもありませんでした。現在選択している内容は保持されています。",
   "notice.htmlTextSemanticsBlocked": "この HTML テーブルには安全に維持できない文字書式が含まれ、代替のプレーンテキストもありませんでした。現在選択している内容は保持されています。",
   "notice.inserted": "構造化テーブルを挿入しました。",
+  "notice.insertTableLocation": "既存の表や保護されたブロックの外にある空行にカーソルを1つだけ置いて、もう一度お試しください。",
   "notice.noTable": "構造化テーブル内にカーソルを置いてください。",
   "notice.noFile": "このコマンドを使用する前に、保存済みの Markdown ノートを開いてください。",
   "notice.noPromotedBase": "Structural Tables で作成した Base 内にカーソルを置いてください。",

@@ -171,6 +171,7 @@ const catalog = {
   "notice.htmlEmptyTableBlocked": "La tabla HTML estaba vacía y no había ninguna alternativa de texto sin formato disponible. Se ha conservado la selección actual.",
   "notice.htmlTextSemanticsBlocked": "Esta tabla HTML contiene formato de texto que no se puede conservar de forma segura y no había ninguna alternativa de texto sin formato disponible. Se ha conservado la selección actual.",
   "notice.inserted": "Tabla estructural insertada.",
+  "notice.insertTableLocation": "Coloca un solo cursor en una línea vacía fuera de cualquier tabla existente o bloque protegido y vuelve a intentarlo.",
   "notice.noTable": "Coloca el cursor dentro de una tabla estructural.",
   "notice.noFile": "Abre una nota Markdown guardada antes de usar este comando.",
   "notice.noPromotedBase": "Coloca el cursor dentro de una Base creada por Structural Tables.",

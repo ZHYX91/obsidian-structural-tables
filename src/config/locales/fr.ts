@@ -171,6 +171,7 @@ const fr = {
   "notice.htmlEmptyTableBlocked": "Le tableau HTML est vide et aucune version texte exploitable n’est disponible. La sélection n’a pas été modifiée.",
   "notice.htmlTextSemanticsBlocked": "Le tableau HTML contient une mise en forme impossible à conserver sans perte et ne propose pas de texte brut. La sélection n’a pas été modifiée.",
   "notice.inserted": "Tableau structuré inséré.",
+  "notice.insertTableLocation": "Placez un seul curseur sur une ligne vide en dehors de tout tableau existant ou bloc protégé, puis réessayez.",
   "notice.noTable": "Placez le curseur dans un tableau structuré.",
   "notice.noFile": "Ouvrez d’abord une note Markdown enregistrée.",
   "notice.noPromotedBase": "Placez le curseur dans une Base créée par Structural Tables.",

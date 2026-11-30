@@ -171,6 +171,7 @@ const ptBR = {
   "notice.htmlEmptyTableBlocked": "A tabela HTML está vazia e não há versão em texto simples disponível. A seleção atual foi preservada.",
   "notice.htmlTextSemanticsBlocked": "A tabela HTML contém formatação que não pode ser mantida com segurança e não há versão em texto simples. A seleção atual foi preservada.",
   "notice.inserted": "Tabela estrutural inserida.",
+  "notice.insertTableLocation": "Posicione um único cursor em uma linha vazia fora de tabelas existentes e blocos protegidos e tente novamente.",
   "notice.noTable": "Posicione o cursor dentro de uma tabela estrutural.",
   "notice.noFile": "Abra uma nota Markdown salva antes de usar este comando.",
   "notice.noPromotedBase": "Posicione o cursor dentro de uma Base criada pelo Structural Tables.",

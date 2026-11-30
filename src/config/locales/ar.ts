@@ -171,6 +171,7 @@ const catalog = {
   "notice.htmlEmptyTableBlocked": "كان جدول HTML فارغًا ولم يتوفر بديل نص عادي. احتُفظ بالتحديد الحالي.",
   "notice.htmlTextSemanticsBlocked": "يحتوي جدول HTML هذا على تنسيق نص لا يمكن الحفاظ عليه بأمان، ولم يتوفر بديل نص عادي. احتُفظ بالتحديد الحالي.",
   "notice.inserted": "أُدرج الجدول البنيوي.",
+  "notice.insertTableLocation": "ضع مؤشرًا واحدًا على سطر فارغ خارج أي جدول موجود أو كتلة محمية، ثم حاول مجددًا.",
   "notice.noTable": "ضع المؤشر داخل جدول بنيوي.",
   "notice.noFile": "افتح ملاحظة Markdown محفوظة قبل استخدام هذا الأمر.",
   "notice.noPromotedBase": "ضع المؤشر داخل Base أنشأه Structural Tables.",

@@ -13,6 +13,29 @@
   },
   "scenarios": [
     {
+      "id": "safe-insert-and-undo",
+      "title": "Insert the sample table in a safe editor and verify host history",
+      "surfaces": [
+        "desktop",
+        "android-emulator"
+      ],
+      "requiredCapabilities": {
+        "desktop": [],
+        "android-emulator": []
+      },
+      "steps": [
+        "Open Safe insert and undo.md in Source mode and observe the two KEEP lines. On Android use the visible command palette, tap the soft keyboard keys, and use Obsidian's on-screen Undo and Redo. Set up those controls before editing if needed. If unavailable, record the affected history steps as unverified. On desktop use the command palette and host Undo and Redo.",
+        "Place a single caret within the nonempty KEEP-BEFORE line. Use the visible Insert structural table command. Confirm the empty-line guidance and unchanged note. If the host does not offer the command in that context, record the visible unavailability and unchanged note.",
+        "Tap or click the blank line immediately below KEEP-AFTER and verify the caret is on the final empty line. Press Enter once and observe the caret on the new last line. At this empty end of the file run Insert structural table from the command palette. Observe the Region/Sales sample in Source mode, including its three source columns, two header rows, North 10/12 and 8/11 data rows, and the < and ^ merge markers. Check that the KEEP lines remain.",
+        "Type one x immediately after KEEP-BEFORE with the editor keyboard. Undo three times, observing every intermediate state. The first Undo removes x only, the second removes the table only and leaves the extra empty line from Enter, and the third restores the complete starting note.",
+        "Redo three times and inspect each state. Enter's empty line returns first, the same complete table returns second, and x returns last. Record the actual host, input and visible source at each step."
+      ],
+      "expected": [
+        "The public command preserves source at the invalid location and inserts exactly one whole template at the accepted empty line. The real note editor accepts normal keyboard input afterward.",
+        "Undo and Redo handle typing, insertion, and Enter as separate changes on this host. Report the observed sequence and input timing. Tightly spaced history grouping is covered separately by the CodeMirror regression."
+      ]
+    },
+    {
       "id": "draft-grid-and-cell-menu",
       "title": "Draft-to-grid and axis selection with cell text menus",
       "surfaces": [

@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import { readFileSync } from "node:fs";
 import type { App, Command, Editor, TFile } from "obsidian";
 import { MarkdownRenderer, Platform } from "obsidian";
 import MarkdownIt from "markdown-it";
@@ -387,6 +388,55 @@ describe("insert structural table command", () => {
       expect(redo(f.cm)).toBe(true);
       expect(f.source()).toBe(afterInsert + " typing");
     } finally { now.mockRestore(); f.destroy(); }
+  });
+
+  it("supports the registered safe-insert acceptance fixture and its observed source transitions", () => {
+    const fixture = "Safe insert and undo.md";
+    const contract = JSON.parse(readFileSync("acceptance/product-scenarios.json", "utf8")) as {
+      materializer: { roots: Array<{ source: string; target: string }> };
+      scenarios: Array<{ id: string; surfaces: string[]; requiredCapabilities: Record<string, string[]>; steps: string[] }>;
+    };
+    expect(contract).toMatchObject({ schemaVersion: 2, kind: "obsidian-plugin/product-scenarios-v2", pluginId: "structural-tables" });
+    const scenario = contract.scenarios.find(({ id }) => id === "safe-insert-and-undo");
+    expect(scenario?.surfaces).toEqual(["desktop", "android-emulator"]);
+    expect(scenario?.requiredCapabilities).toEqual({ desktop: [], "android-emulator": [] });
+    expect(scenario?.steps[0]).toContain(fixture);
+    expect(contract.materializer.roots).toContainEqual({ source: "acceptance/fixtures", target: "" });
+
+    const source = readFileSync(`acceptance/fixtures/${fixture}`, "utf8");
+    const f = tableCommandEditor(source);
+    try {
+      f.editor.setCursor({ line: 0, ch: 3 });
+      runInsert(f);
+      expect(f.source()).toBe(source);
+      expect(notices[notices.length - 1]).toBe(createTranslator("en")("notice.insertTableLocation"));
+      f.editor.setCursor({ line: 3, ch: 0 });
+      expect(insertNewlineAndIndent(f.cm)).toBe(true);
+      const beforeInsert = f.source();
+      expect(beforeInsert).toBe(source + "\n");
+
+      runInsert(f);
+      const inserted = f.source();
+      const tables = parseEditableTables(inserted).tables;
+      expect(tables).toHaveLength(1);
+      const table = tables[0]!;
+      expect(table).toMatchObject({ valid: true, structural: true, columnCount: 3, headerRowCount: 2 });
+      expect(table.source).toContain("| North | 10 | 12 |\n| ^ | 8 | 11 |");
+      expect(inserted).toBe(source + "\n" + table.source);
+
+      const typingOffset = "KEEP-BEFORE".length;
+      f.cm.dispatch({ changes: { from: typingOffset, insert: "x" }, annotations: Transaction.userEvent.of("input.type") });
+      const typed = f.source();
+      expect(typed).toBe(inserted.replace("KEEP-BEFORE", "KEEP-BEFOREx"));
+      for (const expected of [inserted, beforeInsert, source]) {
+        expect(undo(f.cm)).toBe(true);
+        expect(f.source()).toBe(expected);
+      }
+      for (const expected of [beforeInsert, inserted, typed]) {
+        expect(redo(f.cm)).toBe(true);
+        expect(f.source()).toBe(expected);
+      }
+    } finally { f.destroy(); }
   });
 
   it("leaves the note intact when it has no attached editor for an isolated write", () => {

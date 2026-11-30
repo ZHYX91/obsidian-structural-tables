@@ -3,7 +3,7 @@ import type { App, Editor, TFile } from "obsidian";
 import type { SourceRange } from "../core/model";
 import { attachedEditorContext } from "./editor-view-context";
 
-/** Bind a preview to one complete-note editor and isolate its single replacement. */
+/** Bind a source write to one complete-note editor and isolate it in Undo history. */
 export function captureSourceConversionTarget(app: App, editor: Editor, file: TFile | null,
   isActive: () => boolean) {
   const context = attachedEditorContext(app, editor);

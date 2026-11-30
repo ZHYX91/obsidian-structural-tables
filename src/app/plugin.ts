@@ -266,7 +266,7 @@ export class StructuralTablesPlugin extends Plugin {
     this.localizedCommands.push(register({
       id: "insert-structural-table",
       name: t("command.insert"),
-      editorCallback: (editor) => {
+      editorCallback: (editor, info) => {
         const t = createTranslator(this.settings.language);
         const selections = editor.listSelections();
         const selection = selections[0];
@@ -277,11 +277,14 @@ export class StructuralTablesPlugin extends Plugin {
           return;
         }
         const from = editor.posToOffset(selection.head);
-        if (!validateDocumentReplacement(editor.getValue(), { from, to: from }, TEMPLATE, true)) {
+        const range = { from, to: from };
+        if (!validateDocumentReplacement(editor.getValue(), range, TEMPLATE, true)) {
           new Notice(t("notice.insertTableLocation"));
           return;
         }
-        editor.replaceSelection(TEMPLATE);
+        const target = captureSourceConversionTarget(this.app, editor, info.file, isActive);
+        if (target === null) { new Notice(t("notice.noFile")); return; }
+        if (!target.replace(range, TEMPLATE)) { new Notice(t("notice.insertTableLocation")); return; }
         new Notice(t("notice.inserted"));
       },
     }));

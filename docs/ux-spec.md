@@ -68,7 +68,7 @@ Render with `thead`, `tbody`, `th`, `td`, `rowspan`, `colspan`, and suitable `sc
 <!-- section: commands -->
 ## Commands
 
-**Insert structural table** inserts a working template at a single cursor on an empty line. If the cursor is inside a protected block or the insertion would change a neighboring table, choose another empty line outside that block or table. One Undo removes the inserted table.
+**Insert structural table** inserts a working template at a single cursor on an empty line in an open Markdown note. If the cursor is inside a protected block or the insertion would change a neighboring table, choose another empty line outside that block or table. One Undo removes the inserted table and preserves edits made before the command.
 
 Insert template, format, merge left, merge up, split, validate, copy HTML/GFM/TSV/CSV, preview and flatten to plain GFM, migrate a Sheets Extended separator, and migrate legacy Structural Tables Base properties are available in the command palette. Formatting and flattening to GFM first show a scrollable, selectable result preview and reparse the unchanged source table when the user confirms; neither changes source before confirmation. A merge from a non-empty cell explains the refusal and preserves source.
 

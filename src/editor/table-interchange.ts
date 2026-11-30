@@ -1,6 +1,6 @@
 import { Platform, type Editor } from "obsidian";
 
-import type { ImportedHtmlRow, ImportedHtmlTableResult } from "../core/interchange";
+import type { ImportedHtmlRow } from "../core/interchange";
 import { importedHtmlTableToStructuralSource } from "../core/interchange";
 import { validateDocumentReplacement } from "../core/document-replacement";
 
@@ -76,7 +76,7 @@ function parsedClipboardTable(html: string): ClipboardTable | null {
 }
 
 const HARD_UNSUPPORTED_CONTENT = "svg, math, mjx-container, img, embed, .internal-embed, a[href], video, audio, canvas, iframe, object, input, textarea, select, button, script";
-const TEXT_SEMANTIC_CONTENT = "code, pre, sup, sub, ol, ul, menu, li, dl, dt, dd, h1, h2, h3, h4, h5, h6";
+const TEXT_SEMANTIC_CONTENT = "code, pre, sup, sub, ol, ul, menu, li, dl, dt, dd, details, summary, h1, h2, h3, h4, h5, h6";
 
 export function hasPreservedWhitespaceSemantics(table: HTMLTableElement): boolean {
   const ancestors: HTMLElement[] = [];
@@ -106,9 +106,8 @@ function hasHardUnsupportedCellContent(table: HTMLTableElement): boolean {
     || Array.from(table.querySelectorAll("caption")).some((caption) => (caption.textContent ?? "").trim() !== "");
 }
 
-function hasUnsupportedCellContent(table: HTMLTableElement): boolean {
-  return hasHardUnsupportedCellContent(table)
-    || table.querySelector(TEXT_SEMANTIC_CONTENT) !== null
+function needsPlainTextAlternative(table: HTMLTableElement): boolean {
+  return table.querySelector(TEXT_SEMANTIC_CONTENT) !== null || table.closest("details:not([open])") !== null
     || hasPreservedWhitespaceSemantics(table) || hasHiddenTableContent(table);
 }
 
@@ -125,7 +124,8 @@ function hasMeaningfulContentOutsideTable(document: Document): boolean {
 
 export function singleCellTextFromClipboardHtml(html: string): string | null {
   const parsed = parsedClipboardTable(html);
-  if (parsed === null || hasMeaningfulContentOutsideTable(parsed.document) || hasUnsupportedCellContent(parsed.table)) return null;
+  if (parsed === null || hasMeaningfulContentOutsideTable(parsed.document)
+    || hasHardUnsupportedCellContent(parsed.table) || needsPlainTextAlternative(parsed.table)) return null;
   const cells = parsed.table.querySelectorAll<HTMLTableCellElement>("td, th");
   const cell = cells?.length === 1 ? cells[0] : undefined;
   if (cell === undefined) return null;
@@ -155,49 +155,12 @@ function rowSpanForClipboardCell(cell: HTMLTableCellElement, remaining: number):
   return parsed === 0 ? remaining : Math.min(positiveSpan(cell.rowSpan), remaining);
 }
 
-function hasMeaningfulTableContent(table: HTMLTableElement): boolean {
-  return Array.from(table.querySelectorAll<HTMLTableCellElement>("td, th"))
-    .some((cell) => htmlCellText(cell) !== "");
-}
-
-function isPureEmptyClipboardTable(html: string): boolean {
-  const parsed = parsedClipboardTable(html);
-  if (
-    parsed === null
-    || hasMeaningfulContentOutsideTable(parsed.document)
-    || hasUnsupportedCellContent(parsed.table)
-  ) return false;
-  const cells = Array.from(parsed.table.querySelectorAll<HTMLTableCellElement>("td, th"));
-  return cells.length > 0 && cells.every((cell) => htmlCellText(cell) === "");
-}
-
-function isPlainFallbackTextSemanticTable(html: string): boolean {
-  const parsed = parsedClipboardTable(html);
-  if (
-    parsed === null
-    || hasMeaningfulContentOutsideTable(parsed.document)
-    || hasHardUnsupportedCellContent(parsed.table)
-  ) return false;
-  const cells = parsed.table.querySelectorAll<HTMLTableCellElement>("td, th");
-  return cells.length > 0 && (
-    parsed.table.querySelector(TEXT_SEMANTIC_CONTENT) !== null
-    || hasPreservedWhitespaceSemantics(parsed.table) || hasHiddenTableContent(parsed.table)
-  );
-}
-
-function importedClipboardTable(html: string): ImportedHtmlTableResult | null {
-  const parsed = parsedClipboardTable(html);
-  if (
-    parsed === null
-    || hasMeaningfulContentOutsideTable(parsed.document)
-    || hasUnsupportedCellContent(parsed.table)
-  ) return null;
-  const { table } = parsed;
+function clipboardTableRows(table: HTMLTableElement): ImportedHtmlRow[] {
   // DOM table.rows keeps each row group contiguous. Locate its end once,
   // including for the zero span that extends to the end of this group.
   const sourceRows = Array.from(table.rows);
   let groupEnd = 0;
-  const rows: ImportedHtmlRow[] = sourceRows.map((row, index) => {
+  return sourceRows.map((row, index) => {
     if (index === groupEnd) {
       do { groupEnd += 1; } while (groupEnd < sourceRows.length && sourceRows[groupEnd]!.parentElement === row.parentElement);
     }
@@ -212,13 +175,11 @@ function importedClipboardTable(html: string): ImportedHtmlTableResult | null {
       })),
     };
   });
-  const result = importedHtmlTableToStructuralSource(rows);
-  return result.kind === "too-large" || hasMeaningfulTableContent(table) ? result : null;
 }
 
 export function structuralSourceFromClipboardHtml(html: string): string | null {
-  const result = importedClipboardTable(html);
-  return result?.kind === "table" ? result.source : null;
+  const result = wholeTableClipboardImport(html, "");
+  return result.kind === "table" ? result.source : null;
 }
 
 export type WholeTableClipboardImport =
@@ -232,14 +193,22 @@ export type WholeTableClipboardImport =
 
 /** Classify the complete clipboard payload before taking ownership of a note-level paste. */
 export function wholeTableClipboardImport(html: string, plain: string): WholeTableClipboardImport {
-  const imported = importedClipboardTable(html);
-  if (imported?.kind === "table") return imported;
-  if (imported?.kind === "too-large") return { kind: "blocked-size" };
-  if (isPureEmptyClipboardTable(html)) {
-    return plain !== "" ? { kind: "plain", text: plain } : { kind: "blocked-empty" };
-  }
-  if (isPlainFallbackTextSemanticTable(html)) {
+  const parsed = parsedClipboardTable(html);
+  if (parsed === null || hasMeaningfulContentOutsideTable(parsed.document)
+    || hasHardUnsupportedCellContent(parsed.table)) return { kind: "native" };
+  const { table } = parsed;
+  if (needsPlainTextAlternative(table)) {
+    if (table.querySelector("td, th") === null) return { kind: "native" };
     return plain !== "" ? { kind: "plain", text: plain } : { kind: "blocked-unsafe-text" };
+  }
+  const rows = clipboardTableRows(table);
+  const imported = importedHtmlTableToStructuralSource(rows);
+  if (imported.kind === "too-large") return { kind: "blocked-size" };
+  if (rows.some((row) => row.cells.some((cell) => cell.text !== ""))) {
+    return imported.kind === "table" ? imported : { kind: "native" };
+  }
+  if (rows.some((row) => row.cells.length > 0)) {
+    return plain !== "" ? { kind: "plain", text: plain } : { kind: "blocked-empty" };
   }
   return { kind: "native" };
 }

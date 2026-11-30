@@ -213,6 +213,7 @@ describe("HTML table clipboard import", () => {
     ["inherited whitespace", '<div style="white-space: pre-wrap"><table><tr><td>A\n  B\tC</td></tr></table></div>', "A\n  B\tC"],
     ["preserved newlines", '<td style="white-space: pre-line">A\nB</td>', "A\nB"],
     ["hidden cell text", "<td>Paid<span hidden>voided</span></td>", "Paid"],
+    ["collapsed disclosure", "<td><details><summary>Visible</summary>Unpublished</details></td>", "Visible"],
     ["superscript", "<td>x<sup>2</sup></td>", "x²"],
     ["subscript", "<td>H<sub>2</sub>O</td>", "H₂O"],
   ])("falls back to complete plain text for %s", (_name, html, plain) => {

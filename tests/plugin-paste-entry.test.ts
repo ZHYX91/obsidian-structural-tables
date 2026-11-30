@@ -203,6 +203,8 @@ describe("registered whole-note HTML paste entry", () => {
   });
 
   it.each([
+    ["collapsed disclosure", "<table><tr><td><details><summary>Visible</summary>Unpublished</details></td><td>OK</td></tr></table>", "Visible\tOK"],
+    ["table inside a collapsed disclosure", "<details><table><tr><td>Unpublished</td><td>OK</td></tr></table></details>", "Details"],
     ["ordinary div wrapper", "<div><table><tr><td>x<sup>2</sup></td><td>2</td></tr></table></div>", "x²\t2"],
     ["ordinary span wrapper", "<span><table><tr><td>x<sup>2</sup></td><td>2</td></tr></table></span>", "x²\t2"],
     ["superscript", "<table><tr><td>x<sup>2</sup></td><td>2</td></tr></table>", "x²\t2"],
@@ -247,6 +249,7 @@ describe("registered whole-note HTML paste entry", () => {
   });
 
   it.each([
+    ["collapsed disclosure", "<table><tr><td><details><summary>Visible</summary>Unpublished</details></td><td>OK</td></tr></table>"],
     ["superscript", "<table><tr><td>x<sup>2</sup></td><td>2</td></tr></table>"],
     ["subscript", "<table><tr><td>H<sub>2</sub>O</td><td>water</td></tr></table>"],
     ["preformatted text", "<table><tr><td><pre>A\n  B</pre></td><td>2</td></tr></table>"],

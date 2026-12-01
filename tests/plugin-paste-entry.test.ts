@@ -81,6 +81,40 @@ beforeEach(() => {
 });
 
 describe("registered whole-note HTML paste entry", () => {
+  it.each([
+    ["section boundaries", "<table><tr><td><section>First</section><section>Second</section></td><td>OK</td></tr></table>", "First\nSecond\tOK"],
+    ["list wrapper", "<ol start='3'><li><table><tr><td>First</td><td>Second</td></tr></table></li></ol>", "3. First\tSecond"],
+    ["ruby text", "<table><tr><td><ruby>漢<rp>(</rp><rt>かん</rt><rp>)</rp></ruby></td><td>OK</td></tr></table>", "漢かん\tOK"],
+  ])("preserves %s through the paste entry with one exact undo step", (_name, html, plain) => {
+    const source = "Before\n\nKEEP THIS SELECTION\n\nAfter";
+    const f = tableCommandEditor(source);
+    try {
+      const from = source.indexOf("KEEP");
+      f.cm.dispatch({ selection: { anchor: from, head: from + "KEEP THIS SELECTION".length } });
+      Object.assign(f.editor, {
+        listSelections: () => [{ anchor: f.editor.offsetToPos(f.cm.state.selection.main.anchor), head: f.editor.offsetToPos(f.cm.state.selection.main.head) }],
+        getCursor: (which?: "from" | "to") => f.editor.offsetToPos(which === "from" ? f.cm.state.selection.main.from : f.cm.state.selection.main.to),
+        replaceSelection: (insert: string) => f.cm.dispatch(f.cm.state.replaceSelection(insert)),
+      });
+      const selection = f.cm.state.selection;
+      const blocked = clipboardEvent(html, "");
+      registeredPasteHandler()(blocked.event, f.editor);
+      expect(blocked.preventDefault).toHaveBeenCalledOnce();
+      expect(f.source()).toBe(source);
+      expect(f.cm.state.selection.eq(selection)).toBe(true);
+      expect(undo(f.cm)).toBe(false);
+
+      const paste = clipboardEvent(html, plain);
+      registeredPasteHandler()(paste.event, f.editor);
+      expect(paste.preventDefault).toHaveBeenCalledOnce();
+      expect(f.source()).toBe(`Before\n\n${plain}\n\nAfter`);
+      expect(undo(f.cm)).toBe(true);
+      expect(f.source()).toBe(source);
+      expect(redo(f.cm)).toBe(true);
+      expect(f.source()).toBe(`Before\n\n${plain}\n\nAfter`);
+    } finally { f.destroy(); }
+  });
+
   it("blocks oversized HTML before replacing a real editor selection or adding history", () => {
     const source = "Before\n\nKEEP THIS SELECTION\n\nAfter";
     const f = tableCommandEditor(source);

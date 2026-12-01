@@ -60,6 +60,19 @@ try {
     assert.equal((await evaluate("window.gfmBrowser.state()")).orientation, value);
   };
   const results = [];
+  for (const [name, html] of [
+    ["section boundaries", "<table><tr><td><section>First</section><section>Second</section></td><td>OK</td></tr></table>"],
+    ["list wrapper", "<ol start='3'><li><table><tr><td>First</td><td>Second</td></tr></table></li></ol>"],
+    ["ruby annotation", "<table><tr><td><ruby>漢<rp>(</rp><rt>かん</rt><rp>)</rp></ruby></td><td>OK</td></tr></table>"],
+  ]) {
+    await evaluate(`window.gfmBrowser.selectClipboardSource(${JSON.stringify(html)})`);
+    await key("c", 67, 2);
+    const copied = await evaluate("window.gfmBrowser.readClipboardImport()");
+    assert.ok(copied.plain.length > 0, name);
+    assert.deepEqual(copied.imported, { kind: "plain", text: copied.plain }, name);
+    assert.deepEqual(copied.withoutPlain, { kind: "blocked-unsafe-text" }, name);
+    results.push({ mode: "clipboard-text-semantics", name, nativeClipboardTextPreserved: true });
+  }
   for (const mode of ["source", "owned", "native"]) {
     await evaluate(`window.gfmBrowser.reset(${JSON.stringify(mode)})`); await evaluate("window.gfmBrowser.rendered()"); await settle();
     if (mode === "source") await click("document.querySelector('#gfm-source')");

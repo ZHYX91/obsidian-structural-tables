@@ -76,7 +76,7 @@ function parsedClipboardTable(html: string): ClipboardTable | null {
 }
 
 const HARD_UNSUPPORTED_CONTENT = "svg, math, mjx-container, img, embed, .internal-embed, a[href], video, audio, canvas, iframe, object, input, textarea, select, button, script";
-const TEXT_SEMANTIC_CONTENT = "code, pre, sup, sub, ol, ul, menu, li, dl, dt, dd, details, summary, h1, h2, h3, h4, h5, h6";
+const TEXT_SEMANTIC_CONTENT = "code, pre, sup, sub, ol, ul, menu, li, dl, dt, dd, details, summary, h1, h2, h3, h4, h5, h6, section, aside, header, footer, main, nav, figure, figcaption, fieldset, legend, hr, q, ruby, rt, rp";
 
 export function hasPreservedWhitespaceSemantics(table: HTMLTableElement): boolean {
   const ancestors: HTMLElement[] = [];
@@ -107,7 +107,9 @@ function hasHardUnsupportedCellContent(table: HTMLTableElement): boolean {
 }
 
 function needsPlainTextAlternative(table: HTMLTableElement): boolean {
-  return table.querySelector(TEXT_SEMANTIC_CONTENT) !== null || table.closest("details:not([open])") !== null
+  // A wrapper can supply list markers, quotes or other visible text semantics
+  // even when removing the table leaves no ordinary text outside it.
+  return table.querySelector(TEXT_SEMANTIC_CONTENT) !== null || table.closest(TEXT_SEMANTIC_CONTENT) !== null
     || hasPreservedWhitespaceSemantics(table) || hasHiddenTableContent(table);
 }
 

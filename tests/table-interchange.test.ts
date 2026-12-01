@@ -209,6 +209,8 @@ describe("HTML table clipboard import", () => {
   });
 
   it.each([
+    ["section boundaries", "<td><section>First</section><section>Second</section></td>", "First\nSecond"],
+    ["list wrapper", "<ol><li><table><tr><td>First</td></tr></table></li></ol>", "1. First"],
     ["preformatted whitespace", "<td><pre>A\n  B\tC</pre></td>", "A\n  B\tC"],
     ["inherited whitespace", '<div style="white-space: pre-wrap"><table><tr><td>A\n  B\tC</td></tr></table></div>', "A\n  B\tC"],
     ["preserved newlines", '<td style="white-space: pre-line">A\nB</td>', "A\nB"],

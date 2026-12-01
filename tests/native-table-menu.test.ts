@@ -76,6 +76,7 @@ function fixture(takeOverOrdinaryTables = false, exportImage?: ExportTableImage,
   const app = {
     vault: { getFileByPath: (path: string) => [markdownView, popoutView].find((view) => view?.file?.path === path)?.file ?? null },
     workspace: {
+      containerEl: document.body,
       iterateAllLeaves: (callback: (leaf: { view: MarkdownView }) => void) => {
         callback({ view: markdownView });
         if (popoutView !== null) callback({ view: popoutView });
@@ -195,6 +196,7 @@ describe("native table menu bridge", () => {
     const leaves = realms.map((realm) => ({ view: { containerEl: realm.window.document.querySelector<HTMLElement>(".view")! } }));
     const callbacks = new Map<string, (workspaceWindow: unknown, window: Window) => void>();
     const app = { workspace: {
+      containerEl: document.body,
       iterateAllLeaves: (callback: (leaf: typeof leaves[number]) => void) => leaves.forEach(callback),
       on: (event: string, callback: (workspaceWindow: unknown, window: Window) => void) => { callbacks.set(event, callback); return {}; },
     } } as unknown as App;

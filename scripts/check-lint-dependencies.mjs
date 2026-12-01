@@ -137,7 +137,9 @@ for (const [relative] of packageLocations("@eslint/config-array")) {
   }
 }
 
-for (const name of ["eslint-plugin-import", "eslint-plugin-react", "eslint-plugin-json-schema-validator", "@eslint/eslintrc", "@eslint/config-array"]) {
+// Obsidian's lint plugin 0.6.0 no longer installs the JSON-schema validator.
+// Older locked dependency graphs still exercise its rules in the loop above.
+for (const name of ["eslint-plugin-import", "eslint-plugin-react", "@eslint/eslintrc", "@eslint/config-array"]) {
   assert.ok(packageLocations(name).length > 0, `Missing expected lint caller: ${name}`);
 }
 process.stdout.write(`Lint dependency compatibility passed: ${minimatches.length} locked minimatch copies, ${callerCount} callers, ${probes} rule/configuration probes.\n`);

@@ -59,7 +59,7 @@ for (const [relative, metadata] of Object.entries(lock.packages ?? {})) {
   if (!name) continue;
   const patch = patches[name];
   // New config-array already uses named exports; keep it unmodified.
-  if (name === "@eslint/config-array" && metadata.version === "0.23.5") continue;
+  if (name === "@eslint/config-array" && ["0.23.5", "0.23.7"].includes(metadata.version)) continue;
   if (!patch.versions.includes(metadata.version)) {
     throw new Error(`Review the minimatch migration for ${name}@${metadata.version}`);
   }

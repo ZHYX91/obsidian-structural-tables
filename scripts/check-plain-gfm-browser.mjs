@@ -62,7 +62,6 @@ try {
   const results = [];
   for (const [name, html] of [
     ["section boundaries", "<table><tr><td><section>First</section><section>Second</section></td><td>OK</td></tr></table>"],
-    ["list wrapper", "<ol start='3'><li><table><tr><td>First</td><td>Second</td></tr></table></li></ol>"],
     ["ruby annotation", "<table><tr><td><ruby>漢<rp>(</rp><rt>かん</rt><rp>)</rp></ruby></td><td>OK</td></tr></table>"],
   ]) {
     await evaluate(`window.gfmBrowser.selectClipboardSource(${JSON.stringify(html)})`);
@@ -73,6 +72,25 @@ try {
     assert.deepEqual(copied.withoutPlain, { kind: "blocked-unsafe-text" }, name);
     results.push({ mode: "clipboard-text-semantics", name, nativeClipboardTextPreserved: true });
   }
+  const listHtml = "<ol start='3'><li><table><tr><td>First</td><td>Second</td></tr></table></li></ol>";
+  await evaluate(`window.gfmBrowser.selectClipboardSource(${JSON.stringify(listHtml)})`);
+  await key("c", 67, 2);
+  const nativeList = await evaluate("window.gfmBrowser.readClipboardImport()");
+  // Chromium removes this list wrapper from a selection containing only its
+  // table. Its wire data has no list marker, so ordinary table import is safe.
+  assert.equal(nativeList.plain, "First\tSecond");
+  assert.equal(nativeList.imported.kind, "table");
+  assert.equal(nativeList.imported.source, "| ---   | ---    |\n| First | Second |");
+  // Web applications can author both clipboard flavors through the public API.
+  // This reaches the host clipboard with the semantic wrapper still present.
+  await evaluate(`navigator.clipboard.write([new ClipboardItem({
+    "text/html": new Blob([${JSON.stringify(listHtml)}], {type:"text/html"}),
+    "text/plain": new Blob(["3. First\\tSecond"], {type:"text/plain"})
+  })])`);
+  const authoredList = await evaluate("window.gfmBrowser.readClipboardImport()");
+  assert.deepEqual(authoredList.imported, { kind: "plain", text: "3. First\tSecond" });
+  assert.deepEqual(authoredList.withoutPlain, { kind: "blocked-unsafe-text" });
+  results.push({ mode: "clipboard-list-semantics", nativeSelection: "safe-table", authoredMime: "complete-plain", absentPlain: "blocked" });
   for (const mode of ["source", "owned", "native"]) {
     await evaluate(`window.gfmBrowser.reset(${JSON.stringify(mode)})`); await evaluate("window.gfmBrowser.rendered()"); await settle();
     if (mode === "source") await click("document.querySelector('#gfm-source')");

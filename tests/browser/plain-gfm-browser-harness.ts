@@ -153,7 +153,7 @@ async function readClipboardImport() {
   if (item === undefined) throw new Error("Expected the browser's copied table.");
   const html = await (await item.getType("text/html")).text();
   const plain = await (await item.getType("text/plain")).text();
-  return { plain, imported: wholeTableClipboardImport(html, plain), withoutPlain: wholeTableClipboardImport(html, "") };
+  return { html, plain, imported: wholeTableClipboardImport(html, plain), withoutPlain: wholeTableClipboardImport(html, "") };
 }
 
 declare global { interface Window { gfmBrowser: { reset: typeof reset; action: typeof action; state: typeof state; switchFile: typeof switchFile; rendered: typeof rendered; selectClipboardSource: typeof selectClipboardSource; readClipboardImport: typeof readClipboardImport } } }

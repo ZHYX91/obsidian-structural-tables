@@ -78,26 +78,27 @@ function parsedClipboardTable(html: string): ClipboardTable | null {
 const HARD_UNSUPPORTED_CONTENT = "svg, math, mjx-container, img, embed, .internal-embed, a[href], video, audio, canvas, iframe, object, input, textarea, select, button, script";
 const TEXT_SEMANTIC_CONTENT = "code, pre, sup, sub, ol, ul, menu, li, dl, dt, dd, details, summary, h1, h2, h3, h4, h5, h6, section, aside, header, footer, main, nav, figure, figcaption, fieldset, legend, hr, q, ruby, rt, rp";
 
-export function hasPreservedWhitespaceSemantics(table: HTMLTableElement): boolean {
+export function hasUnrepresentedTextStyles(table: HTMLTableElement): boolean {
+  // Detached parsing cannot resolve stylesheets or generated content. The
+  // clipboard's plain flavor is the source application's visible-text proof.
+  if (table.ownerDocument.querySelector("style, link[rel~='stylesheet']") !== null) return true;
   const ancestors: HTMLElement[] = [];
   for (let element = table.parentElement; element !== null; element = element.parentElement) ancestors.push(element);
-  // white-space is inherited. Clipboard wrappers can carry the cell's visible
-  // whitespace semantics even when the table has no inline style of its own.
-  return [table, ...ancestors, ...table.querySelectorAll<HTMLElement>("[style]")].some((element) => {
-    const whiteSpace = element.style.whiteSpace.trim().toLowerCase();
-    return whiteSpace === "pre" || whiteSpace === "pre-wrap" || whiteSpace === "pre-line" || whiteSpace === "break-spaces";
+  // Include inherited styles and hidden descendants: flattening their source
+  // can join separate lines, change case, or reveal text absent from selection.
+  return [table, ...ancestors, ...table.querySelectorAll<HTMLElement>("[style], [hidden]")].some((element) => {
+    const style = element.style;
+    const whiteSpace = style.whiteSpace.trim().toLowerCase();
+    const collapse = style.getPropertyValue("white-space-collapse").trim();
+    const content = style.getPropertyValue("content").trim();
+    return element.hasAttribute("hidden") || style.display !== ""
+      || ["hidden", "collapse"].includes(style.visibility)
+      || (style.textTransform !== "" && style.textTransform !== "none")
+      || style.getPropertyValue("content-visibility") === "hidden"
+      || (content !== "" && content !== "none" && content !== "normal")
+      || (collapse !== "" && collapse !== "collapse")
+      || whiteSpace === "pre" || whiteSpace === "pre-wrap" || whiteSpace === "pre-line" || whiteSpace === "break-spaces";
   });
-}
-
-// Hidden rows, cells and descendants can contain values that are absent from
-// the visible clipboard selection. Prefer its complete plain-text flavor.
-function hasHiddenTableContent(table: HTMLTableElement): boolean {
-  const hidden = (element: HTMLElement): boolean => element.hasAttribute("hidden")
-    || element.style.display === "none" || ["hidden", "collapse"].includes(element.style.visibility);
-  for (let element: HTMLElement | null = table; element !== null; element = element.parentElement) {
-    if (hidden(element)) return true;
-  }
-  return Array.from(table.querySelectorAll<HTMLElement>("[hidden], [style]")).some(hidden);
 }
 
 function hasHardUnsupportedCellContent(table: HTMLTableElement): boolean {
@@ -110,7 +111,7 @@ function needsPlainTextAlternative(table: HTMLTableElement): boolean {
   // A wrapper can supply list markers, quotes or other visible text semantics
   // even when removing the table leaves no ordinary text outside it.
   return table.querySelector(TEXT_SEMANTIC_CONTENT) !== null || table.closest(TEXT_SEMANTIC_CONTENT) !== null
-    || hasPreservedWhitespaceSemantics(table) || hasHiddenTableContent(table);
+    || hasUnrepresentedTextStyles(table);
 }
 
 function hasMeaningfulContentOutsideTable(document: Document): boolean {

@@ -113,6 +113,8 @@ describe("HTML to Markdown source", () => {
     "<table><tr><td>A</td><td><img src=\"pic.png\"></td></tr></table>",
     "<table><tr><td>A</td><td>B</td></tr><caption>Meaning</caption></table>",
     "<table><tr><td hidden>A</td><td>B</td></tr></table>",
+    '<table><tr><td style="text-transform:uppercase">paid</td><td>B</td></tr></table>',
+    '<table><tr><td>A<br style="display:none">B</td><td>C</td></tr></table>',
     "<table style=\"white-space: pre\"><tr><td>A  B</td><td>2</td></tr></table>",
     "<table><tr><td style=\"white-space: pre-wrap\">A  B</td><td>2</td></tr></table>",
     "<table><tr><td style=\"visibility: collapse\">secret</td><td>2</td></tr></table>",

@@ -209,6 +209,8 @@ describe("HTML table clipboard import", () => {
   });
 
   it.each([
+    ["CSS block boundaries", '<td><span style="display:block">First</span><span style="display:block">Second</span></td>', "First\nSecond"],
+    ["CSS transformed text", '<td style="text-transform:uppercase">paid</td>', "PAID"],
     ["section boundaries", "<td><section>First</section><section>Second</section></td>", "First\nSecond"],
     ["list wrapper", "<ol><li><table><tr><td>First</td></tr></table></li></ol>", "1. First"],
     ["preformatted whitespace", "<td><pre>A\n  B\tC</pre></td>", "A\n  B\tC"],

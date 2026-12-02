@@ -85,6 +85,9 @@ describe("registered whole-note HTML paste entry", () => {
     ["section boundaries", "<table><tr><td><section>First</section><section>Second</section></td><td>OK</td></tr></table>", "First\nSecond\tOK"],
     ["list wrapper", "<ol start='3'><li><table><tr><td>First</td><td>Second</td></tr></table></li></ol>", "3. First\tSecond"],
     ["ruby text", "<table><tr><td><ruby>漢<rp>(</rp><rt>かん</rt><rp>)</rp></ruby></td><td>OK</td></tr></table>", "漢かん\tOK"],
+    ["CSS block boundaries", '<table><tr><td><span style="display:block">First</span><span style="display:block">Second</span></td><td>OK</td></tr></table>', "First\nSecond\tOK"],
+    ["stylesheet-hidden text", '<html><head><style>.concealed{display:none}</style></head><body><table><tr><td>Paid<span class="concealed">VOID</span></td><td>OK</td></tr></table></body></html>', "Paid\tOK"],
+    ["CSS transformed text", '<table><tr><td style="text-transform:uppercase">paid</td><td>OK</td></tr></table>', "PAID\tOK"],
   ])("preserves %s through the paste entry with one exact undo step", (_name, html, plain) => {
     const source = "Before\n\nKEEP THIS SELECTION\n\nAfter";
     const f = tableCommandEditor(source);

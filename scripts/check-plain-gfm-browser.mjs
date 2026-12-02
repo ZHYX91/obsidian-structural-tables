@@ -61,6 +61,8 @@ try {
   };
   const results = [];
   for (const [name, html] of [
+    ["CSS block boundaries", '<table><tr><td><span style="display:block">First</span><span style="display:block">Second</span></td><td>OK</td></tr></table>'],
+    ["CSS transformed text", '<table><tr><td style="text-transform:uppercase">paid</td><td>OK</td></tr></table>'],
     ["section boundaries", "<table><tr><td><section>First</section><section>Second</section></td><td>OK</td></tr></table>"],
     ["ruby annotation", "<table><tr><td><ruby>漢<rp>(</rp><rt>かん</rt><rp>)</rp></ruby></td><td>OK</td></tr></table>"],
   ]) {

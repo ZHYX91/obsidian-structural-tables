@@ -11,4 +11,41 @@
 <tr><td>Code</td><td>`A&nbsp;B`</td></tr>
 <tr><td>Wiki</td><td>[[A&nbsp;B]]</td></tr>
 </tbody></table>
+
+<h2>Decorative CSS and merged geometry</h2>
+<style id="decorative-css">#decorative-merged td { color: #235; font-weight: bold; }</style>
+<p>The visible text and the two-column span should survive a note-editor paste.</p>
+<button id="copy-decorative">Copy decorative merged table</button>
+<table id="decorative-merged" border="1">
+<tbody>
+<tr><td colspan="2" style="display: table-cell"><span style="display: inline">DECORATIVE-MERGED</span></td></tr>
+<tr><td>LEFT-KEEP</td><td>RIGHT-KEEP</td></tr>
+</tbody></table>
+
+<h2>Visible text affected by style</h2>
+<p>Paste both flavors for the exact visible text, then try the HTML-only case over a note selection.</p>
+<button id="copy-text-style">Copy text-style table</button>
+<button id="copy-text-style-html-only">Copy text-style table without plain text</button>
+<table id="text-style" border="1">
+<tbody><tr><td style="--spaces: pre-wrap; white-space: var(--spaces)">FIRST    Last</td><td>Paid<span style="visibility: hidden">HIDDEN-MARKER</span></td><td style="text-transform: uppercase">paid</td></tr></tbody>
+</table>
+<output id="copy-status" aria-live="polite"></output>
+<script>
+async function copySample(tableId, css, withPlain = true) {
+  const table = document.getElementById(tableId);
+  const status = document.getElementById('copy-status');
+  try {
+    const html = css + table.outerHTML;
+    const plain = Array.from(table.rows, row => Array.from(row.cells, cell => cell.innerText).join('\t')).join('\n');
+    const flavors = { 'text/html': new Blob([html], { type: 'text/html' }) };
+    if (withPlain) flavors['text/plain'] = new Blob([plain], { type: 'text/plain' });
+    await navigator.clipboard.write([new ClipboardItem(flavors)]);
+    status.textContent = withPlain ? 'Copied HTML and plain text' : 'Copied HTML only';
+  } catch (error) { status.textContent = 'Copy failed: ' + String(error); }
+}
+document.getElementById('copy-decorative').onclick = () =>
+  copySample('decorative-merged', document.getElementById('decorative-css').outerHTML);
+document.getElementById('copy-text-style').onclick = () => copySample('text-style', '');
+document.getElementById('copy-text-style-html-only').onclick = () => copySample('text-style', '', false);
+</script>
 </html>

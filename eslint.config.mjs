@@ -62,6 +62,15 @@ export default defineConfig([
     },
   },
   {
+    // This serializer produces portable clipboard HTML for external applications.
+    // Its detached output must carry inline styles; Obsidian CSS classes cannot
+    // travel with the clipboard. Keep the UI style rule enabled everywhere else.
+    files: ["src/rendering/table-clipboard.ts"],
+    rules: {
+      "obsidianmd/no-static-styles-assignment": "off",
+    },
+  },
+  {
     files: [
       "src/app/plugin.ts",
       "src/editor/table-widget.ts",

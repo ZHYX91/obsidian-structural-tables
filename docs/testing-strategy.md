@@ -50,7 +50,7 @@ Arabic display tests keep complete TeX expressions, dimensions, property mapping
 npm run test:browser -- /path/to/chromium
 ```
 
-The runner creates a fresh temporary browser profile for each suite, serves only local fixture data and never attaches to an existing browser or Vault. Its suites are `transpose`, `focus`, `editing`, `arrows`, `history-bidi`, `alignment`, `image` and `gfm`. Select one or more to investigate a relevant failure:
+The runner creates a fresh temporary browser profile for each suite, serves only local fixture data and never attaches to an existing browser or Vault. Its suites are `transpose`, `focus`, `editing`, `arrows`, `history-bidi`, `alignment`, `image`, `gfm` and `settings`. Select one or more to investigate a relevant failure:
 
 ```bash
 npm run test:browser -- /path/to/chromium arrows alignment
@@ -58,6 +58,8 @@ npm run test:browser -- /path/to/chromium image gfm
 ```
 
 The existing `test:browser-transpose` command and its optional `alignment` argument remain available. `test:browser-image` and `test:browser-gfm` run their corresponding fixtures directly. `CHROMIUM_PATH` can supply the executable when no argument is passed. `CHROMIUM_ARGS_JSON` accepts an array of extra process arguments when a container needs them; profile and debugging-endpoint arguments remain controlled by the runner.
+
+The settings fixture measures tab scaling, overflow, and touch target sizes in both directions. A separate DOM test calls the plugin settings renderer and checks panel labelling and focus after switching tabs. The editing fixture measures the focused textarea against its cell after a browser click and checks keyboard focus and row density. The DOM layout tests use computed styles to verify that theme corners move only when their logical remap is ready.
 
 Before rendering, the runner loads a real installed font through `FontFace` and `local()`. It tries Arial, Liberation Sans, DejaVu Sans, Noto Sans, Open Sans, Helvetica and Nimbus Sans, or the exact `CHROMIUM_LOCAL_FONT` family when provided. Install a loadable family if preflight fails. Chromium's single-process mode prevents local-font source loading; do not use it for these fixtures. A generic fallback would invalidate the image font-source assertions. The transpose page supplies explicit base line height, and alignment samples use the same verified font in rendered text and editing controls.
 

@@ -1,6 +1,6 @@
 import { Platform, type Editor } from "obsidian";
 
-import type { ImportedHtmlRow, ImportedHtmlTableResult } from "../core/interchange";
+import type { ImportedHtmlRow } from "../core/interchange";
 import { importedHtmlTableToStructuralSource } from "../core/interchange";
 import { validateDocumentReplacement } from "../core/document-replacement";
 
@@ -72,32 +72,73 @@ function parsedClipboardTable(html: string): ClipboardTable | null {
   }
   const document = new DOMParser().parseFromString(source, "text/html");
   const table = document.querySelector("table");
-  return table instanceof HTMLTableElement ? { document, table } : null;
+  return table === null ? null : { document, table };
 }
 
 const HARD_UNSUPPORTED_CONTENT = "svg, math, mjx-container, img, embed, .internal-embed, a[href], video, audio, canvas, iframe, object, input, textarea, select, button, script";
-const TEXT_SEMANTIC_CONTENT = "code, pre, sup, sub, ol, ul, menu, li, dl, dt, dd, h1, h2, h3, h4, h5, h6";
+const TEXT_SEMANTIC_CONTENT = "code, pre, sup, sub, ol, ul, menu, li, dl, dt, dd, details, summary, dialog, h1, h2, h3, h4, h5, h6, section, aside, header, footer, main, nav, figure, figcaption, fieldset, legend, hr, q, ruby, rt, rp";
 
-export function hasPreservedWhitespaceSemantics(table: HTMLTableElement): boolean {
-  const ancestors: HTMLElement[] = [];
-  for (let element = table.parentElement; element !== null; element = element.parentElement) ancestors.push(element);
-  // white-space is inherited. Clipboard wrappers can carry the cell's visible
-  // whitespace semantics even when the table has no inline style of its own.
-  return [table, ...ancestors, ...table.querySelectorAll<HTMLElement>("[style]")].some((element) => {
-    const whiteSpace = element.style.whiteSpace.trim().toLowerCase();
-    return whiteSpace === "pre" || whiteSpace === "pre-wrap" || whiteSpace === "pre-line" || whiteSpace === "break-spaces";
+const DECORATIVE_PROPERTIES = new Set([
+  "color", "background-color", "border-color", "border-top-color", "border-right-color",
+  "border-bottom-color", "border-left-color", "font-style", "font-weight", "text-decoration",
+  "text-decoration-color", "text-decoration-line", "text-decoration-style", "text-decoration-thickness",
+]);
+const DEFAULT_TABLE_DISPLAY: Readonly<Record<string, string>> = {
+  TABLE: "table", THEAD: "table-header-group", TBODY: "table-row-group", TFOOT: "table-footer-group",
+  TR: "table-row", TD: "table-cell", TH: "table-cell", COL: "table-column", COLGROUP: "table-column-group",
+};
+const INLINE_TEXT_ELEMENTS = new Set(["B", "EM", "I", "MARK", "S", "SMALL", "SPAN", "STRONG", "U"]);
+
+function isDecorativeStylesheet(source: string): boolean {
+  // Verify only simple, self-contained rules. Detached parsing cannot resolve
+  // imports, nested rules or unknown declarations from the source application.
+  if (/[@'"]/u.test(source) || source.includes("\\") || source.includes("/*")) return false;
+  const blocks = source.split("}");
+  if (blocks.pop()?.trim() !== "") return false;
+  return blocks.every((block) => {
+    const rule = /^([^{}]+)\{([^{}]*)$/u.exec(block);
+    if (rule === null || rule[1]!.trim() === "") return false;
+    return rule[2]!.split(";").every((declaration) => {
+      const match = /^\s*([a-z-]+)\s*:/iu.exec(declaration);
+      return declaration.trim() === "" || (match !== null && DECORATIVE_PROPERTIES.has(match[1]!.toLowerCase()));
+    });
   });
 }
 
-// Hidden rows, cells and descendants can contain values that are absent from
-// the visible clipboard selection. Prefer its complete plain-text flavor.
-function hasHiddenTableContent(table: HTMLTableElement): boolean {
-  const hidden = (element: HTMLElement): boolean => element.hasAttribute("hidden")
-    || element.style.display === "none" || ["hidden", "collapse"].includes(element.style.visibility);
-  for (let element: HTMLElement | null = table; element !== null; element = element.parentElement) {
-    if (hidden(element)) return true;
-  }
-  return Array.from(table.querySelectorAll<HTMLElement>("[hidden], [style]")).some(hidden);
+function changesDefaultDisplay(element: HTMLElement): boolean {
+  const display = element.style.display.trim().toLowerCase();
+  if (display === "") return false;
+  const tag = element.tagName;
+  if (INLINE_TEXT_ELEMENTS.has(tag)) return display !== "inline";
+  if (HTML_BLOCK_ELEMENTS.has(tag)) return display !== "block";
+  return display !== DEFAULT_TABLE_DISPLAY[tag];
+}
+
+export function hasUnrepresentedTextStyles(table: HTMLTableElement): boolean {
+  const document = table.ownerDocument;
+  if (document.querySelector("link[rel~='stylesheet' i]") !== null
+    || Array.from(document.querySelectorAll("style")).some((style) => !isDecorativeStylesheet(style.textContent ?? ""))) return true;
+  const ancestors: HTMLElement[] = [];
+  for (let element = table.parentElement; element !== null; element = element.parentElement) ancestors.push(element);
+  // Include inherited styles and hidden descendants: flattening their source
+  // can join separate lines, change case, or reveal text absent from selection.
+  return [table, ...ancestors, ...table.querySelectorAll<HTMLElement>("[style], [hidden]")].some((element) => {
+    const style = element.style;
+    const whiteSpace = style.whiteSpace.trim().toLowerCase();
+    const collapse = style.getPropertyValue("white-space-collapse").trim();
+    const content = style.getPropertyValue("content").trim();
+    const visibility = style.visibility.trim().toLowerCase();
+    const contentVisibility = style.getPropertyValue("content-visibility").trim().toLowerCase();
+    return element.hasAttribute("hidden") || changesDefaultDisplay(element) || style.getPropertyValue("all") !== ""
+      || ["hidden", "collapse"].includes(visibility)
+      || (style.textTransform !== "" && style.textTransform !== "none")
+      || contentVisibility === "hidden"
+      || (content !== "" && content !== "none" && content !== "normal")
+      || (collapse !== "" && collapse !== "collapse")
+      // Detached CSSOM cannot resolve custom properties that control visible text.
+      || [whiteSpace, visibility, contentVisibility].some((value) => value.includes("var("))
+      || whiteSpace === "pre" || whiteSpace === "pre-wrap" || whiteSpace === "pre-line" || whiteSpace === "break-spaces";
+  });
 }
 
 function hasHardUnsupportedCellContent(table: HTMLTableElement): boolean {
@@ -106,10 +147,11 @@ function hasHardUnsupportedCellContent(table: HTMLTableElement): boolean {
     || Array.from(table.querySelectorAll("caption")).some((caption) => (caption.textContent ?? "").trim() !== "");
 }
 
-function hasUnsupportedCellContent(table: HTMLTableElement): boolean {
-  return hasHardUnsupportedCellContent(table)
-    || table.querySelector(TEXT_SEMANTIC_CONTENT) !== null
-    || hasPreservedWhitespaceSemantics(table) || hasHiddenTableContent(table);
+function needsPlainTextAlternative(table: HTMLTableElement): boolean {
+  // A wrapper can supply list markers, quotes or other visible text semantics
+  // even when removing the table leaves no ordinary text outside it.
+  return table.querySelector(TEXT_SEMANTIC_CONTENT) !== null || table.closest(TEXT_SEMANTIC_CONTENT) !== null
+    || hasUnrepresentedTextStyles(table);
 }
 
 function hasMeaningfulContentOutsideTable(document: Document): boolean {
@@ -120,12 +162,14 @@ function hasMeaningfulContentOutsideTable(document: Document): boolean {
   if (document.querySelector(HARD_UNSUPPORTED_CONTENT) !== null) return true;
   const clone = document.body.cloneNode(true) as HTMLElement;
   clone.querySelector("table")?.remove();
+  for (const stylesheet of clone.querySelectorAll("style")) stylesheet.remove();
   return (clone.textContent ?? "").trim() !== "";
 }
 
 export function singleCellTextFromClipboardHtml(html: string): string | null {
   const parsed = parsedClipboardTable(html);
-  if (parsed === null || hasMeaningfulContentOutsideTable(parsed.document) || hasUnsupportedCellContent(parsed.table)) return null;
+  if (parsed === null || hasMeaningfulContentOutsideTable(parsed.document)
+    || hasHardUnsupportedCellContent(parsed.table) || needsPlainTextAlternative(parsed.table)) return null;
   const cells = parsed.table.querySelectorAll<HTMLTableCellElement>("td, th");
   const cell = cells?.length === 1 ? cells[0] : undefined;
   if (cell === undefined) return null;
@@ -155,49 +199,12 @@ function rowSpanForClipboardCell(cell: HTMLTableCellElement, remaining: number):
   return parsed === 0 ? remaining : Math.min(positiveSpan(cell.rowSpan), remaining);
 }
 
-function hasMeaningfulTableContent(table: HTMLTableElement): boolean {
-  return Array.from(table.querySelectorAll<HTMLTableCellElement>("td, th"))
-    .some((cell) => htmlCellText(cell) !== "");
-}
-
-function isPureEmptyClipboardTable(html: string): boolean {
-  const parsed = parsedClipboardTable(html);
-  if (
-    parsed === null
-    || hasMeaningfulContentOutsideTable(parsed.document)
-    || hasUnsupportedCellContent(parsed.table)
-  ) return false;
-  const cells = Array.from(parsed.table.querySelectorAll<HTMLTableCellElement>("td, th"));
-  return cells.length > 0 && cells.every((cell) => htmlCellText(cell) === "");
-}
-
-function isPlainFallbackTextSemanticTable(html: string): boolean {
-  const parsed = parsedClipboardTable(html);
-  if (
-    parsed === null
-    || hasMeaningfulContentOutsideTable(parsed.document)
-    || hasHardUnsupportedCellContent(parsed.table)
-  ) return false;
-  const cells = parsed.table.querySelectorAll<HTMLTableCellElement>("td, th");
-  return cells.length > 0 && (
-    parsed.table.querySelector(TEXT_SEMANTIC_CONTENT) !== null
-    || hasPreservedWhitespaceSemantics(parsed.table) || hasHiddenTableContent(parsed.table)
-  );
-}
-
-function importedClipboardTable(html: string): ImportedHtmlTableResult | null {
-  const parsed = parsedClipboardTable(html);
-  if (
-    parsed === null
-    || hasMeaningfulContentOutsideTable(parsed.document)
-    || hasUnsupportedCellContent(parsed.table)
-  ) return null;
-  const { table } = parsed;
+function clipboardTableRows(table: HTMLTableElement): ImportedHtmlRow[] {
   // DOM table.rows keeps each row group contiguous. Locate its end once,
   // including for the zero span that extends to the end of this group.
   const sourceRows = Array.from(table.rows);
   let groupEnd = 0;
-  const rows: ImportedHtmlRow[] = sourceRows.map((row, index) => {
+  return sourceRows.map((row, index) => {
     if (index === groupEnd) {
       do { groupEnd += 1; } while (groupEnd < sourceRows.length && sourceRows[groupEnd]!.parentElement === row.parentElement);
     }
@@ -212,13 +219,11 @@ function importedClipboardTable(html: string): ImportedHtmlTableResult | null {
       })),
     };
   });
-  const result = importedHtmlTableToStructuralSource(rows);
-  return result.kind === "too-large" || hasMeaningfulTableContent(table) ? result : null;
 }
 
 export function structuralSourceFromClipboardHtml(html: string): string | null {
-  const result = importedClipboardTable(html);
-  return result?.kind === "table" ? result.source : null;
+  const result = wholeTableClipboardImport(html, "");
+  return result.kind === "table" ? result.source : null;
 }
 
 export type WholeTableClipboardImport =
@@ -232,14 +237,22 @@ export type WholeTableClipboardImport =
 
 /** Classify the complete clipboard payload before taking ownership of a note-level paste. */
 export function wholeTableClipboardImport(html: string, plain: string): WholeTableClipboardImport {
-  const imported = importedClipboardTable(html);
-  if (imported?.kind === "table") return imported;
-  if (imported?.kind === "too-large") return { kind: "blocked-size" };
-  if (isPureEmptyClipboardTable(html)) {
-    return plain !== "" ? { kind: "plain", text: plain } : { kind: "blocked-empty" };
-  }
-  if (isPlainFallbackTextSemanticTable(html)) {
+  const parsed = parsedClipboardTable(html);
+  if (parsed === null || hasMeaningfulContentOutsideTable(parsed.document)
+    || hasHardUnsupportedCellContent(parsed.table)) return { kind: "native" };
+  const { table } = parsed;
+  if (needsPlainTextAlternative(table)) {
+    if (table.querySelector("td, th") === null) return { kind: "native" };
     return plain !== "" ? { kind: "plain", text: plain } : { kind: "blocked-unsafe-text" };
+  }
+  const rows = clipboardTableRows(table);
+  const imported = importedHtmlTableToStructuralSource(rows);
+  if (imported.kind === "too-large") return { kind: "blocked-size" };
+  if (rows.some((row) => row.cells.some((cell) => cell.text !== ""))) {
+    return imported.kind === "table" ? imported : { kind: "native" };
+  }
+  if (rows.some((row) => row.cells.length > 0)) {
+    return plain !== "" ? { kind: "plain", text: plain } : { kind: "blocked-empty" };
   }
   return { kind: "native" };
 }

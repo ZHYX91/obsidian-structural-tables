@@ -63,7 +63,7 @@ function readCustomRange(sources: readonly string[]): TableRangeClipboardRead {
 
 export function readTableRangeFromDataTransfer(
   transfer: DataTransfer,
-  ownerDocument: Document = document,
+  ownerDocument: Document,
 ): TableRangeClipboardRead {
   try {
     const sources: string[] = [];
@@ -186,7 +186,7 @@ export type NavigatorRangeRead =
 
 export async function readTableRangeFromNavigator(
   clipboard: Clipboard | undefined,
-  ownerDocument: Document = document,
+  ownerDocument: Document,
   transport: RangeClipboardTransport = "rich",
 ): Promise<NavigatorRangeRead> {
   if (transport === "verified-text") {

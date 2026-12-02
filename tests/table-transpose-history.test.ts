@@ -61,6 +61,7 @@ describe("transpose editor entry history", () => {
     const app = {
       vault: { getFileByPath: (path: string) => path === file.path ? file : null },
       workspace: {
+      containerEl: document.body,
         iterateAllLeaves: (callback: (leaf: { view: MarkdownView }) => void) => callback({ view }),
         on: (event: string, callback: typeof editorMenu) => { if (event === "editor-menu") editorMenu = callback; return {}; },
       },
@@ -160,6 +161,7 @@ describe("source menu captured ownership", () => {
     const view = Object.assign(Object.create(MarkdownView.prototype) as MarkdownView, { containerEl, editor, file });
     let menuCallback!: (menu: Menu, editor: Editor, view: MarkdownView) => void;
     const app = { vault: { getFileByPath: (path: string) => path === stored.path ? stored : null }, workspace: {
+      containerEl: document.body,
       iterateAllLeaves: (callback: (leaf: { view: MarkdownView }) => void) => { if (containerEl.isConnected) callback({ view }); },
       on: (_event: string, callback: typeof menuCallback) => { menuCallback = callback; return {}; },
     } } as unknown as App;

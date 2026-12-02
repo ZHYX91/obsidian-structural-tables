@@ -72,7 +72,7 @@ function parsedClipboardTable(html: string): ClipboardTable | null {
   }
   const document = new DOMParser().parseFromString(source, "text/html");
   const table = document.querySelector("table");
-  return table instanceof HTMLTableElement ? { document, table } : null;
+  return table === null ? null : { document, table };
 }
 
 const HARD_UNSUPPORTED_CONTENT = "svg, math, mjx-container, img, embed, .internal-embed, a[href], video, audio, canvas, iframe, object, input, textarea, select, button, script";

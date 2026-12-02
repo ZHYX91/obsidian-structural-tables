@@ -174,7 +174,9 @@ Markdown 표에 커서를 놓고 **현재 Markdown 표를 HTML로 변환…** �
 <!-- section: development -->
 ## 개발
 
-[개발 문서](../README.md) · [기여 안내](../../CONTRIBUTING.md)
+Node.js `24.19.0`과 npm `11.17.0`을 사용하고, `npm ci`로 잠금 파일에 기록된 의존성을 설치하세요.
+
+[개발 문서](../README.md) · [기여 안내](../../CONTRIBUTING.md) · [변경 이력](../../CHANGELOG.md) · [보안 정책](../../SECURITY.md)
 
 <!-- section: support -->
 ## 지원

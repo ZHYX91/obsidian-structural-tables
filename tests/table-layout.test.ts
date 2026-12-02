@@ -43,6 +43,31 @@ describe("table appearance", () => {
     expect(getComputedStyle(table.rows[2]!.cells[0]!).getPropertyValue("border-block-end-width")).toBe("0px");
   });
 
+  it.each([
+    ["theme", true, true, "17px", 0],
+    ["theme", true, false, "9px", 11],
+    ["theme", false, true, "9px", 11],
+    ["grid", true, true, "9px", 11],
+    ["three-line", true, true, "9px", 11],
+  ] as const)("moves a native corner only in Follow theme with a resolved remap (%s, remap=%s, ready=%s)",
+    (appearance, remap, ready, expectedAnchor, expectedDisplaced) => {
+      const table = mount(appearance);
+      const anchor = table.rows[2]!.cells[0]!;
+      const displaced = table.rows[3]!.cells[0]!;
+      for (const corner of ["start-start", "start-end", "end-start", "end-end"]) {
+        const property = `border-${corner}-radius`;
+        anchor.setAttribute(`data-structural-corner-${corner}`, "true");
+        table.setAttribute(`data-structural-remap-${corner}`, String(remap));
+        table.setAttribute(`data-structural-ready-${corner}`, String(ready));
+        table.style.setProperty(`--structural-tables-corner-${corner}`, "17px");
+        anchor.style.setProperty(property, "9px");
+        displaced.style.setProperty(property, "11px");
+        expect(getComputedStyle(anchor).getPropertyValue(property), corner).toBe(expectedAnchor);
+        expect(Number.parseFloat(getComputedStyle(displaced).getPropertyValue(property)), corner).toBe(expectedDisplaced);
+      }
+    },
+  );
+
   it("keeps full cell borders in grid style", () => {
     const table = mount("grid");
     expect(getComputedStyle(table.rows[3]!.cells[0]!).borderTopWidth).toBe("1px");

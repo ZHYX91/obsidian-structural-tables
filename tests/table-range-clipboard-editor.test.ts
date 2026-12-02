@@ -140,7 +140,7 @@ describe("owned range clipboard bridge", () => {
   it("writes structured, plain, and HTML payloads synchronously to DataTransfer", () => {
     const transfer = new DataTransfer();
     expect(writeTableRangeToDataTransfer(transfer, payload)).toBe(true);
-    expect(readTableRangeFromDataTransfer(transfer)).toEqual({ kind: "payload", payload });
+    expect(readTableRangeFromDataTransfer(transfer, document)).toEqual({ kind: "payload", payload });
     const represented = tableRangeClipboardRepresentations(payload);
     expect(transfer.getData(TABLE_RANGE_CLIPBOARD_MIME)).toBe(represented.structured);
     expect(transfer.getData("text/plain")).toBe(represented.plain);
@@ -150,9 +150,9 @@ describe("owned range clipboard bridge", () => {
   it("does not reinterpret missing or malformed structured data", () => {
     const transfer = new DataTransfer();
     transfer.setData("text/plain", "| A |\n| --- |");
-    expect(readTableRangeFromDataTransfer(transfer)).toEqual({ kind: "none" });
+    expect(readTableRangeFromDataTransfer(transfer, document)).toEqual({ kind: "none" });
     transfer.setData(TABLE_RANGE_CLIPBOARD_MIME, "{bad");
-    expect(readTableRangeFromDataTransfer(transfer)).toEqual({ kind: "invalid" });
+    expect(readTableRangeFromDataTransfer(transfer, document)).toEqual({ kind: "invalid" });
   });
 
   it("uses navigator.write only when structured ClipboardItem support exists", async () => {
@@ -240,7 +240,7 @@ describe("owned range clipboard bridge", () => {
   it("keeps navigator read and write capability detection independent", async () => {
     vi.stubGlobal("ClipboardItem", undefined);
     expect(await writeTableRangeToNavigator({ write: vi.fn() } as unknown as Clipboard, payload)).toBe(false);
-    expect(await readTableRangeFromNavigator({ write: vi.fn() } as unknown as Clipboard))
+    expect(await readTableRangeFromNavigator({ write: vi.fn() } as unknown as Clipboard, document))
       .toEqual({ kind: "unsupported" });
   });
 
@@ -252,12 +252,12 @@ describe("owned range clipboard bridge", () => {
         getType: vi.fn(async () => blob),
       }]),
     } as unknown as Clipboard;
-    expect(await readTableRangeFromNavigator(clipboard)).toEqual({ kind: "payload", payload });
+    expect(await readTableRangeFromNavigator(clipboard, document)).toEqual({ kind: "payload", payload });
 
     const plainOnly = {
       read: vi.fn(async () => [{ types: ["text/plain"], getType: vi.fn() }]),
     } as unknown as Clipboard;
-    expect(await readTableRangeFromNavigator(plainOnly)).toEqual({ kind: "failed" });
+    expect(await readTableRangeFromNavigator(plainOnly, document)).toEqual({ kind: "failed" });
   });
 
   it("recovers an Async Copy HTML carrier in the event reader when custom formats are lost", async () => {
@@ -276,14 +276,14 @@ describe("owned range clipboard bridge", () => {
     transfer.setData("text/plain", tableRangeClipboardRepresentations(payload).plain);
     expect(transfer.types).not.toContain(TABLE_RANGE_CLIPBOARD_MIME);
     expect(transfer.types).not.toContain(TABLE_RANGE_CLIPBOARD_WEB_MIME);
-    expect(readTableRangeFromDataTransfer(transfer)).toEqual({ kind: "payload", payload });
+    expect(readTableRangeFromDataTransfer(transfer, document)).toEqual({ kind: "payload", payload });
   });
 
   it("recovers an event Copy HTML carrier in the Async reader when custom formats are lost", async () => {
     const transfer = new DataTransfer();
     expect(writeTableRangeToDataTransfer(transfer, payload)).toBe(true);
     const clipboard = htmlOnlyClipboard(transfer.getData("text/html"));
-    expect(await readTableRangeFromNavigator(clipboard)).toEqual({ kind: "payload", payload });
+    expect(await readTableRangeFromNavigator(clipboard, document)).toEqual({ kind: "payload", payload });
   });
 
   it("preserves entity-like text, quotes, Unicode and raw Markdown through the owned HTML carrier", async () => {
@@ -299,8 +299,8 @@ describe("owned range clipboard bridge", () => {
     const html = tableRangeClipboardRepresentations(rawPayload).html;
     const transfer = new DataTransfer();
     transfer.setData("text/html", `<!--StartFragment-->${html}<!--EndFragment-->`);
-    expect(readTableRangeFromDataTransfer(transfer)).toEqual({ kind: "payload", payload: rawPayload });
-    expect(await readTableRangeFromNavigator(htmlOnlyClipboard(transfer.getData("text/html"))))
+    expect(readTableRangeFromDataTransfer(transfer, document)).toEqual({ kind: "payload", payload: rawPayload });
+    expect(await readTableRangeFromNavigator(htmlOnlyClipboard(transfer.getData("text/html")), document))
       .toEqual({ kind: "payload", payload: rawPayload });
   });
 
@@ -325,8 +325,8 @@ describe("owned range clipboard bridge", () => {
     const transfer = new DataTransfer();
     transfer.setData("text/html", html);
     transfer.setData("text/plain", tableRangeClipboardRepresentations(payload).plain);
-    expect(readTableRangeFromDataTransfer(transfer)).toEqual({ kind });
-    expect(await readTableRangeFromNavigator(htmlOnlyClipboard(html))).toEqual({ kind: "failed" });
+    expect(readTableRangeFromDataTransfer(transfer, document)).toEqual({ kind });
+    expect(await readTableRangeFromNavigator(htmlOnlyClipboard(html), document)).toEqual({ kind: "failed" });
   });
 
   it.each([TABLE_RANGE_CLIPBOARD_MIME, TABLE_RANGE_CLIPBOARD_WEB_MIME])("does not mask empty or malformed event %s with valid owned HTML", (type) => {
@@ -335,7 +335,7 @@ describe("owned range clipboard bridge", () => {
       transfer.setData(type, source);
       transfer.setData("text/html", tableRangeClipboardRepresentations(payload).html);
       expect(transfer.types).toContain(type);
-      expect(readTableRangeFromDataTransfer(transfer)).toEqual({ kind: "invalid" });
+      expect(readTableRangeFromDataTransfer(transfer, document)).toEqual({ kind: "invalid" });
     }
   });
 
@@ -345,7 +345,7 @@ describe("owned range clipboard bridge", () => {
         requested === type ? source : tableRangeClipboardRepresentations(payload).html,
       ], { type: requested }));
       const clipboard = { read: vi.fn(async () => [{ types: [type, "text/html"], getType }]) } as unknown as Clipboard;
-      expect(await readTableRangeFromNavigator(clipboard)).toEqual({ kind: "failed" });
+      expect(await readTableRangeFromNavigator(clipboard, document)).toEqual({ kind: "failed" });
       expect(getType).toHaveBeenCalledTimes(1);
       expect(getType).toHaveBeenCalledWith(type);
     }
@@ -358,11 +358,11 @@ describe("owned range clipboard bridge", () => {
       if (type !== "text/html") throw new Error("Clipboard read denied");
       return tableRangeClipboardRepresentations(payload).html;
     });
-    expect(readTableRangeFromDataTransfer(transfer)).toEqual({ kind: "invalid" });
+    expect(readTableRangeFromDataTransfer(transfer, document)).toEqual({ kind: "invalid" });
     expect(getData).not.toHaveBeenCalledWith("text/html");
     const getType = vi.fn(async () => { throw new Error("Clipboard read denied"); });
     const clipboard = { read: vi.fn(async () => [{ types: [TABLE_RANGE_CLIPBOARD_WEB_MIME, "text/html"], getType }]) } as unknown as Clipboard;
-    expect(await readTableRangeFromNavigator(clipboard)).toEqual({ kind: "failed" });
+    expect(await readTableRangeFromNavigator(clipboard, document)).toEqual({ kind: "failed" });
     expect(getType).toHaveBeenCalledTimes(1);
     expect(getType).toHaveBeenCalledWith(TABLE_RANGE_CLIPBOARD_WEB_MIME);
   });
@@ -376,7 +376,7 @@ describe("owned range clipboard bridge", () => {
         { types: [TABLE_RANGE_CLIPBOARD_WEB_MIME], getType: getCustom },
       ]),
     } as unknown as Clipboard;
-    expect(await readTableRangeFromNavigator(clipboard)).toEqual({ kind: "failed" });
+    expect(await readTableRangeFromNavigator(clipboard, document)).toEqual({ kind: "failed" });
     expect(getCustom).toHaveBeenCalledTimes(1);
     expect(getHtml).not.toHaveBeenCalled();
   });
@@ -389,8 +389,8 @@ describe("owned range clipboard bridge", () => {
     transfer.setData(TABLE_RANGE_CLIPBOARD_MIME, raw);
     transfer.setData(TABLE_RANGE_CLIPBOARD_WEB_MIME, other);
     const clipboard = { read: async () => [{ types: [...transfer.types], getType: async (type: string) => new Blob([transfer.getData(type)]) }] } as unknown as Clipboard;
-    expect(readTableRangeFromDataTransfer(transfer)).toEqual(kind === "agree" ? { kind: "payload", payload } : { kind: "invalid" });
-    expect(await readTableRangeFromNavigator(clipboard)).toEqual(kind === "agree" ? { kind: "payload", payload } : { kind: "failed" });
+    expect(readTableRangeFromDataTransfer(transfer, document)).toEqual(kind === "agree" ? { kind: "payload", payload } : { kind: "invalid" });
+    expect(await readTableRangeFromNavigator(clipboard, document)).toEqual(kind === "agree" ? { kind: "payload", payload } : { kind: "failed" });
   });
 
   it("refuses a separate owned HTML range alongside an otherwise valid custom item", async () => {
@@ -399,8 +399,8 @@ describe("owned range clipboard bridge", () => {
       { types: ["text/html"], getType: async () => new Blob([source]) }, custom,
     ] }) as unknown as Clipboard;
     const alternate = { ...payload, rawByOwner: { ...payload.rawByOwner, o0: "other" } };
-    expect(await readTableRangeFromNavigator(makeClipboard(tableRangeClipboardRepresentations(alternate).html))).toEqual({ kind: "failed" });
-    expect(await readTableRangeFromNavigator(makeClipboard("<p>Unrelated format</p>"))).toEqual({ kind: "payload", payload });
+    expect(await readTableRangeFromNavigator(makeClipboard(tableRangeClipboardRepresentations(alternate).html), document)).toEqual({ kind: "failed" });
+    expect(await readTableRangeFromNavigator(makeClipboard("<p>Unrelated format</p>"), document)).toEqual({ kind: "payload", payload });
   });
 
   it("refuses competing custom clipboard items instead of pasting whichever item was read first", async () => {
@@ -408,7 +408,7 @@ describe("owned range clipboard bridge", () => {
       getType: vi.fn(async () => new Blob([value])) });
     const items = [custom(JSON.stringify(payload)), custom("{bad")];
     const clipboard = { read: vi.fn(async () => items) } as unknown as Clipboard;
-    expect(await readTableRangeFromNavigator(clipboard)).toEqual({ kind: "failed" });
+    expect(await readTableRangeFromNavigator(clipboard, document)).toEqual({ kind: "failed" });
     expect(items[0]!.getType).not.toHaveBeenCalled();
   });
 
@@ -417,7 +417,7 @@ describe("owned range clipboard bridge", () => {
     const clipboard = {
       read: vi.fn(async () => [1, 2].map(() => ({ types: ["text/html"], getType: vi.fn(async () => new Blob([html])) }))),
     } as unknown as Clipboard;
-    expect(await readTableRangeFromNavigator(clipboard)).toEqual({ kind: "failed" });
+    expect(await readTableRangeFromNavigator(clipboard, document)).toEqual({ kind: "failed" });
   });
 
   it("extracts both HTML-only transports with the supplied document instead of the global realm", async () => {

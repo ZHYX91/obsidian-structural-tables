@@ -81,6 +81,44 @@ beforeEach(() => {
 });
 
 describe("registered whole-note HTML paste entry", () => {
+  it.each([
+    ["section boundaries", "<table><tr><td><section>First</section><section>Second</section></td><td>OK</td></tr></table>", "First\nSecond\tOK"],
+    ["list wrapper", "<ol start='3'><li><table><tr><td>First</td><td>Second</td></tr></table></li></ol>", "3. First\tSecond"],
+    ["ruby text", "<table><tr><td><ruby>漢<rp>(</rp><rt>かん</rt><rp>)</rp></ruby></td><td>OK</td></tr></table>", "漢かん\tOK"],
+    ["CSS block boundaries", '<table><tr><td><span style="display:block">First</span><span style="display:block">Second</span></td><td>OK</td></tr></table>', "First\nSecond\tOK"],
+    ["stylesheet-hidden text", '<html><head><style>.concealed{display:none}</style></head><body><table><tr><td>Paid<span class="concealed">VOID</span></td><td>OK</td></tr></table></body></html>', "Paid\tOK"],
+    ["CSS transformed text", '<table><tr><td style="text-transform:uppercase">paid</td><td>OK</td></tr></table>', "PAID\tOK"],
+    ["closed dialog text", "<table><tr><td>Paid<dialog>VOID</dialog></td><td>OK</td></tr></table>", "Paid\tOK"],
+  ])("preserves %s through the paste entry with one exact undo step", (_name, html, plain) => {
+    const source = "Before\n\nKEEP THIS SELECTION\n\nAfter";
+    const f = tableCommandEditor(source);
+    try {
+      const from = source.indexOf("KEEP");
+      f.cm.dispatch({ selection: { anchor: from, head: from + "KEEP THIS SELECTION".length } });
+      Object.assign(f.editor, {
+        listSelections: () => [{ anchor: f.editor.offsetToPos(f.cm.state.selection.main.anchor), head: f.editor.offsetToPos(f.cm.state.selection.main.head) }],
+        getCursor: (which?: "from" | "to") => f.editor.offsetToPos(which === "from" ? f.cm.state.selection.main.from : f.cm.state.selection.main.to),
+        replaceSelection: (insert: string) => f.cm.dispatch(f.cm.state.replaceSelection(insert)),
+      });
+      const selection = f.cm.state.selection;
+      const blocked = clipboardEvent(html, "");
+      registeredPasteHandler()(blocked.event, f.editor);
+      expect(blocked.preventDefault).toHaveBeenCalledOnce();
+      expect(f.source()).toBe(source);
+      expect(f.cm.state.selection.eq(selection)).toBe(true);
+      expect(undo(f.cm)).toBe(false);
+
+      const paste = clipboardEvent(html, plain);
+      registeredPasteHandler()(paste.event, f.editor);
+      expect(paste.preventDefault).toHaveBeenCalledOnce();
+      expect(f.source()).toBe(`Before\n\n${plain}\n\nAfter`);
+      expect(undo(f.cm)).toBe(true);
+      expect(f.source()).toBe(source);
+      expect(redo(f.cm)).toBe(true);
+      expect(f.source()).toBe(`Before\n\n${plain}\n\nAfter`);
+    } finally { f.destroy(); }
+  });
+
   it("blocks oversized HTML before replacing a real editor selection or adding history", () => {
     const source = "Before\n\nKEEP THIS SELECTION\n\nAfter";
     const f = tableCommandEditor(source);
@@ -203,6 +241,8 @@ describe("registered whole-note HTML paste entry", () => {
   });
 
   it.each([
+    ["collapsed disclosure", "<table><tr><td><details><summary>Visible</summary>Unpublished</details></td><td>OK</td></tr></table>", "Visible\tOK"],
+    ["table inside a collapsed disclosure", "<details><table><tr><td>Unpublished</td><td>OK</td></tr></table></details>", "Details"],
     ["ordinary div wrapper", "<div><table><tr><td>x<sup>2</sup></td><td>2</td></tr></table></div>", "x²\t2"],
     ["ordinary span wrapper", "<span><table><tr><td>x<sup>2</sup></td><td>2</td></tr></table></span>", "x²\t2"],
     ["superscript", "<table><tr><td>x<sup>2</sup></td><td>2</td></tr></table>", "x²\t2"],
@@ -231,6 +271,8 @@ describe("registered whole-note HTML paste entry", () => {
     ["inherited whitespace", '<div style="white-space: pre-wrap"><table><tr><td>A\n  B\tC</td><td>2</td></tr></table></div>', "A\n  B\tC\t2"],
     ["preserved newlines", '<table><tr><td style="white-space: pre-line">A\nB</td><td>2</td></tr></table>', "A\nB\t2"],
     ["heading boundaries", "<table><tr><td><h3>First</h3><h3>Second</h3></td><td>2</td></tr></table>", "First\nSecond\t2"],
+    ["variable-backed whitespace", '<table><tr><td style="--space: pre-wrap; white-space: var(--space)">First    Last</td><td>OK</td></tr></table>', "First    Last\tOK"],
+    ["variable-backed visibility", '<table><tr><td>Paid<span style="--mode: hidden; visibility: var(--mode)"> VOID</span></td><td>OK</td></tr></table>', "Paid\tOK"],
   ])("uses the complete plain fallback for %s instead of flattening text semantics", (_name, html, plain) => {
     const handler = registeredPasteHandler();
     const replaceSelection = vi.fn();
@@ -247,11 +289,13 @@ describe("registered whole-note HTML paste entry", () => {
   });
 
   it.each([
+    ["collapsed disclosure", "<table><tr><td><details><summary>Visible</summary>Unpublished</details></td><td>OK</td></tr></table>"],
     ["superscript", "<table><tr><td>x<sup>2</sup></td><td>2</td></tr></table>"],
     ["subscript", "<table><tr><td>H<sub>2</sub>O</td><td>water</td></tr></table>"],
     ["preformatted text", "<table><tr><td><pre>A\n  B</pre></td><td>2</td></tr></table>"],
     ["inherited whitespace", '<div style="white-space: pre-wrap"><table><tr><td>A\n  B\tC</td><td>2</td></tr></table></div>'],
     ["preserved newlines", '<table><tr><td style="white-space: pre-line">A\nB</td><td>2</td></tr></table>'],
+    ["variable-backed whitespace", '<table><tr><td style="--space: pre-wrap; white-space: var(--space)">First    Last</td><td>OK</td></tr></table>'],
   ])("blocks %s without plain text and preserves the selection", (_name, html) => {
     const handler = registeredPasteHandler();
     const replaceSelection = vi.fn();

@@ -1,6 +1,6 @@
 import { importedHtmlTableToStructuralSource, type ImportedHtmlRow } from "../core/interchange";
 import { parseEditableTables } from "../core/parser";
-import { hasPreservedWhitespaceSemantics, htmlCellText } from "./table-interchange";
+import { hasUnrepresentedTextStyles, htmlCellText } from "./table-interchange";
 
 export interface HtmlToMarkdownPlan {
   source: string;
@@ -63,8 +63,8 @@ export function planHtmlTableToMarkdown(source: string): HtmlToMarkdownPlan | nu
   const document = new DOMParser().parseFromString(source, "text/html");
   const tables = document.body.querySelectorAll("table");
   const table = tables[0];
-  if (!(table instanceof HTMLTableElement) || tables.length !== 1 || table.parentElement !== document.body) return null;
-  if (hasPreservedWhitespaceSemantics(table)) return null;
+  if (table === undefined || tables.length !== 1 || table.parentElement !== document.body) return null;
+  if (hasUnrepresentedTextStyles(table)) return null;
   if (Array.from(document.body.childNodes).some((node) => node !== table
     && (node.nodeType !== Node.TEXT_NODE || (node.textContent ?? "").trim() !== ""))) return null;
   let losesAttributes = false;

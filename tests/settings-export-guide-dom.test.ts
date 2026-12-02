@@ -82,24 +82,68 @@ vi.mock("obsidian", () => ({
   App: class {},
   PluginSettingTab: class {
     containerEl = new MockElement();
+    getSettingDefinitions(): [] { return []; }
     hide(): void {}
   },
   Setting: class {
+    private name = "";
     constructor(private readonly container: MockElement) {}
-    setName(): this { return this; }
+    setName(name: string): this { this.name = name; return this; }
     setDesc(): this { return this; }
+    setHeading(): this { this.container.createEl("h2", { text: this.name }); return this; }
     addDropdown(callback: (input: MockInput) => void): this {
       callback(new MockInput(this.container.createEl("select")));
       return this;
     }
     addToggle(callback: (input: MockInput) => void): this {
-      callback(new MockInput(this.container.createEl("input")));
+      callback(new MockInput(this.container.createEl("input", { attr: { "aria-label": this.name } })));
       return this;
     }
   },
 }));
 
 describe("Structural Tables settings export guide", () => {
+  it("renders one focusable panel labelled by the selected tab", async () => {
+    const { StructuralTablesSettingTab } = await import("../src/app/settings-tab");
+    const { DEFAULT_SETTINGS } = await import("../src/config/settings");
+    const plugin = {
+      settings: { ...DEFAULT_SETTINGS, language: "en" },
+      settingsSaveStatus: () => ({ state: "saved", error: null }),
+      subscribeSettingsSaveStatus: () => () => undefined,
+    };
+    const tab = new StructuralTablesSettingTab({} as never, plugin as never);
+    expect(tab.getSettingDefinitions()).toEqual([]);
+    tab.display();
+    const container = tab.containerEl as unknown as MockElement;
+    const role = (name: string) => container.descendants().filter(el => el.attributes.get("role") === name);
+    const [tabList] = role("tablist");
+    expect(role("tablist")).toHaveLength(1);
+    expect(tabList?.attributes.get("aria-label")).toBe("Structural Tables");
+    expect(tabList?.attributes.get("aria-orientation")).toBe("horizontal");
+    expect(container.descendants().filter(el => el.tag === "h2" && el.textContent === "Structural Tables")).toHaveLength(0);
+    const readPanel = (selectedId: string) => {
+      const panels = role("tabpanel");
+      expect(panels).toHaveLength(1);
+      const [panel] = panels;
+      const selected = role("tab").filter(button => button.attributes.get("aria-selected") === "true");
+      expect(selected.map(button => button.id)).toEqual([selectedId]);
+      expect(panel!.attributes.get("aria-labelledby")).toBe(selectedId);
+      expect(panel!.attributes.get("tabindex")).toBe("0");
+      for (const button of role("tab")) {
+        expect(button.attributes.get("aria-controls")).toBe(panel!.id);
+        expect(button.tabIndex).toBe(button.id === selectedId ? 0 : -1);
+      }
+      return panel!;
+    };
+    const initial = readPanel("structural-tables-settings-tab-general");
+    const views = "#structural-tables-settings-tab-views";
+    container.querySelector(views)!.trigger("click");
+    const active = readPanel(views.slice(1));
+    expect(initial.isConnected).toBe(false);
+    expect(MockElement.activeElement).toBe(container.querySelector(views));
+    expect(active.descendants().some(el => el.attributes.get("aria-label") === "Take over ordinary Markdown tables")).toBe(true);
+  });
+
   it("offers native language names and changes the RTL surface without changing note data", async () => {
     MockInput.created.length = 0;
     const { StructuralTablesSettingTab } = await import("../src/app/settings-tab");

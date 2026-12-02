@@ -147,6 +147,7 @@ function reset(mode: "owned" | "source" | "native" | "native-child" | "popout-so
   const app = Object.assign(new App(), {
     vault: { getFileByPath: (path: string) => files.get(path) ?? null },
     workspace: {
+      containerEl: document.body,
       iterateAllLeaves: (callback: (leaf: { view: MarkdownView }) => void) => { if (currentView !== null) callback({ view: currentView }); },
       on: () => ({}),
     },

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Preserve visible text when pasted HTML tables use CSS variables for whitespace or visibility.
+
 ## 0.11.9 - 2026-11-30
 
 - Preserve list markers and description terms by using the complete plain-text clipboard alternative when pasted HTML tables contain lists. Keep the destination selection when the alternative is absent.

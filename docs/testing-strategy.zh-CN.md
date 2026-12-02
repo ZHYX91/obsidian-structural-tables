@@ -49,7 +49,7 @@ Reading View 的回归必须使用完整笔记文本和真实源码行范围，�
 npm run test:browser -- /path/to/chromium
 ```
 
-每组检查都创建全新的临时浏览器配置，只加载本地样本，不连接已有浏览器或 Vault。场景组包括 `transpose`、`focus`、`editing`、`arrows`、`history-bidi`、`alignment`、`image` 和 `gfm`。排查时可只选相关的一个或多个组：
+每组检查都创建全新的临时浏览器配置，只加载本地样本，不连接已有浏览器或 Vault。场景组包括 `transpose`、`focus`、`editing`、`arrows`、`history-bidi`、`alignment`、`image`、`gfm` 和 `settings`。排查时可只选相关的一个或多个组：
 
 ```bash
 npm run test:browser -- /path/to/chromium arrows alignment
@@ -57,6 +57,8 @@ npm run test:browser -- /path/to/chromium image gfm
 ```
 
 保留原有 `test:browser-transpose` 命令及可选的 `alignment` 参数；`test:browser-image` 和 `test:browser-gfm` 可直接运行相应样本。不传路径时，也可用 `CHROMIUM_PATH` 指定浏览器。容器需要额外进程参数时，使用 JSON 数组形式的 `CHROMIUM_ARGS_JSON`；临时配置目录和调试端点仍由运行器管理。
+
+设置页夹具在两个书写方向下测量标签随字号缩放、滚动溢出和触摸区域尺寸。独立的 DOM 测试调用插件设置页的渲染入口，检查切换标签后的面板标签和焦点。编辑夹具用浏览器点击进入编辑，再测量文本框与单元格的尺寸，并检查键盘焦点和行密度。DOM 布局测试使用计算样式，核对主题圆角仅在逻辑重映射就绪时生效。
 
 开始呈现之前，运行器通过 `FontFace` 和 `local()` 实际加载已安装字体。默认依次尝试 Arial、Liberation Sans、DejaVu Sans、Noto Sans、Open Sans、Helvetica 和 Nimbus Sans，也可用 `CHROMIUM_LOCAL_FONT` 指定确切字体名称。预检失败时先安装可加载的字体。Chromium 的单进程模式会阻止本地字体来源加载，因此这些样本不能使用该模式；仅靠通用后备字体会使图像测试中的字体来源断言失去意义。转置页面明确提供基础行高，对齐样本的呈现文字和编辑框使用同一份已验证字体。
 

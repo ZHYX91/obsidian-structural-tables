@@ -77,7 +77,7 @@ Um das zu verbessern, können Tabellen nun zwischen Markdown und HTML umgewandel
 <!-- section: installation -->
 ## Installation
 
-Unter „Einstellungen → Community-Erweiterungen → Durchsuchen“ nach Structural Tables suchen, installieren und aktivieren.
+Unter „Einstellungen → Externe Erweiterungen → Durchsuchen“ nach Structural Tables suchen, installieren und aktivieren.
 
 Zur manuellen Installation `structural-tables-<version>.zip` nach `Vault/.obsidian/plugins/` entpacken, Obsidian neu laden und die Erweiterung aktivieren.
 
@@ -174,7 +174,9 @@ Externe Bilder und Schriftarten unterliegen den Netzwerkeinstellungen von Obsidi
 <!-- section: development -->
 ## Entwicklung
 
-[Entwicklerdokumentation](../README.md) · [Mitwirken](../../CONTRIBUTING.md)
+Verwenden Sie Node.js `24.19.0` und npm `11.17.0`. Installieren Sie die im Lockfile festgeschriebenen Abhängigkeiten mit `npm ci`.
+
+[Entwicklerdokumentation](../README.md) · [Mitwirken](../../CONTRIBUTING.md) · [Änderungsprotokoll](../../CHANGELOG.md) · [Sicherheitsrichtlinie](../../SECURITY.md)
 
 <!-- section: support -->
 ## Hilfe

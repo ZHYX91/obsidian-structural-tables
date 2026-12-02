@@ -50,7 +50,7 @@ export class NativeTableMenuBridge {
       this.disposed = true;
       for (const cleanup of [...this.documentCleanups.values()]) cleanup();
     });
-    this.registerDocument(document);
+    this.registerDocument(this.app.workspace.containerEl.ownerDocument);
     // A popout can predate plugin enable/re-enable: it will not emit a new
     // window-open event. A canvas, PDF or empty leaf can later become Markdown,
     // so observe every existing view's owner document before that transition.

@@ -51,6 +51,7 @@ function note(parent: HTMLElement, source = SOURCE) {
 function bridge(notes: ReturnType<typeof note>[]) {
   const component = new Component(); components.push(component);
   const app = { vault: { getFileByPath: (path: string) => notes.find((note) => note.view.file?.path === path)?.view.file ?? null }, workspace: {
+      containerEl: document.body,
     iterateAllLeaves: (callback: (leaf: { view: MarkdownView }) => void) => notes.forEach(({ view }) => callback({ view })), on: () => ({}),
   } } as unknown as App;
   new NativeTableMenuBridge(app, () => ({ ...DEFAULT_SETTINGS, language: "en" }), () => {}).register(component);

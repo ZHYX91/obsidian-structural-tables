@@ -77,7 +77,7 @@ Para remediarlo, el complemento permite convertir tablas entre Markdown y HTML. 
 <!-- section: installation -->
 ## Instalación
 
-En Obsidian, abre «Ajustes → Complementos de la comunidad → Explorar», busca Structural Tables, instálalo y actívalo.
+En Obsidian, abre «Ajustes → Complementos comunitarios → Buscar», busca Structural Tables, instálalo y actívalo.
 
 Para la instalación manual, extrae `structural-tables-<version>.zip` en `Vault/.obsidian/plugins/`, recarga Obsidian y activa el complemento.
 
@@ -174,7 +174,9 @@ Las imágenes y fuentes externas siguen las reglas de red de Obsidian y del tema
 <!-- section: development -->
 ## Desarrollo
 
-[Documentación para desarrolladores](../README.md) · [Cómo contribuir](../../CONTRIBUTING.md)
+Usa Node.js `24.19.0` y npm `11.17.0`. Instala las dependencias fijadas con `npm ci`.
+
+[Documentación para desarrolladores](../README.md) · [Cómo contribuir](../../CONTRIBUTING.md) · [Registro de cambios](../../CHANGELOG.md) · [Política de seguridad](../../SECURITY.md)
 
 <!-- section: support -->
 ## Ayuda

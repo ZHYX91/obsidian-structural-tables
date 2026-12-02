@@ -174,7 +174,9 @@ HTML はプレーンテキストと対応する `<br>` に変換します。通�
 <!-- section: development -->
 ## 開発
 
-[開発ドキュメント](../README.md) · [開発への参加](../../CONTRIBUTING.md)
+Node.js `24.19.0` と npm `11.17.0` を使用し、`npm ci` でロックファイルに記録された依存関係をインストールします。
+
+[開発ドキュメント](../README.md) · [開発への参加](../../CONTRIBUTING.md) · [変更履歴](../../CHANGELOG.md) · [セキュリティポリシー](../../SECURITY.md)
 
 <!-- section: support -->
 ## サポート

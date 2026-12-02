@@ -77,7 +77,7 @@ Pour améliorer cela, le plugin permet maintenant de convertir les tableaux entr
 <!-- section: installation -->
 ## Installation
 
-Dans Obsidian, ouvrez « Paramètres → Modules communautaires → Parcourir », recherchez Structural Tables, installez et activez le module.
+Dans Obsidian, ouvrez « Paramètres → Modules complémentaires → Parcourir », recherchez Structural Tables, installez et activez le module.
 
 Pour l’installation manuelle, extrayez `structural-tables-<version>.zip` dans `Vault/.obsidian/plugins/`, rechargez Obsidian, puis activez le module.
 
@@ -174,7 +174,9 @@ Les images et polices distantes suivent le comportement réseau d’Obsidian et 
 <!-- section: development -->
 ## Développement
 
-[Documentation de développement](../README.md) · [Contribuer](../../CONTRIBUTING.md)
+Utilisez Node.js `24.19.0` et npm `11.17.0`. Installez les dépendances verrouillées avec `npm ci`.
+
+[Documentation de développement](../README.md) · [Contribuer](../../CONTRIBUTING.md) · [Journal des modifications](../../CHANGELOG.md) · [Politique de sécurité](../../SECURITY.md)
 
 <!-- section: support -->
 ## Assistance

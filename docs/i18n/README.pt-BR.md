@@ -77,7 +77,7 @@ Para melhorar isso, o plugin agora converte tabelas entre Markdown e HTML. É po
 <!-- section: installation -->
 ## Instalação
 
-No Obsidian, abra “Configurações → Plug-ins da comunidade → Explorar”, pesquise Structural Tables, instale e ative.
+No Obsidian, abra “Configurações → Plugins não oficiais → Procurar”, pesquise Structural Tables, instale e ative.
 
 Para instalar manualmente, extraia `structural-tables-<version>.zip` em `Vault/.obsidian/plugins/`, recarregue o Obsidian e ative o plug-in.
 
@@ -174,7 +174,9 @@ Imagens e fontes remotas seguem o comportamento de rede do Obsidian e do tema. N
 <!-- section: development -->
 ## Desenvolvimento
 
-[Documentação para desenvolvimento](../README.md) · [Como contribuir](../../CONTRIBUTING.md)
+Use Node.js `24.19.0` e npm `11.17.0`. Instale as dependências fixadas com `npm ci`.
+
+[Documentação para desenvolvimento](../README.md) · [Como contribuir](../../CONTRIBUTING.md) · [Histórico de alterações](../../CHANGELOG.md) · [Política de segurança](../../SECURITY.md)
 
 <!-- section: support -->
 ## Suporte

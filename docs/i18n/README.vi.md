@@ -77,7 +77,7 @@ Cú pháp cũ cho bảng không có tiêu đề cột và cho tiêu đề hàng 
 <!-- section: installation -->
 ## Cài đặt
 
-Trong Obsidian, mở “Cài đặt → Plugin cộng đồng → Duyệt”, tìm Structural Tables, cài đặt và kích hoạt.
+Trong Obsidian, mở “Cài đặt → Phần mở rộng của bên thứ ba → Duyệt”, tìm Structural Tables, cài đặt và kích hoạt.
 
 Để cài thủ công, giải nén `structural-tables-<version>.zip` vào `Vault/.obsidian/plugins/`, tải lại Obsidian rồi bật plugin.
 
@@ -174,7 +174,9 @@ Hình ảnh và phông chữ trên mạng vẫn tuân theo hoạt động mạng
 <!-- section: development -->
 ## Phát triển
 
-[Tài liệu phát triển](../README.md) · [Hướng dẫn đóng góp](../../CONTRIBUTING.md)
+Dùng Node.js `24.19.0` và npm `11.17.0`. Cài đặt các gói phụ thuộc đã khóa bằng `npm ci`.
+
+[Tài liệu phát triển](../README.md) · [Hướng dẫn đóng góp](../../CONTRIBUTING.md) · [Nhật ký thay đổi](../../CHANGELOG.md) · [Chính sách bảo mật](../../SECURITY.md)
 
 <!-- section: support -->
 ## Hỗ trợ

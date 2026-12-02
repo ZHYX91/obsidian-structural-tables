@@ -15,6 +15,7 @@ import { installReadingOutputMenu } from "../../src/reading/table-image-menu";
 import { renderStructuralTable, tableRenderingComplete } from "../../src/rendering/table-renderer";
 import { NativeTableWidget } from "../helpers/native-table-widget";
 import { tableCommandEditor } from "../helpers/table-command-editor";
+import { wholeTableClipboardImport } from "../../src/editor/table-interchange";
 import { lastMenu, notices, TFile } from "../mocks/obsidian";
 
 // Adapter for host helpers and MarkdownRenderer only. Product code constructs
@@ -138,5 +139,27 @@ async function rendered(): Promise<void> {
   await Promise.all([...document.querySelectorAll<HTMLTableElement>("table.structural-tables-table")].map(tableRenderingComplete));
 }
 
-declare global { interface Window { gfmBrowser: { reset: typeof reset; action: typeof action; state: typeof state; switchFile: typeof switchFile; rendered: typeof rendered } } }
-window.gfmBrowser = { reset, action, state, switchFile, rendered };
+function selectClipboardSource(html: string): void {
+  reset("source");
+  const source = document.body.createDiv();
+  source.contentEditable = "true";
+  source.innerHTML = html;
+  source.focus();
+  document.getSelection()?.selectAllChildren(source);
+}
+
+async function readClipboardImport() {
+  const item = (await navigator.clipboard.read())[0];
+  if (item === undefined) throw new Error("Expected the browser's copied table.");
+  const html = await (await item.getType("text/html")).text();
+  const plain = await (await item.getType("text/plain")).text();
+  return { html, plain, imported: wholeTableClipboardImport(html, plain), withoutPlain: wholeTableClipboardImport(html, "") };
+}
+
+async function importAuthoredClipboardHtml(html: string) {
+  const plain = (await navigator.clipboard.readText()).replace(/\r\n/g, "\n");
+  return { plain, imported: wholeTableClipboardImport(html, plain), withoutPlain: wholeTableClipboardImport(html, "") };
+}
+
+declare global { interface Window { gfmBrowser: { reset: typeof reset; action: typeof action; state: typeof state; switchFile: typeof switchFile; rendered: typeof rendered; selectClipboardSource: typeof selectClipboardSource; readClipboardImport: typeof readClipboardImport; importAuthoredClipboardHtml: typeof importAuthoredClipboardHtml } } }
+window.gfmBrowser = { reset, action, state, switchFile, rendered, selectClipboardSource, readClipboardImport, importAuthoredClipboardHtml };

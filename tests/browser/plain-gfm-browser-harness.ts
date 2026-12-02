@@ -156,5 +156,10 @@ async function readClipboardImport() {
   return { html, plain, imported: wholeTableClipboardImport(html, plain), withoutPlain: wholeTableClipboardImport(html, "") };
 }
 
-declare global { interface Window { gfmBrowser: { reset: typeof reset; action: typeof action; state: typeof state; switchFile: typeof switchFile; rendered: typeof rendered; selectClipboardSource: typeof selectClipboardSource; readClipboardImport: typeof readClipboardImport } } }
-window.gfmBrowser = { reset, action, state, switchFile, rendered, selectClipboardSource, readClipboardImport };
+async function importAuthoredClipboardHtml(html: string) {
+  const plain = (await navigator.clipboard.readText()).replace(/\r\n/g, "\n");
+  return { plain, imported: wholeTableClipboardImport(html, plain), withoutPlain: wholeTableClipboardImport(html, "") };
+}
+
+declare global { interface Window { gfmBrowser: { reset: typeof reset; action: typeof action; state: typeof state; switchFile: typeof switchFile; rendered: typeof rendered; selectClipboardSource: typeof selectClipboardSource; readClipboardImport: typeof readClipboardImport; importAuthoredClipboardHtml: typeof importAuthoredClipboardHtml } } }
+window.gfmBrowser = { reset, action, state, switchFile, rendered, selectClipboardSource, readClipboardImport, importAuthoredClipboardHtml };

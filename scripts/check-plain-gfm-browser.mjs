@@ -74,6 +74,20 @@ try {
     assert.deepEqual(copied.withoutPlain, { kind: "blocked-unsafe-text" }, name);
     results.push({ mode: "clipboard-text-semantics", name, nativeClipboardTextPreserved: true });
   }
+  for (const [name, html, plain] of [
+    ["variable-backed whitespace", '<table><tr><td style="--space: pre-wrap; white-space: var(--space)">First    Last</td><td>OK</td></tr></table>', "First    Last\tOK"],
+    ["variable-backed visibility", '<table><tr><td>Paid<span style="--mode: hidden; visibility: var(--mode)"> VOID</span></td><td>OK</td></tr></table>', "Paid\tOK"],
+  ]) {
+    await evaluate(`window.gfmBrowser.selectClipboardSource(${JSON.stringify(html)})`);
+    await key("c", 67, 2);
+    // Use the browser's visible text with the original HTML. Browsers may
+    // resolve or strip inline variables when writing the clipboard's HTML.
+    const copied = await evaluate(`window.gfmBrowser.importAuthoredClipboardHtml(${JSON.stringify(html)})`);
+    assert.equal(copied.plain, plain, name);
+    assert.deepEqual(copied.imported, { kind: "plain", text: plain }, name);
+    assert.deepEqual(copied.withoutPlain, { kind: "blocked-unsafe-text" }, name);
+    results.push({ mode: "clipboard-text-semantics", name, nativeClipboardTextPreserved: true });
+  }
   const listHtml = "<ol start='3'><li><table><tr><td>First</td><td>Second</td></tr></table></li></ol>";
   await evaluate(`window.gfmBrowser.selectClipboardSource(${JSON.stringify(listHtml)})`);
   await key("c", 67, 2);

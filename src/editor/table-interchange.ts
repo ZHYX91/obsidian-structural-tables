@@ -91,12 +91,16 @@ export function hasUnrepresentedTextStyles(table: HTMLTableElement): boolean {
     const whiteSpace = style.whiteSpace.trim().toLowerCase();
     const collapse = style.getPropertyValue("white-space-collapse").trim();
     const content = style.getPropertyValue("content").trim();
+    const visibility = style.visibility.trim().toLowerCase();
+    const contentVisibility = style.getPropertyValue("content-visibility").trim().toLowerCase();
     return element.hasAttribute("hidden") || style.display !== ""
-      || ["hidden", "collapse"].includes(style.visibility)
+      || ["hidden", "collapse"].includes(visibility)
       || (style.textTransform !== "" && style.textTransform !== "none")
-      || style.getPropertyValue("content-visibility") === "hidden"
+      || contentVisibility === "hidden"
       || (content !== "" && content !== "none" && content !== "normal")
       || (collapse !== "" && collapse !== "collapse")
+      // Detached CSSOM cannot resolve custom properties that control visible text.
+      || [whiteSpace, visibility, contentVisibility].some((value) => value.includes("var("))
       || whiteSpace === "pre" || whiteSpace === "pre-wrap" || whiteSpace === "pre-line" || whiteSpace === "break-spaces";
   });
 }

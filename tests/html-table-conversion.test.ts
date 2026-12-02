@@ -118,6 +118,7 @@ describe("HTML to Markdown source", () => {
     "<table style=\"white-space: pre\"><tr><td>A  B</td><td>2</td></tr></table>",
     "<table><tr><td style=\"white-space: pre-wrap\">A  B</td><td>2</td></tr></table>",
     "<table><tr><td style=\"visibility: collapse\">secret</td><td>2</td></tr></table>",
+    '<table><tr><td style="--space: pre-wrap; white-space: var(--space)">First    Last</td><td>OK</td></tr></table>',
     "<table><tr><td rowspan=\"0\">A</td><td>B</td></tr></table>",
     "<table><tr><td colspan=\"-1\">A</td><td>B</td></tr></table>",
     "<table><tr><td>A</td><td>B</td></tr><tfoot><tr><td>Footer</td><td>X</td></tr></tfoot></table>",

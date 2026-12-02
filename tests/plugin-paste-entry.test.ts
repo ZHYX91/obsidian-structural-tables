@@ -270,6 +270,8 @@ describe("registered whole-note HTML paste entry", () => {
     ["inherited whitespace", '<div style="white-space: pre-wrap"><table><tr><td>A\n  B\tC</td><td>2</td></tr></table></div>', "A\n  B\tC\t2"],
     ["preserved newlines", '<table><tr><td style="white-space: pre-line">A\nB</td><td>2</td></tr></table>', "A\nB\t2"],
     ["heading boundaries", "<table><tr><td><h3>First</h3><h3>Second</h3></td><td>2</td></tr></table>", "First\nSecond\t2"],
+    ["variable-backed whitespace", '<table><tr><td style="--space: pre-wrap; white-space: var(--space)">First    Last</td><td>OK</td></tr></table>', "First    Last\tOK"],
+    ["variable-backed visibility", '<table><tr><td>Paid<span style="--mode: hidden; visibility: var(--mode)"> VOID</span></td><td>OK</td></tr></table>', "Paid\tOK"],
   ])("uses the complete plain fallback for %s instead of flattening text semantics", (_name, html, plain) => {
     const handler = registeredPasteHandler();
     const replaceSelection = vi.fn();
@@ -292,6 +294,7 @@ describe("registered whole-note HTML paste entry", () => {
     ["preformatted text", "<table><tr><td><pre>A\n  B</pre></td><td>2</td></tr></table>"],
     ["inherited whitespace", '<div style="white-space: pre-wrap"><table><tr><td>A\n  B\tC</td><td>2</td></tr></table></div>'],
     ["preserved newlines", '<table><tr><td style="white-space: pre-line">A\nB</td><td>2</td></tr></table>'],
+    ["variable-backed whitespace", '<table><tr><td style="--space: pre-wrap; white-space: var(--space)">First    Last</td><td>OK</td></tr></table>'],
   ])("blocks %s without plain text and preserves the selection", (_name, html) => {
     const handler = registeredPasteHandler();
     const replaceSelection = vi.fn();

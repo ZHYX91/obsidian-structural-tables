@@ -83,28 +83,28 @@
     },
     "@codemirror/state": "$@codemirror/state",
     "@eslint/config-array": {
-      "minimatch": "11.0.4"
+      "minimatch": "11.0.10"
     },
     "@eslint/eslintrc": {
-      "minimatch": "11.0.4"
+      "minimatch": "11.0.10"
     },
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.4"
+      "minimatch": "11.0.10"
     },
     "eslint": {
-      "minimatch": "11.0.4"
+      "minimatch": "11.0.10"
     },
     "eslint-plugin-json-schema-validator": {
-      "minimatch": "11.0.4"
+      "minimatch": "11.0.10"
     },
     "eslint-plugin-n": {
-      "minimatch": "11.0.4"
+      "minimatch": "11.0.10"
     },
     "eslint-plugin-import": {
-      "minimatch": "11.0.4"
+      "minimatch": "11.0.10"
     },
     "eslint-plugin-react": {
-      "minimatch": "11.0.4"
+      "minimatch": "11.0.10"
     }
   },
   "dependencies": {

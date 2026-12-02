@@ -16,7 +16,7 @@ const minimatches = packageLocations("minimatch");
 assert.ok(minimatches.length > 0, "The lint dependency graph must contain minimatch");
 
 for (const [relative, metadata] of minimatches) {
-  assert.equal(metadata.version, "11.0.4", `Unexpected minimatch in ${relative}`);
+  assert.equal(metadata.version, "11.0.10", `Unexpected minimatch in ${relative}`);
   assert.equal(metadata.dev, true, `minimatch must remain a development dependency: ${relative}`);
   const installed = JSON.parse(await fs.readFile(path.join(root, relative, "package.json"), "utf8"));
   assert.equal(installed.version, metadata.version, `Installed minimatch differs from lock: ${relative}`);
@@ -28,11 +28,19 @@ for (const [relative, metadata] of packages) {
   const callerRequire = createRequire(path.join(root, relative, "package.json"));
   const matcher = callerRequire("minimatch");
   const installed = JSON.parse(await fs.readFile(callerRequire.resolve("minimatch/package.json"), "utf8"));
-  assert.equal(installed.version, "11.0.4", `Wrong minimatch resolved by ${relative}`);
+  assert.equal(installed.version, "11.0.10", `Wrong minimatch resolved by ${relative}`);
   assert.equal(matcher.minimatch("src/nested/file.ts", "src/**/*.{ts,tsx}"), true, relative);
   assert.equal(matcher.minimatch("src/nested/file.js", "src/**/*.{ts,tsx}"), false, relative);
   assert.equal(new matcher.Minimatch("**/*.js", { dot: true }).match(".config/file.js"), true, relative);
   assert.equal(new matcher.Minimatch("**/*.js").match(".config/file.js"), false, relative);
+  // Keep escaped user-provided names literal across the reviewed security update.
+  for (const options of [{ magicalBraces: true }, { windowsPathsNoEscape: true, magicalBraces: true }]) {
+    for (const literal of ["!notes.md", "#notes.md", "x{a,b}"]) {
+      const pattern = matcher.escape(literal, options);
+      assert.equal(matcher.minimatch(literal, pattern, options), true, `${relative}: escaped ${literal}`);
+      assert.equal(matcher.minimatch("unrelated.md", pattern, options), false, `${relative}: literal isolation`);
+    }
+  }
   callerCount += 1;
 }
 

@@ -77,7 +77,7 @@ Um das zu verbessern, können Tabellen nun zwischen Markdown und HTML umgewandel
 <!-- section: installation -->
 ## Installation
 
-Unter „Einstellungen → Community-Erweiterungen → Durchsuchen“ nach Structural Tables suchen, installieren und aktivieren.
+Unter „Einstellungen → Externe Erweiterungen → Durchsuchen“ nach Structural Tables suchen, installieren und aktivieren.
 
 Zur manuellen Installation `structural-tables-<version>.zip` nach `Vault/.obsidian/plugins/` entpacken, Obsidian neu laden und die Erweiterung aktivieren.
 

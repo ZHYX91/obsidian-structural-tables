@@ -77,7 +77,7 @@
 <!-- section: installation -->
 ## 安裝
 
-在 Obsidian「設定 → 社群外掛 → 瀏覽」搜尋 Structural Tables，安裝並啟用。
+在 Obsidian「設定 → 第三方外掛程式 → 瀏覽」搜尋 Structural Tables，安裝並啟用。
 
 手動安裝可下載 `structural-tables-<version>.zip`，解壓到 `Vault/.obsidian/plugins/`，重新啟動 Obsidian 後啟用外掛。
 

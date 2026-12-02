@@ -77,7 +77,7 @@ Pour améliorer cela, le plugin permet maintenant de convertir les tableaux entr
 <!-- section: installation -->
 ## Installation
 
-Dans Obsidian, ouvrez « Paramètres → Modules communautaires → Parcourir », recherchez Structural Tables, installez et activez le module.
+Dans Obsidian, ouvrez « Paramètres → Modules complémentaires → Parcourir », recherchez Structural Tables, installez et activez le module.
 
 Pour l’installation manuelle, extrayez `structural-tables-<version>.zip` dans `Vault/.obsidian/plugins/`, rechargez Obsidian, puis activez le module.
 

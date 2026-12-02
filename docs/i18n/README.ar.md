@@ -77,7 +77,7 @@
 <!-- section: installation -->
 ## التثبيت
 
-افتح «الإعدادات ← الإضافات المجتمعية ← تصفح» في Obsidian، وابحث عن Structural Tables، ثم ثبّتها وفعّلها.
+افتح «الإعدادات ← إضافات تابعة لجهات خارجية ← تصفّح» في Obsidian، وابحث عن Structural Tables، ثم ثبّتها وفعّلها.
 
 للتثبيت اليدوي، فك ضغط `structural-tables-<version>.zip` داخل `Vault/.obsidian/plugins/`، ثم أعد تحميل Obsidian وفعّل الإضافة.
 

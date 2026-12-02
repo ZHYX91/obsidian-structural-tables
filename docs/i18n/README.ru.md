@@ -77,7 +77,7 @@
 <!-- section: installation -->
 ## Установка
 
-В Obsidian откройте «Настройки → Сторонние плагины → Каталог», найдите Structural Tables, установите и включите плагин.
+В Obsidian откройте «Настройки → Сторонние плагины → Обзор», найдите Structural Tables, установите и включите плагин.
 
 Для ручной установки распакуйте `structural-tables-<version>.zip` в `Vault/.obsidian/plugins/`, перезапустите интерфейс Obsidian и включите плагин.
 

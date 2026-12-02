@@ -174,7 +174,9 @@ HTML 匯入會轉成純文字與受支援的 `<br>` 換行。一般 GFM 無法�
 <!-- section: development -->
 ## 開發
 
-[開發文件目錄](../README.md) · [貢獻指南](../../CONTRIBUTING.md)
+使用 Node.js `24.19.0` 與 npm `11.17.0`，並以 `npm ci` 安裝鎖定的相依套件。
+
+[開發文件目錄](../README.md) · [貢獻指南](../../CONTRIBUTING.md) · [變更記錄](../../CHANGELOG.md) · [安全政策](../../SECURITY.md)
 
 <!-- section: support -->
 ## 支援

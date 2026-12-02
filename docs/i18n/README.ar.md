@@ -174,7 +174,9 @@
 <!-- section: development -->
 ## التطوير
 
-[وثائق التطوير](../README.md) · [دليل المساهمة](../../CONTRIBUTING.md)
+استخدم Node.js `24.19.0` وnpm `11.17.0`. ثبّت التبعيات المسجلة في ملف القفل باستخدام `npm ci`.
+
+[وثائق التطوير](../README.md) · [دليل المساهمة](../../CONTRIBUTING.md) · [سجل التغييرات](../../CHANGELOG.md) · [سياسة الأمان](../../SECURITY.md)
 
 <!-- section: support -->
 ## الدعم

@@ -234,7 +234,9 @@ Structural Tables 在本地处理表格，不上传内容，也不收集分析�
 <!-- section: development -->
 ## 开发
 
-[开发文档目录](../README.md) · [贡献指南](../../CONTRIBUTING.md)
+使用 Node.js `24.19.0` 和 npm `11.17.0`，并通过 `npm ci` 安装锁定的依赖。
+
+[开发文档目录](../README.md) · [贡献指南](../../CONTRIBUTING.md) · [变更记录](../../CHANGELOG.md) · [安全策略](../../SECURITY.md)
 
 <!-- section: support -->
 ## 支持
@@ -243,7 +245,7 @@ Structural Tables 在本地处理表格，不上传内容，也不收集分析�
 - [Ideas](https://github.com/ZHYX91/obsidian-structural-tables/discussions/categories/ideas)：尚待讨论的功能与工作流想法。
 - [Show and tell](https://github.com/ZHYX91/obsidian-structural-tables/discussions/categories/show-and-tell)：技巧、工作流和参考实现。
 - 可复现缺陷和明确的功能建议请使用 [GitHub Issues](https://github.com/ZHYX91/obsidian-structural-tables/issues/new/choose)，并提供 Obsidian 版本、编辑模式、主题、相关表格 Markdown、预期结果和实际结果；
-- 安全漏洞只能通过 GitHub 的[私人漏洞报告](https://github.com/ZHYX91/obsidian-structural-tables/security/advisories/new)提交，详细要求见[安全策略](https://github.com/ZHYX91/obsidian-structural-tables/security/policy)。
+- 安全漏洞只能通过 GitHub 的[私人漏洞报告](https://github.com/ZHYX91/obsidian-structural-tables/security/advisories/new)提交。
 
 不要在公开页面发布真实的 Vault 路径、笔记内容、凭据或个人信息。
 

@@ -174,7 +174,9 @@ Externe Bilder und Schriftarten unterliegen den Netzwerkeinstellungen von Obsidi
 <!-- section: development -->
 ## Entwicklung
 
-[Entwicklerdokumentation](../README.md) · [Mitwirken](../../CONTRIBUTING.md)
+Verwenden Sie Node.js `24.19.0` und npm `11.17.0`. Installieren Sie die im Lockfile festgeschriebenen Abhängigkeiten mit `npm ci`.
+
+[Entwicklerdokumentation](../README.md) · [Mitwirken](../../CONTRIBUTING.md) · [Änderungsprotokoll](../../CHANGELOG.md) · [Sicherheitsrichtlinie](../../SECURITY.md)
 
 <!-- section: support -->
 ## Hilfe

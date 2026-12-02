@@ -174,7 +174,9 @@ Imagens e fontes remotas seguem o comportamento de rede do Obsidian e do tema. N
 <!-- section: development -->
 ## Desenvolvimento
 
-[Documentação para desenvolvimento](../README.md) · [Como contribuir](../../CONTRIBUTING.md)
+Use Node.js `24.19.0` e npm `11.17.0`. Instale as dependências fixadas com `npm ci`.
+
+[Documentação para desenvolvimento](../README.md) · [Como contribuir](../../CONTRIBUTING.md) · [Histórico de alterações](../../CHANGELOG.md) · [Política de segurança](../../SECURITY.md)
 
 <!-- section: support -->
 ## Suporte

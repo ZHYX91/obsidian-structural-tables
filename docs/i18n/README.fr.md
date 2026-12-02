@@ -174,7 +174,9 @@ Les images et polices distantes suivent le comportement réseau d’Obsidian et 
 <!-- section: development -->
 ## Développement
 
-[Documentation de développement](../README.md) · [Contribuer](../../CONTRIBUTING.md)
+Utilisez Node.js `24.19.0` et npm `11.17.0`. Installez les dépendances verrouillées avec `npm ci`.
+
+[Documentation de développement](../README.md) · [Contribuer](../../CONTRIBUTING.md) · [Journal des modifications](../../CHANGELOG.md) · [Politique de sécurité](../../SECURITY.md)
 
 <!-- section: support -->
 ## Assistance

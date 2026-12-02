@@ -174,7 +174,9 @@ Hình ảnh và phông chữ trên mạng vẫn tuân theo hoạt động mạng
 <!-- section: development -->
 ## Phát triển
 
-[Tài liệu phát triển](../README.md) · [Hướng dẫn đóng góp](../../CONTRIBUTING.md)
+Dùng Node.js `24.19.0` và npm `11.17.0`. Cài đặt các gói phụ thuộc đã khóa bằng `npm ci`.
+
+[Tài liệu phát triển](../README.md) · [Hướng dẫn đóng góp](../../CONTRIBUTING.md) · [Nhật ký thay đổi](../../CHANGELOG.md) · [Chính sách bảo mật](../../SECURITY.md)
 
 <!-- section: support -->
 ## Hỗ trợ

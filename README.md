@@ -234,7 +234,9 @@ Simply rendering a table never changes its Markdown. Edits and menu commands are
 <!-- section: development -->
 ## Development
 
-[Developer documentation](https://github.com/ZHYX91/obsidian-structural-tables/blob/main/docs/README.md) · [Contributing](https://github.com/ZHYX91/obsidian-structural-tables/blob/main/CONTRIBUTING.md)
+Use Node.js `24.19.0` and npm `11.17.0`. Install the locked dependencies with `npm ci`.
+
+[Developer documentation](https://github.com/ZHYX91/obsidian-structural-tables/blob/main/docs/README.md) · [Contributing](https://github.com/ZHYX91/obsidian-structural-tables/blob/main/CONTRIBUTING.md) · [Changelog](https://github.com/ZHYX91/obsidian-structural-tables/blob/main/CHANGELOG.md) · [Security policy](https://github.com/ZHYX91/obsidian-structural-tables/blob/main/SECURITY.md)
 
 <!-- section: support -->
 ## Support
@@ -243,7 +245,7 @@ Simply rendering a table never changes its Markdown. Edits and menu commands are
 - [Ideas](https://github.com/ZHYX91/obsidian-structural-tables/discussions/categories/ideas): Early feature and workflow ideas.
 - [Show and tell](https://github.com/ZHYX91/obsidian-structural-tables/discussions/categories/show-and-tell): Tips, workflows, and reference implementations.
 - Use [GitHub Issues](https://github.com/ZHYX91/obsidian-structural-tables/issues/new/choose) for reproducible bugs and concrete feature requests. Include the Obsidian version, editing mode, theme, relevant table Markdown, expected result, and actual result.
-- Report vulnerabilities only through GitHub's [private vulnerability reporting](https://github.com/ZHYX91/obsidian-structural-tables/security/advisories/new); see the [security policy](https://github.com/ZHYX91/obsidian-structural-tables/security/policy) for details.
+- Report vulnerabilities only through GitHub's [private vulnerability reporting](https://github.com/ZHYX91/obsidian-structural-tables/security/advisories/new).
 
 Never post real private Vault paths, note content, credentials, or personal information publicly.
 

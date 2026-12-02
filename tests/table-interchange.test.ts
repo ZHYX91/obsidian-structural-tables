@@ -229,9 +229,39 @@ describe("HTML table clipboard import", () => {
     expect(cellClipboardText(html, "")).toEqual({ kind: "unsupported" });
   });
   it.each([
+    ["decorative stylesheet", '<style>td { color: red; background-color: #eef } th { font-weight: bold; }</style>', "", ""],
+    ["decorative stylesheet in the body", '<body><style>td { color: red; }</style>', "", ""],
+    ["ordinary inline display", "", "", ' style="display: inline"'],
+    ["ordinary cell display", "", ' style="display: table-cell"', ""],
+  ])("keeps merged geometry with %s even without a plain-text flavor", (_name, style, cell, span) => {
+    const html = `${style}<table><tr><td colspan="2"${cell}><span${span}>Merged</span></td></tr><tr><td>Left</td><td>Right</td></tr></table>`;
+    const plain = "Merged\t\nLeft\tRight";
+    const imported = wholeTableClipboardImport(html, "");
+    expect(imported.kind).toBe("table");
+    if (imported.kind !== "table") throw new Error("Expected a merged table");
+    const table = parseEditableTables(imported.source).tables[0]!;
+    expect(table.rows[0]?.cells[0]?.columnSpan).toBe(2);
+    expect(table.rows[1]?.cells.map((value) => value.content)).toEqual(["Left", "Right"]);
+    expect(wholeTableClipboardImport(html, plain)).toEqual(imported);
+  });
+
+  it.each([
+    ["unknown declaration", '<style>td { color: red; mso-special-format: flag }</style>'],
+    ["generated text", '<style>td::before { content: attr(data-prefix) }</style>'],
+    ["body stylesheet", '<body><style>td[hidden] { display: none; }</style>'],
+    ["conditional style", '<style>@media print { td { color: red } }</style>'],
+    ["external stylesheet", '<link rel="StyleSheet" href="outside.css">'],
+  ])("keeps the complete plain alternative for %s", (_name, style) => {
+    const html = `${style}<table><tr><td>Paid</td><td>OK</td></tr></table>`;
+    expect(wholeTableClipboardImport(html, "Paid\tOK")).toEqual({ kind: "plain", text: "Paid\tOK" });
+    expect(wholeTableClipboardImport(html, "")).toEqual({ kind: "blocked-unsafe-text" });
+  });
+
+  it.each([
     ["preserved whitespace", '<table><tr><td style="white-space: pre-wrap">A\n  B\tC</td><td>2</td></tr></table>', "A\n  B\tC\t2"],
     ["inherited whitespace", '<div style="white-space: pre-wrap"><table><tr><td>A\n  B\tC</td><td>2</td></tr></table></div>', "A\n  B\tC\t2"],
     ["preserved newlines", '<table><tr><td style="white-space: pre-line">A\nB</td><td>2</td></tr></table>', "A\nB\t2"],
+    ["inline reset of display", '<table><tr><td><div style="all: initial">First</div><div style="all: initial">Second</div></td><td>OK</td></tr></table>', "FirstSecond\tOK"],
     ["heading boundaries", "<table><tr><td><h3>First</h3><h3>Second</h3></td><td>2</td></tr></table>", "First\nSecond\t2"],
   ])("uses complete plain text instead of flattening %s", (_name, html, plain) => {
     expect(structuralSourceFromClipboardHtml(html)).toBeNull();

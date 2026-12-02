@@ -76,12 +76,48 @@ function parsedClipboardTable(html: string): ClipboardTable | null {
 }
 
 const HARD_UNSUPPORTED_CONTENT = "svg, math, mjx-container, img, embed, .internal-embed, a[href], video, audio, canvas, iframe, object, input, textarea, select, button, script";
-const TEXT_SEMANTIC_CONTENT = "code, pre, sup, sub, ol, ul, menu, li, dl, dt, dd, details, summary, h1, h2, h3, h4, h5, h6, section, aside, header, footer, main, nav, figure, figcaption, fieldset, legend, hr, q, ruby, rt, rp";
+const TEXT_SEMANTIC_CONTENT = "code, pre, sup, sub, ol, ul, menu, li, dl, dt, dd, details, summary, dialog, h1, h2, h3, h4, h5, h6, section, aside, header, footer, main, nav, figure, figcaption, fieldset, legend, hr, q, ruby, rt, rp";
+
+const DECORATIVE_PROPERTIES = new Set([
+  "color", "background-color", "border-color", "border-top-color", "border-right-color",
+  "border-bottom-color", "border-left-color", "font-style", "font-weight", "text-decoration",
+  "text-decoration-color", "text-decoration-line", "text-decoration-style", "text-decoration-thickness",
+]);
+const DEFAULT_TABLE_DISPLAY: Readonly<Record<string, string>> = {
+  TABLE: "table", THEAD: "table-header-group", TBODY: "table-row-group", TFOOT: "table-footer-group",
+  TR: "table-row", TD: "table-cell", TH: "table-cell", COL: "table-column", COLGROUP: "table-column-group",
+};
+const INLINE_TEXT_ELEMENTS = new Set(["B", "EM", "I", "MARK", "S", "SMALL", "SPAN", "STRONG", "U"]);
+
+function isDecorativeStylesheet(source: string): boolean {
+  // Verify only simple, self-contained rules. Detached parsing cannot resolve
+  // imports, nested rules or unknown declarations from the source application.
+  if (/[@'"]/u.test(source) || source.includes("\\") || source.includes("/*")) return false;
+  const blocks = source.split("}");
+  if (blocks.pop()?.trim() !== "") return false;
+  return blocks.every((block) => {
+    const rule = /^([^{}]+)\{([^{}]*)$/u.exec(block);
+    if (rule === null || rule[1]!.trim() === "") return false;
+    return rule[2]!.split(";").every((declaration) => {
+      const match = /^\s*([a-z-]+)\s*:/iu.exec(declaration);
+      return declaration.trim() === "" || (match !== null && DECORATIVE_PROPERTIES.has(match[1]!.toLowerCase()));
+    });
+  });
+}
+
+function changesDefaultDisplay(element: HTMLElement): boolean {
+  const display = element.style.display.trim().toLowerCase();
+  if (display === "") return false;
+  const tag = element.tagName;
+  if (INLINE_TEXT_ELEMENTS.has(tag)) return display !== "inline";
+  if (HTML_BLOCK_ELEMENTS.has(tag)) return display !== "block";
+  return display !== DEFAULT_TABLE_DISPLAY[tag];
+}
 
 export function hasUnrepresentedTextStyles(table: HTMLTableElement): boolean {
-  // Detached parsing cannot resolve stylesheets or generated content. The
-  // clipboard's plain flavor is the source application's visible-text proof.
-  if (table.ownerDocument.querySelector("style, link[rel~='stylesheet']") !== null) return true;
+  const document = table.ownerDocument;
+  if (document.querySelector("link[rel~='stylesheet' i]") !== null
+    || Array.from(document.querySelectorAll("style")).some((style) => !isDecorativeStylesheet(style.textContent ?? ""))) return true;
   const ancestors: HTMLElement[] = [];
   for (let element = table.parentElement; element !== null; element = element.parentElement) ancestors.push(element);
   // Include inherited styles and hidden descendants: flattening their source
@@ -93,7 +129,7 @@ export function hasUnrepresentedTextStyles(table: HTMLTableElement): boolean {
     const content = style.getPropertyValue("content").trim();
     const visibility = style.visibility.trim().toLowerCase();
     const contentVisibility = style.getPropertyValue("content-visibility").trim().toLowerCase();
-    return element.hasAttribute("hidden") || style.display !== ""
+    return element.hasAttribute("hidden") || changesDefaultDisplay(element) || style.getPropertyValue("all") !== ""
       || ["hidden", "collapse"].includes(visibility)
       || (style.textTransform !== "" && style.textTransform !== "none")
       || contentVisibility === "hidden"
@@ -126,6 +162,7 @@ function hasMeaningfulContentOutsideTable(document: Document): boolean {
   if (document.querySelector(HARD_UNSUPPORTED_CONTENT) !== null) return true;
   const clone = document.body.cloneNode(true) as HTMLElement;
   clone.querySelector("table")?.remove();
+  for (const stylesheet of clone.querySelectorAll("style")) stylesheet.remove();
   return (clone.textContent ?? "").trim() !== "";
 }
 

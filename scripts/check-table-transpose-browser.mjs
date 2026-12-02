@@ -510,7 +510,30 @@ try {
   await evaluate("window.transposeBrowser.reset('switch')"); await settle();
   const beforeDrag = await evaluate("window.transposeBrowser.switchState()");
   const dragPoint = await evaluate("(function(){const root=document.querySelector('[data-structural-source-table-index=\\\"0\\\"]');const start=root.querySelector('[data-structural-row-handle=\\\"1\\\"]');const target=root.querySelector('[data-structural-row-handle=\\\"3\\\"]');const cell=root.querySelector('[data-structural-row=\\\"1\\\"][data-structural-column=\\\"0\\\"]');const a=start.getBoundingClientRect(),b=target.getBoundingClientRect(),c=cell.getBoundingClientRect();return {x:a.left+a.width/2,y:a.top+a.height/2,endY:b.bottom+8,cellX:c.left+c.width/3,cellY:c.top+c.height/2,startRect:{x:a.x,y:a.y,w:a.width,h:a.height},targetRect:{x:b.x,y:b.y,w:b.width,h:b.height}};})()");
+  const readPaintedHandles = async () => {
+    await settle();
+    return evaluate(`(async () => {
+      const root = document.querySelector("[data-structural-source-table-index='0']");
+      const handles = [...root.querySelectorAll("[data-structural-row-handle], [data-structural-column-handle]")];
+      const animations = handles.flatMap(handle => handle.getAnimations());
+      await Promise.all(animations.filter(animation => animation.transitionProperty === "opacity")
+        .map(animation => animation.finished));
+      const visible = Object.fromEntries(handles.map(handle => {
+        const { structuralRowHandle, structuralColumnHandle } = handle.dataset;
+        const key = structuralRowHandle === undefined ? "column:" + structuralColumnHandle : "row:" + structuralRowHandle;
+        return [key, Number(getComputedStyle(handle).opacity)];
+      }).filter(([, opacity]) => opacity !== 0));
+      return { count: handles.length, visible };
+    })()`, 3000);
+  };
+  await command("Input.dispatchMouseEvent", { type:"mouseMoved", x:0, y:0 });
+  const idleHandles = await readPaintedHandles();
+  assert.ok(idleHandles.count > 2, "The hover fixture must include unrelated handles");
+  assert.deepEqual(idleHandles.visible, {}, "Unfocused handles must be hidden at rest");
   await command("Input.dispatchMouseEvent", { type:"mouseMoved", x:dragPoint.cellX, y:dragPoint.cellY });
+  const hoveredHandles = await readPaintedHandles();
+  assert.deepEqual(hoveredHandles.visible, { "row:1": 1, "column:0": 1 },
+    "Hovering a cell must paint only its own row and column handles");
   await command("Input.dispatchMouseEvent", { type:"mouseMoved", x:dragPoint.x, y:dragPoint.y });
   const beforeHandlePress = await evaluate("(function(){return {hit:document.elementFromPoint(" + dragPoint.x + "," + dragPoint.y + ")?.outerHTML?.slice(0,220),selected:[...document.querySelectorAll('.structural-tables-row-handle.is-selected')].map(e=>e.dataset.structuralRowHandle)};})()");
   assert.match(beforeHandlePress.hit ?? "", /structural-tables-row-handle/, JSON.stringify({dragPoint,beforeHandlePress}));
@@ -521,7 +544,8 @@ try {
   const moved = await evaluate("window.transposeBrowser.switchState()");
   assert.equal(moved.tables[0][1][0], "Next", JSON.stringify({beforeDrag,moved}));
   assert.equal(moved.tables[0][3][0], "Alpha", JSON.stringify({beforeDrag,moved}));
-  results.push({ mode:"axis-first-gesture", sourceChanged:moved.source!==beforeDrag.source, rowsMoved:true });
+  results.push({ mode:"axis-first-gesture", sourceChanged:moved.source!==beforeDrag.source, rowsMoved:true,
+    idleHandlesHidden:true, hoverRevealsOnlyMatchingHandles:true });
   for (const axis of ["row", "column"]) {
     await evaluate("window.transposeBrowser.reset('switch')"); await settle();
     await click(select("[data-structural-source-table-index='0'] [data-structural-row='1'][data-structural-column='1']"));

@@ -328,6 +328,25 @@ try {
     await click(select(table0 + " [data-structural-row='1'][data-structural-column='0']"));
     let editing = await evaluate("window.transposeBrowser.switchState()");
     assert.equal(editing.draft, "Alpha", JSON.stringify({mode,editing}));
+    const editorSurface = await evaluate(`(() => {
+      const editor = document.querySelector("textarea.structural-tables-cell-editor");
+      const cell = editor.closest("td, th");
+      const draft = editor.getBoundingClientRect();
+      const bounds = cell.getBoundingClientRect();
+      const style = getComputedStyle(editor);
+      const cellStyle = getComputedStyle(cell);
+      const sides = ["top", "right", "bottom", "left"];
+      return { focused: document.activeElement === editor, attachedToCell: editor.offsetParent === cell,
+        fillsCell: draft.width > 0 && draft.height > 0
+          && sides.every(side => Math.abs(draft[side] - bounds[side]) <= 2),
+        samePadding: sides.every(side => style.getPropertyValue("padding-" + side)
+          === cellStyle.getPropertyValue("padding-" + side)),
+        border: sides.map(side => style.getPropertyValue("border-" + side + "-width")),
+        outline: style.outlineStyle, shadow: style.boxShadow, background: style.backgroundColor, resize: style.resize };
+    })()`);
+    assert.deepEqual(editorSurface, { focused: true, attachedToCell: true, fillsCell: true, samePadding: true,
+      border: ["0px", "0px", "0px", "0px"], outline: "none", shadow: "none",
+      background: "rgba(0, 0, 0, 0)", resize: "none" }, mode + ": editor must fill the cell without a second frame");
     await evaluate("document.querySelector('textarea.structural-tables-cell-editor').select()");
     await command("Input.insertText", { text: "Changed Alpha" }); await settle();
     editing = await evaluate("window.transposeBrowser.switchState()");
@@ -353,8 +372,51 @@ try {
     assert.equal(editing.draft, "Delta", JSON.stringify({mode,editing}));
     assert.equal(editing.activeTable, "2", JSON.stringify({mode,editing}));
     assert.ok(editing.source.includes("Beta!"), JSON.stringify({mode,editing}));
-    results.push({ mode:mode+"-first-pointer-switch", changes:editing.changes, firstClickEditsB:true, crossTable:true });
+    results.push({ mode:mode+"-first-pointer-switch", changes:editing.changes, firstClickEditsB:true, crossTable:true, inlineEditorFrame: true });
   }
+  await evaluate("window.transposeBrowser.reset('switch')"); await settle();
+  const densityFixture = "[data-structural-source-table-index='0']";
+  const firstCell = select(densityFixture + " [data-structural-row='1'][data-structural-column='0']");
+  const density = await evaluate(`(() => {
+    const host = document.querySelector(${JSON.stringify(densityFixture)});
+    // Keep content shorter than the row minimum so padding cannot mask its loss.
+    host.style.lineHeight = "12px";
+    for (const [name, value] of [["--size-2-1", "4px"], ["--size-4-2", "8px"],
+      ["--size-4-3", "12px"], ["--interactive-accent", "#7258c5"]]) host.style.setProperty(name, value);
+    const cell = ${firstCell};
+    const read = () => ({ row: cell.parentElement.getBoundingClientRect().height,
+      padding: parseFloat(getComputedStyle(cell).paddingTop) });
+    host.dataset.density = "comfortable";
+    const comfortable = read();
+    host.dataset.density = "compact";
+    return { comfortable, compact: read(), rem: parseFloat(getComputedStyle(document.documentElement).fontSize) };
+  })()`);
+  assert.ok(density.comfortable.row >= 2.5 * density.rem - 1, JSON.stringify(density));
+  assert.ok(density.comfortable.row > density.compact.row && density.comfortable.padding > density.compact.padding,
+    "Comfortable density must leave more row and cell space than Compact: " + JSON.stringify(density));
+  await key("Tab", "Tab", 9);
+  const cellFocus = await evaluate(`(() => {
+    const cell = ${firstCell};
+    cell.focus();
+    const style = getComputedStyle(cell);
+    return { focused: document.activeElement === cell && cell.matches(":focus-visible"),
+      outline: style.outlineStyle, width: parseFloat(style.outlineWidth) };
+  })()`);
+  assert.ok(cellFocus.focused && cellFocus.outline === "solid" && cellFocus.width >= 2,
+    "Keyboard focus must paint an outline on the cell: " + JSON.stringify(cellFocus));
+  await command("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
+  try {
+    const touch = await evaluate(`(() => {
+      const cell = ${firstCell};
+      const handle = cell.closest(".structural-tables-live-preview").querySelector(".structural-tables-row-handle");
+      const bounds = handle.getBoundingClientRect();
+      return { coarse: matchMedia("(pointer: coarse)").matches,
+        row: cell.parentElement.getBoundingClientRect().height, width: bounds.width, height: bounds.height };
+    })()`);
+    assert.ok(touch.coarse && touch.row >= 2.75 * density.rem - 1 && touch.width >= 44 && touch.height >= 44,
+      "Touch must keep the row and its handle usable with Compact density: " + JSON.stringify(touch));
+  } finally { await command("Emulation.setTouchEmulationEnabled", { enabled: false }); }
+  results.push({ mode: "cell-focus-and-density", keyboardOutline: true, comfortableAndCompact: true, touchRowAndHandle: true });
   // A real held mouse gesture crosses the textarea/remount boundary.
   for (const origin of ["editor", "other", "cancel"]) {
     await evaluate("window.transposeBrowser.reset('switch')"); await settle();

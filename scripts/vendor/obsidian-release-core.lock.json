@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "package": "@zhyx/obsidian-release-core",
-  "version": "3.2.2",
+  "version": "3.2.3",
   "runtime": "obsidian-release-core.mjs",
-  "sha256": "73a411bdb78b80b2f0a5ece03b68b6df807f4947254392f97c9acc2b063362ce"
+  "sha256": "c72498e774090f99a7a920daea6b1287f729f3c67355083a0bfc343e88437ca9"
 }

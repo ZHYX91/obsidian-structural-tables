@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { setTimeout as delay } from "node:timers/promises";
 
-export const RELEASE_CORE_VERSION = "3.2.2";
+export const RELEASE_CORE_VERSION = "3.2.3";
 export const RELEASE_CORE_PACKAGE_NAME = "@zhyx/obsidian-release-core";
 export const RELEASE_CORE_VENDOR_LOCK_SCHEMA_VERSION = 2;
 export const CANDIDATE_BUNDLE_SCHEMA_VERSION = 3;
@@ -1679,10 +1679,12 @@ async function githubMutationJson(commandRunner, arguments_, options, context) {
 }
 
 async function githubAssetBytes(commandRunner, repository, assetId, { cwd, env } = {}) {
+  // Capture arbitrary asset bytes in a pipe for comparison, without writing them to a terminal.
   const result = await retryGitHubRead((timeoutMs) => invokeCommand(commandRunner, "gh", [
     "api",
     "--method",
     "GET",
+    "--allow-escape-sequences",
     "-H",
     "Accept: application/octet-stream",
     `repos/${repository}/releases/assets/${String(assetId)}`,

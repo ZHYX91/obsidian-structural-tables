@@ -40,6 +40,9 @@ jobs:
       - name: Run the canonical local gate
         run: npm run check
 
+      - name: Measure large document validation
+        run: node scripts/benchmark-document-validation.mjs
+
       - name: Exercise isolated Chromium interaction and export fixtures
         run: |
           BROWSER="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"

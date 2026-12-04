@@ -231,6 +231,7 @@ describe("HTML table clipboard import", () => {
   it.each([
     ["decorative stylesheet", '<style>td { color: red; background-color: #eef } th { font-weight: bold; }</style>', "", ""],
     ["decorative stylesheet in the body", '<body><style>td { color: red; }</style>', "", ""],
+    ["table borders, padding, and width", '<style>table { border-collapse: collapse; width: 100% } td { border: 1px solid #ddd; padding: 4px 8px; }</style>', "", ""],
     ["ordinary inline display", "", "", ' style="display: inline"'],
     ["ordinary cell display", "", ' style="display: table-cell"', ""],
   ])("keeps merged geometry with %s even without a plain-text flavor", (_name, style, cell, span) => {
@@ -245,8 +246,21 @@ describe("HTML table clipboard import", () => {
     expect(wholeTableClipboardImport(html, plain)).toEqual(imported);
   });
 
+  it("keeps a merged table as the only content inside main and section wrappers", () => {
+    const table = '<table><tr><td colspan="2">Merged</td></tr><tr><td>Left</td><td>Right</td></tr></table>';
+    const wrapped = `<main><section>${table}</section></main>`;
+    const explicitlyBlock = `<main style="display: block"><section style="display: block">${table}</section></main>`;
+    const imported = wholeTableClipboardImport(table, "");
+    expect(imported.kind).toBe("table");
+    expect(wholeTableClipboardImport(wrapped, "")).toEqual(imported);
+    expect(wholeTableClipboardImport(wrapped, "Merged\t\nLeft\tRight")).toEqual(imported);
+    expect(wholeTableClipboardImport(explicitlyBlock, "")).toEqual(imported);
+    expect(wholeTableClipboardImport(`<main><section>Other text${table}</section></main>`, "")).toEqual({ kind: "native" });
+  });
+
   it.each([
     ["unknown declaration", '<style>td { color: red; mso-special-format: flag }</style>'],
+    ["transformed text alongside borders", '<style>td { border: 1px solid #ddd; text-transform: uppercase; }</style>'],
     ["generated text", '<style>td::before { content: attr(data-prefix) }</style>'],
     ["body stylesheet", '<body><style>td[hidden] { display: none; }</style>'],
     ["conditional style", '<style>@media print { td { color: red } }</style>'],
@@ -432,7 +446,7 @@ describe("HTML table clipboard import", () => {
   it("preserves browser and spreadsheet cell line breaks as canonical br tags", () => {
     const source = structuralSourceFromClipboardHtml(`<table>
       <tr><th>Name</th><th>Note</th></tr>
-      <tr><td>Alice</td><td>First<br>Second<br/>Third<br />Fourth</td></tr>
+      <tr><td>Alice</td><td>First<br style="display: inline">Second<br/>Third<br />Fourth</td></tr>
       <tr><td>Bob</td><td><div>Line one</div><div>Line two</div></td></tr>
     </table>`);
 

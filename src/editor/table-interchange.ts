@@ -76,20 +76,26 @@ function parsedClipboardTable(html: string): ClipboardTable | null {
 }
 
 const HARD_UNSUPPORTED_CONTENT = "svg, math, mjx-container, img, embed, .internal-embed, a[href], video, audio, canvas, iframe, object, input, textarea, select, button, script";
-const TEXT_SEMANTIC_CONTENT = "code, pre, sup, sub, ol, ul, menu, li, dl, dt, dd, details, summary, dialog, h1, h2, h3, h4, h5, h6, section, aside, header, footer, main, nav, figure, figcaption, fieldset, legend, hr, q, ruby, rt, rp";
+const TEXT_SEMANTIC_WRAPPERS = "code, pre, sup, sub, ol, ul, menu, li, dl, dt, dd, details, summary, dialog, h1, h2, h3, h4, h5, h6, aside, header, footer, nav, figure, figcaption, fieldset, legend, hr, q, ruby, rt, rp";
+const TEXT_SEMANTIC_CONTENT = `${TEXT_SEMANTIC_WRAPPERS}, section, main`;
 
-const DECORATIVE_PROPERTIES = new Set([
-  "color", "background-color", "border-color", "border-top-color", "border-right-color",
-  "border-bottom-color", "border-left-color", "font-style", "font-weight", "text-decoration",
+const TEXT_NEUTRAL_STYLESHEET_PROPERTIES = new Set([
+  "color", "background-color", "border", "border-top", "border-right", "border-bottom", "border-left",
+  "border-collapse", "border-spacing", "border-color", "border-top-color", "border-right-color",
+  "border-bottom-color", "border-left-color", "border-style", "border-top-style", "border-right-style",
+  "border-bottom-style", "border-left-style", "border-width", "border-top-width", "border-right-width",
+  "border-bottom-width", "border-left-width", "padding", "padding-top", "padding-right", "padding-bottom",
+  "padding-left", "width", "min-width", "max-width", "font-style", "font-weight", "text-decoration",
   "text-decoration-color", "text-decoration-line", "text-decoration-style", "text-decoration-thickness",
 ]);
-const DEFAULT_TABLE_DISPLAY: Readonly<Record<string, string>> = {
+const DEFAULT_ELEMENT_DISPLAY: Readonly<Record<string, string>> = {
+  MAIN: "block", SECTION: "block",
   TABLE: "table", THEAD: "table-header-group", TBODY: "table-row-group", TFOOT: "table-footer-group",
   TR: "table-row", TD: "table-cell", TH: "table-cell", COL: "table-column", COLGROUP: "table-column-group",
 };
-const INLINE_TEXT_ELEMENTS = new Set(["B", "EM", "I", "MARK", "S", "SMALL", "SPAN", "STRONG", "U"]);
+const INLINE_TEXT_ELEMENTS = new Set(["B", "BR", "EM", "I", "MARK", "S", "SMALL", "SPAN", "STRONG", "U"]);
 
-function isDecorativeStylesheet(source: string): boolean {
+function isTextNeutralStylesheet(source: string): boolean {
   // Verify only simple, self-contained rules. Detached parsing cannot resolve
   // imports, nested rules or unknown declarations from the source application.
   if (/[@'"]/u.test(source) || source.includes("\\") || source.includes("/*")) return false;
@@ -100,7 +106,7 @@ function isDecorativeStylesheet(source: string): boolean {
     if (rule === null || rule[1]!.trim() === "") return false;
     return rule[2]!.split(";").every((declaration) => {
       const match = /^\s*([a-z-]+)\s*:/iu.exec(declaration);
-      return declaration.trim() === "" || (match !== null && DECORATIVE_PROPERTIES.has(match[1]!.toLowerCase()));
+      return declaration.trim() === "" || (match !== null && TEXT_NEUTRAL_STYLESHEET_PROPERTIES.has(match[1]!.toLowerCase()));
     });
   });
 }
@@ -111,13 +117,13 @@ function changesDefaultDisplay(element: HTMLElement): boolean {
   const tag = element.tagName;
   if (INLINE_TEXT_ELEMENTS.has(tag)) return display !== "inline";
   if (HTML_BLOCK_ELEMENTS.has(tag)) return display !== "block";
-  return display !== DEFAULT_TABLE_DISPLAY[tag];
+  return display !== DEFAULT_ELEMENT_DISPLAY[tag];
 }
 
 export function hasUnrepresentedTextStyles(table: HTMLTableElement): boolean {
   const document = table.ownerDocument;
   if (document.querySelector("link[rel~='stylesheet' i]") !== null
-    || Array.from(document.querySelectorAll("style")).some((style) => !isDecorativeStylesheet(style.textContent ?? ""))) return true;
+    || Array.from(document.querySelectorAll("style")).some((style) => !isTextNeutralStylesheet(style.textContent ?? ""))) return true;
   const ancestors: HTMLElement[] = [];
   for (let element = table.parentElement; element !== null; element = element.parentElement) ancestors.push(element);
   // Include inherited styles and hidden descendants: flattening their source
@@ -148,9 +154,9 @@ function hasHardUnsupportedCellContent(table: HTMLTableElement): boolean {
 }
 
 function needsPlainTextAlternative(table: HTMLTableElement): boolean {
-  // A wrapper can supply list markers, quotes or other visible text semantics
-  // even when removing the table leaves no ordinary text outside it.
-  return table.querySelector(TEXT_SEMANTIC_CONTENT) !== null || table.closest(TEXT_SEMANTIC_CONTENT) !== null
+  // An otherwise empty main/section wrapper adds no text to the table. Inside
+  // a cell those elements can separate text, and list wrappers can add markers.
+  return table.querySelector(TEXT_SEMANTIC_CONTENT) !== null || table.closest(TEXT_SEMANTIC_WRAPPERS) !== null
     || hasUnrepresentedTextStyles(table);
 }
 

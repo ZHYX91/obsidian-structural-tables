@@ -13,14 +13,21 @@
 </tbody></table>
 
 <h2>Decorative CSS and merged geometry</h2>
-<style id="decorative-css">#decorative-merged td { color: #235; font-weight: bold; }</style>
-<p>The visible text and the two-column span should survive a note-editor paste.</p>
+<style id="decorative-css">
+#decorative-merged { border-collapse: collapse; }
+#decorative-merged td { border: 1px solid #235; padding: 4px 8px; color: #235; font-weight: bold; }
+</style>
+<p>The visible text, line break and two-column span should survive a note-editor paste.</p>
 <button id="copy-decorative">Copy decorative merged table</button>
+<main data-copy-root>
+<section>
 <table id="decorative-merged" border="1">
 <tbody>
-<tr><td colspan="2" style="display: table-cell"><span style="display: inline">DECORATIVE-MERGED</span></td></tr>
+<tr><td colspan="2" style="display: table-cell"><span style="display: inline">DECORATIVE-MERGED</span><br style="display: inline">BREAK-KEEP</td></tr>
 <tr><td>LEFT-KEEP</td><td>RIGHT-KEEP</td></tr>
 </tbody></table>
+</section>
+</main>
 
 <h2>Visible text affected by style</h2>
 <p>Paste both flavors for the exact visible text, then try the HTML-only case over a note selection.</p>
@@ -35,7 +42,7 @@ async function copySample(tableId, css, withPlain = true) {
   const table = document.getElementById(tableId);
   const status = document.getElementById('copy-status');
   try {
-    const html = css + table.outerHTML;
+    const html = css + (table.closest('[data-copy-root]') ?? table).outerHTML;
     const plain = Array.from(table.rows, row => Array.from(row.cells, cell => cell.innerText).join('\t')).join('\n');
     const flavors = { 'text/html': new Blob([html], { type: 'text/html' }) };
     if (withPlain) flavors['text/plain'] = new Blob([plain], { type: 'text/plain' });

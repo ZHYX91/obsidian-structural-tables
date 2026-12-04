@@ -1,4 +1,35 @@
 const { Plugin, MarkdownView, Notice, TFile, Component, MarkdownRenderer, Modal } = require("obsidian");
+
+function observeFidelityClipboard() {
+  try {
+    const clipboard = require("electron").clipboard;
+    const html = clipboard.readHTML();
+    if (!html || html.length > 16384) return null;
+    // Identify the synthetic sample before retaining any clipboard fields.
+    const decorative = ["DECORATIVE-MERGED", "BREAK-KEEP", "LEFT-KEEP", "RIGHT-KEEP"].every((marker) => html.includes(marker));
+    const textStyle = ["FIRST", "Last", "Paid", "HIDDEN-MARKER"].every((marker) => html.includes(marker));
+    if (decorative === textStyle) return null;
+    const text = clipboard.readText();
+    const knownText = decorative ? "DECORATIVE-MERGED\nBREAK-KEEP\nLEFT-KEEP\tRIGHT-KEEP" : "FIRST    Last\tPaid\tPAID";
+    const { createHash } = require("node:crypto");
+    return {
+      sample: decorative ? "decorative-merged" : "text-style",
+      formats: clipboard.availableFormats().slice(0, 16).map((format) => format.slice(0, 128)),
+      text: text === "" || text.replace(/\r\n/gu, "\n") === knownText ? text : null,
+      html: {
+        sha256: createHash("sha256").update(html).digest("hex"),
+        mainSection: /<main\b[^>]*>\s*<section\b/iu.test(html),
+        border: /\bborder\s*:\s*1px\s+solid\b/iu.test(html),
+        padding: /\bpadding\s*:\s*4px\s+8px(?=\s*[;}"])/iu.test(html),
+        inlineBreak: /<br\b[^>]*\bstyle\s*=\s*["'][^"']*\bdisplay\s*:\s*inline(?=\s*[;"'])/iu.test(html),
+        twoColumnSpan: /<td\b[^>]*\bcolspan\s*=\s*(?:"2"|'2'|2)(?=[\s>])/iu.test(html),
+      },
+    };
+  } catch {
+    return null;
+  }
+}
+
 module.exports = class extends Plugin {
   onload() {
     // Explicit synthetic input preparation only; no product actions or verdicts.
@@ -89,17 +120,20 @@ module.exports = class extends Plugin {
       if (view?.file?.path !== "Clipboard fidelity and migration.md") return;
       const source = await this.app.vault.read(view.file);
       if (!source.includes("<!-- structural-tables-clipboard-fidelity -->")) return;
+      const mobile = require("obsidian").Platform.isMobileApp;
+      const clipboard = mobile ? null : observeFidelityClipboard();
       const cells = Array.from(view.containerEl.querySelectorAll("th, td"))
         .filter((cell) => cell.getClientRects().length > 0).map((cell) => ({
           text: cell.textContent,
           codePoints: Array.from(cell.textContent ?? "", (character) => character.codePointAt(0)),
         }));
-      await this.app.vault.adapter.write(`_clipboard-fidelity-${Date.now()}.json`, JSON.stringify({
+      const observationFile = `_clipboard-fidelity-${Date.now()}.json`;
+      await this.app.vault.adapter.write(observationFile, JSON.stringify({
         observedAt: new Date().toISOString(), hostVersion: require("obsidian").apiVersion,
-        mobile: require("obsidian").Platform.isMobileApp, file: view.file.path,
-        view: view.getMode(), source, cells,
+        mobile, file: view.file.path, view: view.getMode(), source, cells,
+        ...(clipboard === null ? {} : { clipboard }),
       }, null, 2));
-      new Notice("Clipboard fidelity observation recorded.");
+      new Notice(`Clipboard fidelity observation recorded in ${observationFile}.`);
     } });
     this.addCommand({
       id: "record-html-boundary-observation",

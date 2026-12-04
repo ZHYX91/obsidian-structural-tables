@@ -77,7 +77,8 @@ function parsedClipboardTable(html: string): ClipboardTable | null {
 
 const HARD_UNSUPPORTED_CONTENT = "svg, math, mjx-container, img, embed, .internal-embed, a[href], video, audio, canvas, iframe, object, input, textarea, select, button, script";
 const TEXT_SEMANTIC_WRAPPERS = "code, pre, sup, sub, ol, ul, menu, li, dl, dt, dd, details, summary, dialog, h1, h2, h3, h4, h5, h6, aside, header, footer, nav, figure, figcaption, fieldset, legend, hr, q, ruby, rt, rp";
-const TEXT_SEMANTIC_CONTENT = `${TEXT_SEMANTIC_WRAPPERS}, section, main`;
+const TABLE_SECTION_WRAPPERS = "section, main";
+const TEXT_SEMANTIC_CONTENT = `${TEXT_SEMANTIC_WRAPPERS}, ${TABLE_SECTION_WRAPPERS}`;
 
 const TEXT_NEUTRAL_STYLESHEET_PROPERTIES = new Set([
   "color", "background-color", "border", "border-top", "border-right", "border-bottom", "border-left",
@@ -160,7 +161,7 @@ function needsPlainTextAlternative(table: HTMLTableElement): boolean {
     || hasUnrepresentedTextStyles(table);
 }
 
-function hasMeaningfulContentOutsideTable(document: Document): boolean {
+function hasMeaningfulContentOutsideTable({ document, table }: ClipboardTable): boolean {
   if (document.querySelectorAll("table").length !== 1) return true;
   // Check the complete HTML payload before removing the table so rich meaning
   // carried by the table itself, an ancestor wrapper, or outside content is not
@@ -169,12 +170,16 @@ function hasMeaningfulContentOutsideTable(document: Document): boolean {
   const clone = document.body.cloneNode(true) as HTMLElement;
   clone.querySelector("table")?.remove();
   for (const stylesheet of clone.querySelectorAll("style")) stylesheet.remove();
-  return (clone.textContent ?? "").trim() !== "";
+  // A main/section wrapper is neutral only when it contributes no content.
+  // Preserve textless siblings such as explicit breaks, rules and list markers.
+  return (clone.textContent ?? "").trim() !== ""
+    || (table.closest(TABLE_SECTION_WRAPPERS) !== null && table.closest(TEXT_SEMANTIC_WRAPPERS) === null
+      && clone.querySelector(`br, ${TEXT_SEMANTIC_WRAPPERS}`) !== null);
 }
 
 export function singleCellTextFromClipboardHtml(html: string): string | null {
   const parsed = parsedClipboardTable(html);
-  if (parsed === null || hasMeaningfulContentOutsideTable(parsed.document)
+  if (parsed === null || hasMeaningfulContentOutsideTable(parsed)
     || hasHardUnsupportedCellContent(parsed.table) || needsPlainTextAlternative(parsed.table)) return null;
   const cells = parsed.table.querySelectorAll<HTMLTableCellElement>("td, th");
   const cell = cells?.length === 1 ? cells[0] : undefined;
@@ -244,7 +249,7 @@ export type WholeTableClipboardImport =
 /** Classify the complete clipboard payload before taking ownership of a note-level paste. */
 export function wholeTableClipboardImport(html: string, plain: string): WholeTableClipboardImport {
   const parsed = parsedClipboardTable(html);
-  if (parsed === null || hasMeaningfulContentOutsideTable(parsed.document)
+  if (parsed === null || hasMeaningfulContentOutsideTable(parsed)
     || hasHardUnsupportedCellContent(parsed.table)) return { kind: "native" };
   const { table } = parsed;
   if (needsPlainTextAlternative(table)) {

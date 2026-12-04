@@ -258,6 +258,20 @@ describe("HTML table clipboard import", () => {
     expect(wholeTableClipboardImport(`<main><section>Other text${table}</section></main>`, "")).toEqual({ kind: "native" });
   });
 
+  it("accepts clipboard fragment markers, formatting whitespace and safe styles beside a solitary table", () => {
+    const table = '<table><tr><td colspan="2">Merged</td></tr><tr><td>Left</td><td>Right</td></tr></table>';
+    const html = `<body>
+      <style>td { border: 1px solid #ddd; }</style>
+      <!--StartFragment--><main> <section>\t${table}\r\n</section> </main><!--EndFragment-->
+    </body>`;
+    const imported = wholeTableClipboardImport(table, "");
+    expect(imported.kind).toBe("table");
+    expect(wholeTableClipboardImport(html, "")).toEqual(imported);
+    expect(wholeTableClipboardImport(html, "Merged\t\nLeft\tRight")).toEqual(imported);
+    const transformed = html.replace("border: 1px solid #ddd", "text-transform: uppercase");
+    expect(wholeTableClipboardImport(transformed, "")).toEqual({ kind: "blocked-unsafe-text" });
+  });
+
   it("keeps existing whole-table decisions for unwrapped tables and list ancestors", () => {
     const table = "<table><tr><td>A</td><td>B</td></tr></table>";
     const unwrapped = wholeTableClipboardImport(table, "");
@@ -541,6 +555,10 @@ describe("HTML table clipboard import", () => {
     ["a break before the table inside main", "<main><br><table><tr><td>A</td><td>B</td></tr></table></main>", "\nA\tB"],
     ["a rule after the section containing the table", "<section><table><tr><td>A</td><td>B</td></tr></table></section><hr>", "A\tB"],
     ["an empty list item beside the table inside section", "<section><ol><li></li></ol><table><tr><td>A</td><td>B</td></tr></table></section>", "1.\nA\tB"],
+    ["a styled list marker beside the table", '<main><div style="display: list-item"></div><section><table><tr><td>A</td><td>B</td></tr></table></section></main>', "•\nA\tB"],
+    ["an empty meter in the table wrapper", '<section><table><tr><td>A</td><td>B</td></tr></table><meter value="0.5"></meter></section>', "A\tB"],
+    ["an empty sibling of the table wrapper", "<div></div><main><table><tr><td>A</td><td>B</td></tr></table></main>", "A\tB"],
+    ["a nonbreaking space on the table branch", "<main>&nbsp;<div><section><table><tr><td>A</td><td>B</td></tr></table></section></div></main>", "\u00a0A\tB"],
     ["multiple tables", "<table><tr><td>x<sup>2</sup></td><td>2</td></tr></table><table><tr><td>A</td><td>B</td></tr></table>", "fallback"],
     ["superscript plus image", '<table><tr><td>x<sup>2</sup><img src="x.png"></td><td>2</td></tr></table>', "x²\t2"],
     ["superscript plus link", '<table><tr><td>x<sup>2</sup> <a href="https://example.com">source</a></td><td>2</td></tr></table>', "x² source\t2"],

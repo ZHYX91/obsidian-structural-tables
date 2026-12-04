@@ -161,20 +161,39 @@ function needsPlainTextAlternative(table: HTMLTableElement): boolean {
     || hasUnrepresentedTextStyles(table);
 }
 
+function isIgnorableTableSibling(node: Node): boolean {
+  if (node.nodeType === 8) return true;
+  if (node.nodeType === 3) return !/[^\t\n\f\r ]/u.test(node.textContent ?? "");
+  return node.nodeType === 1 && (node as Element).tagName === "STYLE";
+}
+
+function hasContentBesideTableBranch(table: HTMLTableElement, body: HTMLElement): boolean {
+  let branch: Element = table;
+  while (branch !== body) {
+    const parent: HTMLElement | null = branch.parentElement;
+    if (parent === null || Array.from(parent.childNodes).some((node) => node !== branch && !isIgnorableTableSibling(node))) {
+      return true;
+    }
+    branch = parent;
+  }
+  return false;
+}
+
 function hasMeaningfulContentOutsideTable({ document, table }: ClipboardTable): boolean {
   if (document.querySelectorAll("table").length !== 1) return true;
   // Check the complete HTML payload before removing the table so rich meaning
   // carried by the table itself, an ancestor wrapper, or outside content is not
   // lost by a plain-text fallback.
   if (document.querySelector(HARD_UNSUPPORTED_CONTENT) !== null) return true;
+  // A sectioning wrapper can contribute independent content even when a sibling
+  // element has no textContent. The clipboard stylesheet is checked separately.
+  if (table.closest(TABLE_SECTION_WRAPPERS) !== null && table.closest(TEXT_SEMANTIC_WRAPPERS) === null) {
+    return hasContentBesideTableBranch(table, document.body);
+  }
   const clone = document.body.cloneNode(true) as HTMLElement;
   clone.querySelector("table")?.remove();
   for (const stylesheet of clone.querySelectorAll("style")) stylesheet.remove();
-  // A main/section wrapper is neutral only when it contributes no content.
-  // Preserve textless siblings such as explicit breaks, rules and list markers.
-  return (clone.textContent ?? "").trim() !== ""
-    || (table.closest(TABLE_SECTION_WRAPPERS) !== null && table.closest(TEXT_SEMANTIC_WRAPPERS) === null
-      && clone.querySelector(`br, ${TEXT_SEMANTIC_WRAPPERS}`) !== null);
+  return (clone.textContent ?? "").trim() !== "";
 }
 
 export function singleCellTextFromClipboardHtml(html: string): string | null {

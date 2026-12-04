@@ -231,6 +231,7 @@ describe("HTML table clipboard import", () => {
   it.each([
     ["decorative stylesheet", '<style>td { color: red; background-color: #eef } th { font-weight: bold; }</style>', "", ""],
     ["decorative stylesheet in the body", '<body><style>td { color: red; }</style>', "", ""],
+    ["table borders, padding, and width", '<style>table { border-collapse: collapse; width: 100% } td { border: 1px solid #ddd; padding: 4px 8px; }</style>', "", ""],
     ["ordinary inline display", "", "", ' style="display: inline"'],
     ["ordinary cell display", "", ' style="display: table-cell"', ""],
   ])("keeps merged geometry with %s even without a plain-text flavor", (_name, style, cell, span) => {
@@ -245,8 +246,44 @@ describe("HTML table clipboard import", () => {
     expect(wholeTableClipboardImport(html, plain)).toEqual(imported);
   });
 
+  it("keeps a merged table as the only content inside main and section wrappers", () => {
+    const table = '<table><tr><td colspan="2">Merged</td></tr><tr><td>Left</td><td>Right</td></tr></table>';
+    const wrapped = `<main><section>${table}</section></main>`;
+    const explicitlyBlock = `<main style="display: block"><section style="display: block">${table}</section></main>`;
+    const imported = wholeTableClipboardImport(table, "");
+    expect(imported.kind).toBe("table");
+    expect(wholeTableClipboardImport(wrapped, "")).toEqual(imported);
+    expect(wholeTableClipboardImport(wrapped, "Merged\t\nLeft\tRight")).toEqual(imported);
+    expect(wholeTableClipboardImport(explicitlyBlock, "")).toEqual(imported);
+    expect(wholeTableClipboardImport(`<main><section>Other text${table}</section></main>`, "")).toEqual({ kind: "native" });
+  });
+
+  it("accepts clipboard fragment markers, formatting whitespace and safe styles beside a solitary table", () => {
+    const table = '<table><tr><td colspan="2">Merged</td></tr><tr><td>Left</td><td>Right</td></tr></table>';
+    const html = `<body>
+      <style>td { border: 1px solid #ddd; }</style>
+      <!--StartFragment--><main> <section>\t${table}\r\n</section> </main><!--EndFragment-->
+    </body>`;
+    const imported = wholeTableClipboardImport(table, "");
+    expect(imported.kind).toBe("table");
+    expect(wholeTableClipboardImport(html, "")).toEqual(imported);
+    expect(wholeTableClipboardImport(html, "Merged\t\nLeft\tRight")).toEqual(imported);
+    const transformed = html.replace("border: 1px solid #ddd", "text-transform: uppercase");
+    expect(wholeTableClipboardImport(transformed, "")).toEqual({ kind: "blocked-unsafe-text" });
+  });
+
+  it("keeps existing whole-table decisions for unwrapped tables and list ancestors", () => {
+    const table = "<table><tr><td>A</td><td>B</td></tr></table>";
+    const unwrapped = wholeTableClipboardImport(table, "");
+    expect(unwrapped.kind).toBe("table");
+    expect(wholeTableClipboardImport(`<br>${table}<hr>`, "")).toEqual(unwrapped);
+    const list = `<ol><li><section>${table}</section></li></ol>`;
+    expect(wholeTableClipboardImport(list, "1. A\tB")).toEqual({ kind: "plain", text: "1. A\tB" });
+  });
+
   it.each([
     ["unknown declaration", '<style>td { color: red; mso-special-format: flag }</style>'],
+    ["transformed text alongside borders", '<style>td { border: 1px solid #ddd; text-transform: uppercase; }</style>'],
     ["generated text", '<style>td::before { content: attr(data-prefix) }</style>'],
     ["body stylesheet", '<body><style>td[hidden] { display: none; }</style>'],
     ["conditional style", '<style>@media print { td { color: red } }</style>'],
@@ -430,16 +467,18 @@ describe("HTML table clipboard import", () => {
   });
 
   it("preserves browser and spreadsheet cell line breaks as canonical br tags", () => {
-    const source = structuralSourceFromClipboardHtml(`<table>
+    const html = `<table>
       <tr><th>Name</th><th>Note</th></tr>
-      <tr><td>Alice</td><td>First<br>Second<br/>Third<br />Fourth</td></tr>
+      <tr><td>Alice</td><td>First<br style="display: inline">Second<br/>Third<br />Fourth</td></tr>
       <tr><td>Bob</td><td><div>Line one</div><div>Line two</div></td></tr>
-    </table>`);
+    </table>`;
+    const source = structuralSourceFromClipboardHtml(html);
 
     expect(source).toBe(`| Name  | Note                               |
 | ---   | ---                                |
 | Alice | First<br>Second<br>Third<br>Fourth |
 | Bob   | Line one<br>Line two               |`);
+    expect(structuralSourceFromClipboardHtml(`<main><section>${html}</section></main>`)).toBe(source);
   });
 
   it("preserves HTML cell pipes and Wiki-looking text literally", () => {
@@ -513,6 +552,13 @@ describe("HTML table clipboard import", () => {
 
   it.each([
     ["mixed prose", "<p>Before</p><table><tr><td>x<sup>2</sup></td><td>2</td></tr></table>", "fallback"],
+    ["a break before the table inside main", "<main><br><table><tr><td>A</td><td>B</td></tr></table></main>", "\nA\tB"],
+    ["a rule after the section containing the table", "<section><table><tr><td>A</td><td>B</td></tr></table></section><hr>", "A\tB"],
+    ["an empty list item beside the table inside section", "<section><ol><li></li></ol><table><tr><td>A</td><td>B</td></tr></table></section>", "1.\nA\tB"],
+    ["a styled list marker beside the table", '<main><div style="display: list-item"></div><section><table><tr><td>A</td><td>B</td></tr></table></section></main>', "•\nA\tB"],
+    ["an empty meter in the table wrapper", '<section><table><tr><td>A</td><td>B</td></tr></table><meter value="0.5"></meter></section>', "A\tB"],
+    ["an empty sibling of the table wrapper", "<div></div><main><table><tr><td>A</td><td>B</td></tr></table></main>", "A\tB"],
+    ["a nonbreaking space on the table branch", "<main>&nbsp;<div><section><table><tr><td>A</td><td>B</td></tr></table></section></div></main>", "\u00a0A\tB"],
     ["multiple tables", "<table><tr><td>x<sup>2</sup></td><td>2</td></tr></table><table><tr><td>A</td><td>B</td></tr></table>", "fallback"],
     ["superscript plus image", '<table><tr><td>x<sup>2</sup><img src="x.png"></td><td>2</td></tr></table>', "x²\t2"],
     ["superscript plus link", '<table><tr><td>x<sup>2</sup> <a href="https://example.com">source</a></td><td>2</td></tr></table>', "x² source\t2"],
@@ -523,6 +569,7 @@ describe("HTML table clipboard import", () => {
     ["HTML embed outside table", '<div><table><tr><td>x<sup>2</sup></td><td>2</td></tr><embed src="figure.svg" type="image/svg+xml"></div>', "x²\t2"],
   ])("leaves %s to native whole-note paste without touching the selection", (_name, html, plain) => {
     expect(wholeTableClipboardImport(html, plain)).toEqual({ kind: "native" });
+    expect(wholeTableClipboardImport(html, "")).toEqual({ kind: "native" });
     const replaceSelection = vi.fn();
     const clipboardData = {
       getData: (type: string) => type === "text/html" ? html : plain,

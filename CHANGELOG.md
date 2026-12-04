@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.11.10 - 2026-12-05
 
 - Preserve visible text when pasted HTML tables use CSS variables for whitespace or visibility.
+- Keep merged cells when importing clipboard tables with simple borders and padding or a plain section wrapper.
 
 ## 0.11.9 - 2026-11-30
 

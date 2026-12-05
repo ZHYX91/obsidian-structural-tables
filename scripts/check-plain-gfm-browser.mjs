@@ -107,6 +107,24 @@ try {
   assert.deepEqual(authoredList.imported, { kind: "plain", text: "3. First\tSecond" });
   assert.deepEqual(authoredList.withoutPlain, { kind: "blocked-unsafe-text" });
   results.push({ mode: "clipboard-list-semantics", nativeSelection: "safe-table", authoredMime: "complete-plain", absentPlain: "blocked" });
+  const tableHtml = "<table><tr><td>A</td><td>B</td></tr></table>";
+  for (const [name, html, plain] of [
+    ["unwrapped rule", tableHtml + "<hr>", "A\tB"],
+    ["div-wrapped break", "<div><br>" + tableHtml + "</div>", "\nA\tB"],
+    ["unwrapped empty list", tableHtml + "<ul><li></li></ul>", "A\tB\n•"],
+    ["div-wrapped meter", "<div>" + tableHtml + '<meter value="1"></meter></div>', "A\tB"],
+    ["list-wrapped rule", "<ol><li>" + tableHtml + "<hr></li></ol>", "1. A\tB"],
+    ["unwrapped nonbreaking space", "&nbsp;" + tableHtml, "\u00a0A\tB"],
+  ]) {
+    await evaluate(`navigator.clipboard.write([new ClipboardItem({
+      "text/html": new Blob([${JSON.stringify(html)}], {type:"text/html"}),
+      "text/plain": new Blob([${JSON.stringify(plain)}], {type:"text/plain"})
+    })])`);
+    const copied = await evaluate("window.gfmBrowser.readClipboardImport()");
+    assert.deepEqual(copied.imported, { kind: "native" }, name);
+    assert.deepEqual(copied.withoutPlain, { kind: "native" }, name);
+    results.push({ mode: "clipboard-visible-siblings", name, nativePasteRetained: true });
+  }
   for (const mode of ["source", "owned", "native"]) {
     await evaluate(`window.gfmBrowser.reset(${JSON.stringify(mode)})`); await evaluate("window.gfmBrowser.rendered()"); await settle();
     if (mode === "source") await click("document.querySelector('#gfm-source')");

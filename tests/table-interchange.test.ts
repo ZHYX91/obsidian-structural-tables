@@ -1,4 +1,5 @@
 import { Window } from "happy-dom";
+import { JSDOM } from "jsdom";
 import MarkdownIt from "markdown-it";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -272,11 +273,11 @@ describe("HTML table clipboard import", () => {
     expect(wholeTableClipboardImport(transformed, "")).toEqual({ kind: "blocked-unsafe-text" });
   });
 
-  it("keeps existing whole-table decisions for unwrapped tables and list ancestors", () => {
+  it("keeps solitary unwrapped tables and complete list-ancestor fallback", () => {
     const table = "<table><tr><td>A</td><td>B</td></tr></table>";
     const unwrapped = wholeTableClipboardImport(table, "");
     expect(unwrapped.kind).toBe("table");
-    expect(wholeTableClipboardImport(`<br>${table}<hr>`, "")).toEqual(unwrapped);
+    expect(wholeTableClipboardImport(`<br>${table}<hr>`, "")).toEqual({ kind: "native" });
     const list = `<ol><li><section>${table}</section></li></ol>`;
     expect(wholeTableClipboardImport(list, "1. A\tB")).toEqual({ kind: "plain", text: "1. A\tB" });
   });
@@ -552,6 +553,12 @@ describe("HTML table clipboard import", () => {
 
   it.each([
     ["mixed prose", "<p>Before</p><table><tr><td>x<sup>2</sup></td><td>2</td></tr></table>", "fallback"],
+    ["a rule beside an unwrapped table", "<table><tr><td>A</td><td>B</td></tr></table><hr>", "A\tB"],
+    ["a break beside a div-wrapped table", "<div><br><table><tr><td>A</td><td>B</td></tr></table></div>", "\nA\tB"],
+    ["an empty list beside an unwrapped table", "<ul><li></li></ul><table><tr><td>A</td><td>B</td></tr></table>", "•\nA\tB"],
+    ["a meter beside a div-wrapped table", '<div><table><tr><td>A</td><td>B</td></tr></table><meter value="0.5"></meter></div>', "A\tB"],
+    ["a rule beside a list-wrapped table", "<ol><li><table><tr><td>A</td><td>B</td></tr></table><hr></li></ol>", "1. A\tB"],
+    ["a nonbreaking space beside an unwrapped table", "&nbsp;<table><tr><td>A</td><td>B</td></tr></table>", "\u00a0A\tB"],
     ["a break before the table inside main", "<main><br><table><tr><td>A</td><td>B</td></tr></table></main>", "\nA\tB"],
     ["a rule after the section containing the table", "<section><table><tr><td>A</td><td>B</td></tr></table></section><hr>", "A\tB"],
     ["an empty list item beside the table inside section", "<section><ol><li></li></ol><table><tr><td>A</td><td>B</td></tr></table></section>", "1.\nA\tB"],
@@ -707,7 +714,12 @@ describe("HTML table clipboard import", () => {
       <tr><td>Q1</td><td>Q2</td></tr>
       <tr><td rowspan=2>North</td><td>First</td><td rowspan=2>10</td></tr>
       <tr><td>Second</td></tr>`;
+    // Happy DOM incorrectly moves valid COL elements outside TABLE. Use the
+    // HTML tree builder here so ownership checks see the browser's colgroup.
+    const dom = new JSDOM();
+    globalThis.DOMParser = dom.window.DOMParser;
     const table = parseEditableTables(structuralSourceFromClipboardHtml(fragment) ?? "").tables[0];
+    dom.window.close();
     expect(table?.valid).toBe(true);
     expect(table?.headerRowCount).toBe(0);
     expect(table?.rows[0]?.cells[0]?.rowSpan).toBe(2);

@@ -95,6 +95,8 @@ A single otherwise-safe table that is either completely empty or contains only t
 
 Mixed-content, multi-table, image, HTML `embed`, attachment, link, MathML/SVG, rich semantics on or around the table, clipboard files, and non-text clipboard MIME payloads remain native paste rather than being downgraded to plain text.
 
+Horizontal rules, line breaks, empty list items and nonbreaking spaces beside the table also count as mixed content, even without ordinary text. Apply this rule consistently to unwrapped tables and all ancestors, including `div`, lists, `main` and `section`; clipboard fragment comments, formatting whitespace and separately checked stylesheet metadata do not count as surrounding prose.
+
 Ordinary `div`/`span` wrappers and additional `text/*` MIME representations do not by themselves disable the narrow plain-text fallback.
 
 A thead or consecutive th rows become column headers, consecutive leftmost th columns in the body become row headers, and rowspan/colspan become canonical `^`/`<` markers.

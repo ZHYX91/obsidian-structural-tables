@@ -164,7 +164,7 @@ function needsPlainTextAlternative(table: HTMLTableElement): boolean {
 function isIgnorableTableSibling(node: Node): boolean {
   if (node.nodeType === 8) return true;
   if (node.nodeType === 3) return !/[^\t\n\f\r ]/u.test(node.textContent ?? "");
-  return node.nodeType === 1 && (node as Element).tagName === "STYLE";
+  return node.nodeType === 1 && (node as Element).matches("style, link[rel~='stylesheet' i]");
 }
 
 function hasContentBesideTableBranch(table: HTMLTableElement, body: HTMLElement): boolean {
@@ -185,15 +185,10 @@ function hasMeaningfulContentOutsideTable({ document, table }: ClipboardTable): 
   // carried by the table itself, an ancestor wrapper, or outside content is not
   // lost by a plain-text fallback.
   if (document.querySelector(HARD_UNSUPPORTED_CONTENT) !== null) return true;
-  // A sectioning wrapper can contribute independent content even when a sibling
-  // element has no textContent. The clipboard stylesheet is checked separately.
-  if (table.closest(TABLE_SECTION_WRAPPERS) !== null && table.closest(TEXT_SEMANTIC_WRAPPERS) === null) {
-    return hasContentBesideTableBranch(table, document.body);
-  }
-  const clone = document.body.cloneNode(true) as HTMLElement;
-  clone.querySelector("table")?.remove();
-  for (const stylesheet of clone.querySelectorAll("style")) stylesheet.remove();
-  return (clone.textContent ?? "").trim() !== "";
+  // A rule, break, empty list marker or nonbreaking space remains content even
+  // without textContent. Apply the same complete-payload ownership check to
+  // unwrapped tables and every ancestor, not only section/main wrappers.
+  return hasContentBesideTableBranch(table, document.body);
 }
 
 export function singleCellTextFromClipboardHtml(html: string): string | null {

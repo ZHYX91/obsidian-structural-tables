@@ -56,6 +56,7 @@ export class MarkdownRenderChild extends Component {
 }
 
 export class MarkdownView {
+  getMode(): "source" | "preview" { return "source"; }
   containerEl!: HTMLElement;
   editor!: object;
   file: TFile | null = null;

@@ -262,6 +262,7 @@ export type WholeTableClipboardImport =
   | { kind: "blocked-empty" }
   | { kind: "blocked-unsafe-text" }
   | { kind: "blocked-boundary" }
+  | { kind: "blocked-write" }
   | { kind: "blocked-size" }
   | { kind: "native" };
 
@@ -315,6 +316,7 @@ function hasNativeClipboardPayload(clipboardData: DataTransfer): boolean {
 export function replaceSelectionFromClipboardTable(
   clipboardData: DataTransfer,
   editor: Editor,
+  isCurrent: () => boolean = () => true,
 ): WholeTableClipboardImport["kind"] {
   if (hasNativeClipboardPayload(clipboardData)) return "native";
   const result = wholeTableClipboardImport(
@@ -328,7 +330,10 @@ export function replaceSelectionFromClipboardTable(
     const to = editor.posToOffset(editor.getCursor("to"));
     const replacement = result.kind === "table" ? result.source : result.text;
     if (!validateDocumentReplacement(source, { from, to }, replacement, result.kind === "table")) return "blocked-boundary";
-    editor.replaceSelection(replacement);
+    if (!isCurrent() || editor.getValue() !== source) return "blocked-write";
+    try { editor.replaceSelection(replacement); }
+    catch { return "blocked-write"; }
+    if (!isCurrent() || editor.getValue() !== source.slice(0, from) + replacement + source.slice(to)) return "blocked-write";
   }
   return result.kind;
 }

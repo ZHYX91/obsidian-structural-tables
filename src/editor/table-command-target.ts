@@ -28,7 +28,7 @@ export function captureEditorTableCommandTarget(app: App, editor: Editor, table:
   const codeMirror = codeMirrorForEditor(container, editor, file);
   if (codeMirror === null) return null;
   const bindingIsCurrent = (): boolean => {
-    if (!isActive() || captured.file !== file || captured.editor !== editor
+    if (!isActive() || captured.getMode() !== "source" || captured.file !== file || captured.editor !== editor
       || file.path !== path || !container.isConnected || container.ownerDocument !== ownerDocument
       || app.vault.getFileByPath(path) !== file) return false;
     if (codeMirrorForEditor(container, editor, file) !== codeMirror
@@ -56,6 +56,10 @@ export function captureEditorTableCommandTarget(app: App, editor: Editor, table:
           selection: { anchor: current.range.from + result.source.length },
           ...tableWriteHistory(current, result.source, path, { row: 0, column: 0 }, { restorePresentation: true }),
         });
+        const expected = source.slice(0, current.range.from) + result.source + source.slice(current.range.to);
+        if (!bindingIsCurrent() || editor.getValue() !== expected) {
+          throw new Error("Could not confirm the editor write. Check the note before retrying.");
+        }
         codeMirror.focus();
       }
       return result;

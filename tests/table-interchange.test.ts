@@ -20,7 +20,9 @@ const originalDomParser = globalThis.DOMParser;
 const originalHtmlTable = globalThis.HTMLTableElement;
 
 function emptySelectionEditor(replaceSelection: (value: string) => void): Editor {
-  return { replaceSelection, getValue: () => "", getCursor: () => ({ line: 0, ch: 0 }), posToOffset: () => 0,
+  let source = "";
+  return { replaceSelection: (value: string) => { replaceSelection(value); source = value; }, getValue: () => source,
+    getCursor: () => ({ line: 0, ch: 0 }), posToOffset: () => 0,
     listSelections: () => [{ anchor: { line: 0, ch: 0 }, head: { line: 0, ch: 0 } }] } as unknown as Editor;
 }
 

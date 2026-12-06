@@ -8,7 +8,8 @@ export function markdownViewForEditor(app: App, editor: Editor, hint?: MarkdownV
   let result: MarkdownView | null = null;
   let ambiguous = false;
   app.workspace.iterateAllLeaves((leaf) => {
-    if (!(leaf.view instanceof MarkdownView) || leaf.view.editor !== editor || (hint !== undefined && leaf.view !== hint)) return;
+    if (!(leaf.view instanceof MarkdownView) || leaf.view.getMode() !== "source" || leaf.view.editor !== editor
+      || (hint !== undefined && leaf.view !== hint)) return;
     if (result !== null && result !== leaf.view) ambiguous = true;
     result = leaf.view;
   });
@@ -46,7 +47,7 @@ export function attachedEditorContext(app: App, editor: Editor, hint?: MarkdownV
   const view = codeMirrorForEditor(container, editor, file);
   if (view === null) return null;
   const isCurrent = (): boolean => {
-    if (markdown.containerEl !== container || markdown.editor !== editor || markdown.file !== file || file.path !== sourcePath
+    if (markdown.getMode() !== "source" || markdown.containerEl !== container || markdown.editor !== editor || markdown.file !== file || file.path !== sourcePath
       || !container.isConnected || container.ownerDocument !== ownerDocument || view.dom.ownerDocument !== ownerDocument
       || app.vault.getFileByPath(sourcePath) !== file || codeMirrorForEditor(container, editor, file) !== view) return false;
     let attached = false;

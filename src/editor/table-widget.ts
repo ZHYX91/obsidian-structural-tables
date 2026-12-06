@@ -1217,6 +1217,14 @@ class StructuralTableInteraction {
     };
     const activateClipboard = (action: () => void): void => activate(() => {
       if (protectedDraft()) { new Notice(t("menu.finishEditing")); return; }
+      // Menu focus clears the visible range without invalidating its frozen
+      // target. Return ownership before an async clipboard read, so refusal
+      // keeps that range available. Later pointer/source changes still revoke it.
+      this.selectionAnchor = frozen.anchor;
+      this.selectionHead = frozen.head;
+      this.axisSelection = frozen.axisSelection ?? null;
+      this.updateSelection(false);
+      this.cellElement(frozen.anchor)?.focus({ preventScroll: true });
       action();
     });
     const info = view.state.field(editorInfoField, false);

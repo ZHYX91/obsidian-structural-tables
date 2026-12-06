@@ -44,7 +44,7 @@ A body-only HTML table stays headerless instead of having its first row turned i
 
 ### Copying to another application
 
-For other applications, range Copy also provides HTML and plain Markdown. Range HTML represents spans and shows the cell's Markdown as raw text. Plain Markdown uses the first copied row as a header and retains structural markers where representable; it does not guarantee the same merge layout in other applications, including vertical merges.
+For other applications, range Copy also provides HTML and plain Markdown. Range HTML represents spans and shows the cell's Markdown as raw text. If another application retains the range marker while adding content or editing cells, Structural Tables refuses to restore that stale range. Your target remains unchanged. Copy an unchanged range again, use Paste as plain text inside a cell, or paste the complete content into the note editor. Plain Markdown uses the first copied row as a header and retains structural markers where representable; it does not guarantee the same merge layout in other applications, including vertical merges.
 
 Copied HTML records which headers belong to each data cell. Word may discard those associations when saving a DOCX, even if the table still looks correct. Tables with several row-header columns may therefore lose some header information.
 

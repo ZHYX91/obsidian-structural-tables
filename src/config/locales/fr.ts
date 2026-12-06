@@ -155,7 +155,7 @@ const fr = {
   "notice.clipboardFailed": "Impossible d’écrire dans le presse-papiers.",
   "notice.clipboardUnsupported": "Impossible de coller ce contenu du presse-papiers dans une cellule sans risque. Votre modification a été conservée.",
   "notice.clipboardPlainFallback": "La version en texte brut a été collée en entier. Il faudra peut-être ajouter séparément la mise en forme et les pièces jointes.",
-  "notice.rangeClipboardUnsupported": "Le presse-papiers ne contient pas de plage de cellules Structural Tables compatible.",
+  "notice.rangeClipboardUnsupported": "Le presse-papiers ne contient pas de plage de cellules Structural Tables compatible. Copiez à nouveau la plage, collez-la en texte brut dans une cellule ou collez le contenu complet dans l’éditeur de notes.",
   "notice.rangePasteDraft": "Terminez ou annulez la modification de la cellule avant de coller la sélection.",
   "notice.rangeClipboardWriteFailed": "Impossible de copier les cellules sélectionnées. Le tableau n’a pas changé.",
   "notice.rangeClipboardReadFailed": "Impossible de lire une sélection de cellules compatible dans le presse-papiers.",

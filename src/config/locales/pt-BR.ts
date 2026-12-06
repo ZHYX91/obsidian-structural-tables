@@ -155,7 +155,7 @@ const ptBR = {
   "notice.clipboardFailed": "Não foi possível gravar na área de transferência.",
   "notice.clipboardUnsupported": "Não é possível colar este conteúdo da área de transferência em uma célula com segurança. Sua edição foi mantida.",
   "notice.clipboardPlainFallback": "A versão completa em texto simples foi colada. Pode ser necessário adicionar formatação e anexos separadamente.",
-  "notice.rangeClipboardUnsupported": "A área de transferência não contém um intervalo de células compatível com Structural Tables.",
+  "notice.rangeClipboardUnsupported": "A área de transferência não contém um intervalo de células compatível com Structural Tables. Copie o intervalo novamente, cole como texto simples em uma célula ou cole o conteúdo completo no editor de notas.",
   "notice.rangePasteDraft": "Conclua ou cancele a edição da célula antes de colar as células copiadas.",
   "notice.rangeClipboardWriteFailed": "Não foi possível copiar as células selecionadas. A tabela não foi alterada.",
   "notice.rangeClipboardReadFailed": "Não foi possível ler um intervalo compatível da área de transferência.",

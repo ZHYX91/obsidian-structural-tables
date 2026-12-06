@@ -1429,13 +1429,14 @@ class StructuralTableInteraction {
 
     const draftFile = view.state.field(editorInfoField, false)?.file;
     const draftEditor = view.state.field(editorInfoField, false)?.editor;
+    const draftSourcePath = this.sourcePath;
     const draftHost = this.host;
     const draftDocument = element.ownerDocument;
     const ownsDraftTarget = (): boolean => view.dom.isConnected && view.dom.ownerDocument === draftDocument
       && draftHost !== null && this.host === draftHost && draftHost.isConnected
       && view.state.field(editorInfoField, false)?.file === draftFile
       && view.state.field(editorInfoField, false)?.editor === draftEditor
-      && (draftFile == null || draftFile.path === this.sourcePath);
+      && (draftFile == null || draftFile.path === draftSourcePath);
     const editor = element.ownerDocument.createElement("textarea");
     editor.className = "structural-tables-cell-editor";
     editor.dir = "auto";
@@ -1466,6 +1467,8 @@ class StructuralTableInteraction {
       editor.setCssProps({ "--structural-table-editor-overflow-y": contentHeight > maxHeight ? "auto" : "hidden" });
     };
     let settled = false;
+    let confirmingWrite = false;
+    let finishConfirmed = false;
     const draft = new CellDraftSession(editor);
     let contextMenuOpen = false;
     let contextMenuSession: TableMenuSession | null = null;
@@ -1617,14 +1620,17 @@ class StructuralTableInteraction {
       editor.remove();
       if (focus) element.focus({ preventScroll: true });
     };
-    this.preserveDraft = () => {
+    const preserveDraft = (): void => {
       if (!settled && editor.value !== anchor.raw.trim()) {
-        retainCellDraft(this.app, { sourcePath: this.sourcePath, row: anchor.row, column: anchor.column, text: editor.value }, t);
+        retainCellDraft(this.app, { sourcePath: draftSourcePath, row: anchor.row, column: anchor.column, text: editor.value }, t);
       }
       settled = true;
       composingCellEditors.delete(editor);
       releaseCellEditorFocus(editor);
     };
+    // A successful source write normally destroys this widget synchronously.
+    // Delay recovery until its exact editor result is known.
+    this.preserveDraft = () => { if (!confirmingWrite) preserveDraft(); };
     const settle = (): void => {
       settled = true;
       this.onMenuPointerAway = null;
@@ -1647,7 +1653,7 @@ class StructuralTableInteraction {
     };
     const finish = (commit: boolean, next: TableCellCoordinate | null = null, focus = true, operation?: TableOperation, nextIntent: CellEditEntryIntent = "select-all",
       pastedBounds?: PendingCellFocus["selectionBounds"], axis?: AxisSelection): void => {
-      if (settled) return;
+      if (settled || confirmingWrite) return;
       if (!commit) {
         settle();
         restore(focus);
@@ -1689,8 +1695,9 @@ class StructuralTableInteraction {
         axis = { axis: "column", start: column, end: column };
         next = { row: Math.min(next?.row ?? 0, current.rows.length - 1), column };
       }
-      settle();
       if (!result.changed) {
+        finishConfirmed = true;
+        settle();
         restore(focus);
         if (next !== null) requestTableFocus(view, {
           from: current.range.from, source: current.source, sourcePath: this.sourcePath, coordinate: next, edit: true, entryIntent: nextIntent,
@@ -1725,12 +1732,30 @@ class StructuralTableInteraction {
           from: current.range.from, before: current.source, after: result.source,
           sourcePath: this.sourcePath, height, minHeight,
         }) : null;
-      view.dispatch({
-        changes: { from: current.range.from, to: current.range.to, insert: result.source },
-        effects: blurEffect === null ? history.effects : [history.effects, blurEffect],
-        annotations: history.annotations,
-        ...(focus && !nativeCallout ? { selection: { anchor: current.range.from + result.source.length } } : {}),
-      });
+      const expected = snapshot.source.slice(0, current.range.from) + result.source + snapshot.source.slice(current.range.to);
+      confirmingWrite = true;
+      try {
+        view.dispatch({
+          changes: { from: current.range.from, to: current.range.to, insert: result.source },
+          effects: blurEffect === null ? history.effects : [history.effects, blurEffect],
+          annotations: history.annotations,
+          ...(focus && !nativeCallout ? { selection: { anchor: current.range.from + result.source.length } } : {}),
+        });
+        const currentInfo = view.state.field(editorInfoField, false);
+        finishConfirmed = view.dom.isConnected && view.dom.ownerDocument === draftDocument
+          && currentInfo?.file === draftFile && currentInfo?.editor === draftEditor
+          && (draftFile == null || draftFile.path === draftSourcePath)
+          && view.state.doc.toString() === expected;
+      } catch {
+        // A thrown dispatch can already have changed the document. Never roll
+        // it back over another editor extension's result or discard the draft.
+      } finally { confirmingWrite = false; }
+      if (!finishConfirmed) {
+        if (editor.isConnected && ownsDraftTarget()) retainDraft(t("notice.writeUnconfirmed"));
+        else { preserveDraft(); new Notice(t("notice.writeUnconfirmed")); }
+        return;
+      }
+      settle();
       if (viewport !== null) {
         const snapshot = { ...viewport, doc: view.state.doc };
         queueMicrotask(() => {
@@ -1748,12 +1773,12 @@ class StructuralTableInteraction {
     this.finishActiveGrid = (first, last) => {
       if (draft.composing) return false;
       finish(true, null, true, undefined, "select-all", { first, last });
-      return settled;
+      return finishConfirmed;
     };
     this.finishActiveDraft = () => {
       if (draft.composing) return false;
       finish(true, null, false);
-      return settled;
+      return finishConfirmed;
     };
     this.finishActiveOperation = (operation, next, axis) => {
       if (!draft.composing) finish(true, next, true, operation, "select-all", undefined, axis);
@@ -2678,10 +2703,14 @@ class StructuralTableInteraction {
       ...(targetAxis === undefined ? {} : { axisSelection: targetAxis }),
       ...(!ownedGrid || restoredBounds === undefined ? {} : { selectionBounds: restoredBounds }),
     };
-    if (tableDeleted) this.clearSelection();
-    view.dispatch({
-      changes: { from: current.range.from, to: current.range.to, insert: result.source },
-      ...tableWriteHistory(
+    const sourceInfo = view.state.field(editorInfoField, false);
+    const sourcePath = this.sourcePath;
+    const sourceDocument = view.dom.ownerDocument;
+    let confirmed = false;
+    try {
+      view.dispatch({
+        changes: { from: current.range.from, to: current.range.to, insert: result.source },
+        ...tableWriteHistory(
           current,
           result.source,
           this.sourcePath,
@@ -2689,10 +2718,19 @@ class StructuralTableInteraction {
           tableDeleted ? { restorePresentation: true }
             : result.code === "table-transposed" ? { undoCoordinate: preTransposeCoordinate } : {},
         ),
-      ...(!nativeCallout ? {
-        selection: { anchor: tableDeleted ? current.range.from : current.range.from + result.source.length },
-      } : {}),
-    });
+        ...(!nativeCallout ? {
+          selection: { anchor: tableDeleted ? current.range.from : current.range.from + result.source.length },
+        } : {}),
+      });
+      const currentInfo = view.state.field(editorInfoField, false);
+      const expected = snapshot.source.slice(0, current.range.from) + result.source + snapshot.source.slice(current.range.to);
+      confirmed = view.dom.isConnected && view.dom.ownerDocument === sourceDocument
+        && currentInfo?.editor === sourceInfo?.editor && currentInfo?.file === sourceInfo?.file
+        && (sourceInfo?.file == null || sourceInfo.file.path === sourcePath)
+        && view.state.doc.toString() === expected;
+    } catch { /* Preserve any actual host result; completion is not confirmed. */ }
+    if (!confirmed) { new Notice(t("notice.writeUnconfirmed")); return; }
+    if (tableDeleted) this.clearSelection();
 
     if (!ownedGrid) {
       if (nativeCallout) {

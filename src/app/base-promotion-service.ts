@@ -32,15 +32,16 @@ export interface BaseEditorTarget {
   assertCurrent: () => void;
 }
 
-export function captureBaseEditorTarget(editor: Editor, getInfo: BaseEditorInfo): BaseEditorTarget {
+export function captureBaseEditorTarget(editor: Editor, getInfo: BaseEditorInfo,
+  isCurrent: () => boolean = () => true): BaseEditorTarget {
   const file = getInfo()?.file;
-  if (file == null || getInfo()?.editor !== editor) throw new Error("The source note is no longer open in this editor.");
+  if (!isCurrent() || file == null || getInfo()?.editor !== editor) throw new Error("The source note is no longer open in this editor.");
   const sourceFilePath = file.path;
   return {
     sourceFilePath,
     assertCurrent: () => {
       const current = getInfo();
-      if (current?.editor !== editor || current.file !== file || file.path !== sourceFilePath) {
+      if (!isCurrent() || current?.editor !== editor || current.file !== file || file.path !== sourceFilePath) {
         throw new Error("The source note changed while the operation was open.");
       }
     },
@@ -289,7 +290,9 @@ export class BasePromotionService {
       const verified = reparseUnchangedTable(editor.getValue(), current);
       if (verified === null) throw new Error("The table changed while records were being created.");
       target.assertCurrent();
-      replaceTableSource(editor, verified, prepared.replacementSource);
+      if (!replaceTableSource(editor, verified, prepared.replacementSource, () => {
+        this.assertActive(); target.assertCurrent(); return true;
+      })) throw new Error("Could not confirm the Base replacement in the editor. Check the note before retrying.");
     } catch (error) {
       // Vault reads cannot atomically authorize trashing. A sync client, plugin or user
       // may change even an already-checked file before trashFile() removes the folder.
@@ -320,11 +323,16 @@ export class BasePromotionService {
     if (!validateDocumentReplacement(editor.getValue(), current.range, manifest.originalTableSource, true)) {
       throw new Error("The restored table would change neighboring content or hide source cells. Add a blank line around the Base and retry.");
     }
+    const before = editor.getValue();
+    const expectedSource = before.slice(0, current.range.from) + manifest.originalTableSource + before.slice(current.range.to);
     editor.replaceRange(
       manifest.originalTableSource,
       editor.offsetToPos(current.range.from),
       editor.offsetToPos(current.range.to),
     );
+    this.assertActive();
+    target.assertCurrent();
+    if (editor.getValue() !== expectedSource) throw new Error("Could not confirm the restored table in the editor. Check the note before retrying.");
   }
 
   async restorationSource(expected: PromotionBlockMetadata): Promise<string> {

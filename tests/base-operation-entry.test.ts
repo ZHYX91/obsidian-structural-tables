@@ -50,6 +50,8 @@ function fixture() {
     metadataCache: { getFileCache: () => null },
     workspace: { iterateAllLeaves: () => {}, getMostRecentLeaf: () => null, getActiveFile: () => file },
   } as unknown as App;
+  const view = Object.assign(Object.create(MarkdownView.prototype) as MarkdownView, { editor, file });
+  Object.assign(app.workspace, { iterateAllLeaves: (callback: (leaf: { view: MarkdownView }) => void) => callback({ view }) });
   const promotion = new BasePromotionService(app);
   const migration = new BasePropertyMigrationService(app);
   const commands: Command[] = [];
@@ -60,7 +62,7 @@ function fixture() {
   }) as unknown as { registerCommands: () => void; onunload: () => void };
   plugin.registerCommands();
   const info = { editor, file } as MarkdownFileInfo;
-  return { app, file, files, contents, editor, promotion, migration, plugin, create, commands,
+  return { app, file, files, contents, editor, view, promotion, migration, plugin, create, commands,
     setSource: (value: string) => { source = value; },
     command: (id: string) => commands.find((command) => command.id === id)!, info };
 }
@@ -100,6 +102,20 @@ describe("Base and formatting command instance ownership", () => {
       expect(f.editor.getValue()).toContain("Alice");
       f.plugin.onunload();
     }
+  });
+
+  it("refuses Base promotion after switching the original note to Reading view", async () => {
+    vi.stubGlobal("activeWindow", { crypto: { randomUUID: () => "10000000-0000-4000-8000-000000000006" } });
+    const f = fixture();
+    const open = vi.spyOn(BasePromotionModal.prototype, "open").mockImplementation(() => {});
+    f.command("promote-current-table-to-base").editorCallback!(f.editor, f.info);
+    expect(open).toHaveBeenCalledOnce();
+    vi.spyOn(f.view, "getMode").mockReturnValue("preview");
+    await expect((open.mock.instances[0] as unknown as { onConfirm: () => Promise<void> }).onConfirm())
+      .rejects.toThrow("source note changed");
+    expect(f.create).not.toHaveBeenCalled();
+    expect(f.editor.replaceRange).not.toHaveBeenCalled();
+    expect(f.editor.getValue()).toBe(SOURCE);
   });
 
   it("closes the promotion preview on unload and rejects its captured confirmation", async () => {

@@ -155,7 +155,7 @@ const catalog = {
   "notice.clipboardFailed": "Es konnte nicht in die Zwischenablage geschrieben werden.",
   "notice.clipboardUnsupported": "Dieser Inhalt der Zwischenablage lässt sich nicht sicher in eine Zelle einfügen. Ihre Bearbeitung wurde beibehalten.",
   "notice.clipboardPlainFallback": "Die vollständige Klartextalternative wurde eingefügt. Formatierungen und Anhänge müssen möglicherweise gesondert hinzugefügt werden.",
-  "notice.rangeClipboardUnsupported": "Die Zwischenablage enthält keinen kompatiblen Zellbereich von Structural Tables.",
+  "notice.rangeClipboardUnsupported": "Die Zwischenablage enthält keinen kompatiblen Zellbereich von Structural Tables. Kopieren Sie den Bereich erneut, fügen Sie ihn als Klartext in eine Zelle oder den vollständigen Inhalt in den Notizeditor ein.",
   "notice.rangePasteDraft": "Beende oder verwirf den Zellentwurf, bevor du kopierte Zellen einfügst.",
   "notice.rangeClipboardWriteFailed": "Die ausgewählten Zellen konnten nicht kopiert werden. Die Tabelle wurde nicht geändert.",
   "notice.rangeClipboardReadFailed": "Aus der Zwischenablage konnte kein kompatibler Bereich ausgewählter Zellen gelesen werden.",

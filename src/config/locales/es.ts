@@ -155,7 +155,7 @@ const catalog = {
   "notice.clipboardFailed": "No se ha podido escribir en el portapapeles.",
   "notice.clipboardUnsupported": "Este contenido del portapapeles no se puede pegar de forma segura en una celda. Se ha conservado tu edición.",
   "notice.clipboardPlainFallback": "Se ha pegado la alternativa completa de texto sin formato. Es posible que debas añadir el formato enriquecido y los adjuntos por separado.",
-  "notice.rangeClipboardUnsupported": "El portapapeles no contiene un rango de celdas compatible con Structural Tables.",
+  "notice.rangeClipboardUnsupported": "El portapapeles no contiene un rango de celdas compatible con Structural Tables. Copie de nuevo el rango, péguelo como texto sin formato en una celda o pegue el contenido completo en el editor de notas.",
   "notice.rangePasteDraft": "Termina o cancela el borrador de la celda antes de pegar las celdas copiadas.",
   "notice.rangeClipboardWriteFailed": "No se han podido copiar las celdas seleccionadas. La tabla no se ha modificado.",
   "notice.rangeClipboardReadFailed": "No se ha podido leer del portapapeles un rango compatible de celdas seleccionadas.",

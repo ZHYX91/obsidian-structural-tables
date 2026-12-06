@@ -155,7 +155,7 @@ const vi = {
   "notice.clipboardFailed": "Không thể ghi vào bộ nhớ tạm.",
   "notice.clipboardUnsupported": "Không thể dán an toàn nội dung bộ nhớ tạm này vào ô. Nội dung bạn đang sửa vẫn được giữ.",
   "notice.clipboardPlainFallback": "Đã dán toàn bộ bản văn bản thuần. Có thể cần thêm định dạng và tệp đính kèm riêng.",
-  "notice.rangeClipboardUnsupported": "Bộ nhớ tạm không chứa vùng ô Structural Tables tương thích.",
+  "notice.rangeClipboardUnsupported": "Bộ nhớ tạm không chứa vùng ô Structural Tables tương thích. Hãy sao chép lại vùng ô, dán dưới dạng văn bản thuần túy vào một ô hoặc dán toàn bộ nội dung vào trình soạn thảo ghi chú.",
   "notice.rangePasteDraft": "Hoàn tất hoặc hủy chỉnh sửa ô hiện tại trước khi dán vùng đã sao chép.",
   "notice.rangeClipboardWriteFailed": "Không thể sao chép các ô đã chọn. Bảng không thay đổi.",
   "notice.rangeClipboardReadFailed": "Không thể đọc vùng ô tương thích từ bộ nhớ tạm.",

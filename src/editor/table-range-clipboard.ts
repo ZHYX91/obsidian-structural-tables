@@ -8,6 +8,7 @@ import {
   TABLE_RANGE_HTML_ATTRIBUTE,
   type TableRangeClipboardPayloadV1,
 } from "../core/table-range-clipboard";
+import { hasUnrepresentedTextStyles } from "./table-interchange";
 
 export interface TableRangeClipboardRepresentations {
   structured: string;
@@ -105,7 +106,72 @@ function readOwnedTableRangeHtml(
   if (claimants.length !== 1 || carrier.tagName !== "TABLE") return { kind: "invalid" };
   const source = carrier.getAttribute(TABLE_RANGE_HTML_ATTRIBUTE);
   const payload = source === null ? null : parseTableRangePayload(source);
-  return payload === null ? { kind: "invalid" } : { kind: "payload", payload };
+  return payload === null || !unchangedRangeHtml(parsed, carrier as HTMLTableElement, payload, Parser)
+    ? { kind: "invalid" } : { kind: "payload", payload };
+}
+
+const RANGE_HTML_CHILDREN: Readonly<Record<string, readonly string[]>> = {
+  TABLE: ["THEAD", "TBODY", "TFOOT", "TR"], THEAD: ["TR"], TBODY: ["TR"], TFOOT: ["TR"],
+  TR: ["TH", "TD"], TH: ["SPAN"], TD: ["SPAN"], SPAN: ["SPAN"],
+};
+
+/** The HTML marker survives browser editing and larger selections; it is not proof of their contents. */
+function unchangedRangeHtml(
+  parsed: Document,
+  carrier: HTMLTableElement,
+  payload: TableRangeClipboardPayloadV1,
+  Parser: typeof DOMParser,
+): boolean {
+  if (parsed.querySelector("script, template") !== null || hasUnrepresentedTextStyles(carrier)) return false;
+  const outside: Node[] = [parsed.body];
+  while (outside.length > 0) {
+    const node = outside.pop()!;
+    if (node === carrier || node.nodeType === 8) continue;
+    if (node.nodeType === 3) {
+      if (/[^\t\n\f\r ]/u.test(node.textContent ?? "")) return false;
+    } else if (node.nodeType === 1 && ["BODY", "DIV", "SPAN"].includes((node as Element).tagName)) {
+      outside.push(...node.childNodes);
+    } else return false;
+  }
+
+  const pending: Element[] = [carrier];
+  while (pending.length > 0) {
+    const element = pending.pop()!;
+    const textOwner = ["TH", "TD", "SPAN"].includes(element.tagName);
+    for (const child of element.childNodes) {
+      if (child.nodeType === 8) continue;
+      if (child.nodeType === 3) {
+        if (!textOwner && /[^\t\n\f\r ]/u.test(child.textContent ?? "")) return false;
+      } else if (child.nodeType === 1
+        && RANGE_HTML_CHILDREN[element.tagName]?.includes((child as Element).tagName)) pending.push(child as Element);
+      else return false;
+    }
+  }
+
+  // Reparse our released serializer in the same realm. A native browser copy
+  // can collapse ASCII formatting whitespace in the visible HTML while keeping
+  // the original raw owners in the marker. Compare that displayed text only;
+  // NBSP, literal Markdown, and the returned payload bytes stay distinct/intact.
+  const expected = new Parser().parseFromString(tableRangeHtml(payload), "text/html").querySelector("table")!;
+  const rows = Array.from(carrier.rows);
+  if (rows.length !== expected.rows.length) return false;
+  return rows.every((row, rowIndex) => {
+    const expectedRow = expected.rows[rowIndex]!;
+    const cells = Array.from(row.cells);
+    return cells.length === expectedRow.cells.length && cells.every((cell, cellIndex) => {
+      const original = expectedRow.cells[cellIndex]!;
+      if (cell.rowSpan !== original.rowSpan || cell.colSpan !== original.colSpan
+        || displayedRangeText(cell) !== displayedRangeText(original)) return false;
+      for (let offset = 1; offset < cell.rowSpan; offset += 1) {
+        if (rows[rowIndex + offset]?.parentElement !== row.parentElement) return false;
+      }
+      return true;
+    });
+  });
+}
+
+function displayedRangeText(cell: HTMLTableCellElement): string {
+  return (cell.textContent ?? "").replace(/[\t\n\f\r ]+/gu, " ").replace(/^ | $/gu, "");
 }
 
 type ClipboardItemConstructor = new (items: Record<string, Blob>) => ClipboardItem;

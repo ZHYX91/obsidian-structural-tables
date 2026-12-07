@@ -6,6 +6,7 @@ import { addTableSubmenu } from "./table-submenu";
 import { TableMenuOwner, captureTableMenuGeneration, type TableMenuSession } from "./table-menu-session";
 import { pasteLiteralCellText } from "../core/literal-cell-text";
 import { CellDraftSession, type DraftHistoryGroup } from "./cell-draft-session";
+import { bindCellDraftWrite } from "./cell-draft-write";
 import { pendingCellFocus, activeCellEditors, composingCellEditors, ownsCellEditorFocus, claimCellEditorFocus,
   releaseCellEditorFocus, focusNativeTable, requestNativeFocus, requestTableFocus, cancelPendingTableFocus,
   registerTableFocusHost, unregisterTableFocusHost, type PendingCellFocus, type CellEditEntryIntent } from "./table-focus-session";
@@ -29,7 +30,6 @@ import {
   appendTableRow,
   clearTableCells,
   editCellContent,
-  editCellAndTransform,
   insertTableColumn,
   pasteTableRangeRaw,
   reorderTableAxis,
@@ -1435,16 +1435,11 @@ class StructuralTableInteraction {
     this.menuOwner?.dismiss();
     this.updateSelection();
 
-    const draftFile = view.state.field(editorInfoField, false)?.file;
-    const draftEditor = view.state.field(editorInfoField, false)?.editor;
     const draftSourcePath = this.sourcePath;
     const draftHost = this.host;
-    const draftDocument = element.ownerDocument;
-    const ownsDraftTarget = (): boolean => view.dom.isConnected && view.dom.ownerDocument === draftDocument
-      && draftHost !== null && this.host === draftHost && draftHost.isConnected
-      && view.state.field(editorInfoField, false)?.file === draftFile
-      && view.state.field(editorInfoField, false)?.editor === draftEditor
-      && (draftFile == null || draftFile.path === draftSourcePath);
+    const draftWrite = bindCellDraftWrite(view, element.ownerDocument, draftSourcePath);
+    const ownsDraftTarget = (): boolean => draftHost !== null && this.host === draftHost
+      && draftHost.isConnected && draftWrite.isCurrent();
     const editor = element.ownerDocument.createElement("textarea");
     editor.className = "structural-tables-cell-editor";
     editor.dir = "auto";
@@ -1646,8 +1641,8 @@ class StructuralTableInteraction {
       releaseCellEditorFocus(editor);
       this.preserveDraft = null;
       this.finishActiveOperation = null;
-    this.finishActiveGrid = null;
-    this.finishActiveDraft = null;
+      this.finishActiveGrid = null;
+      this.finishActiveDraft = null;
       this.releaseCellScope(scope);
     };
     const retainDraft = (message: string): void => {
@@ -1668,22 +1663,12 @@ class StructuralTableInteraction {
         return;
       }
       if (!ownsDraftTarget()) { retainDraft(t("notice.staleTable")); return; }
-      const snapshot = new TableDocumentSnapshot(view.state.doc.toString());
-      const current = reparseUnchangedTable(snapshot, this.table);
-      if (current === null) {
+      const write = draftWrite.prepare(this.table, anchor, editor.value, operation);
+      if (write === null) {
         retainDraft(t("notice.staleTable"));
         return;
       }
-      const candidate = operation === undefined
-        ? editCellContent(current, anchor.row, anchor.column, editor.value)
-        : editCellAndTransform(current, anchor.row, anchor.column, editor.value, operation);
-      // Cell-draft commits can also alter the complete-note parse boundary.
-      // Validate the same full document as other structural write consumers.
-      const result = validateTableOperationInDocument(snapshot, current, candidate);
-      if (view.state.doc.toString() !== snapshot.source) {
-        retainDraft(t("notice.staleTable"));
-        return;
-      }
+      const { current, result, expectedSource } = write;
       if (!result.changed && result.code !== "cell-edited") {
         // A refused external paste has no unsaved draft to protect. Keep the
         // unchanged editor usable, including its next single-click handoff.
@@ -1740,23 +1725,14 @@ class StructuralTableInteraction {
           from: current.range.from, before: current.source, after: result.source,
           sourcePath: this.sourcePath, height, minHeight,
         }) : null;
-      const expected = snapshot.source.slice(0, current.range.from) + result.source + snapshot.source.slice(current.range.to);
       confirmingWrite = true;
       try {
-        view.dispatch({
+        finishConfirmed = draftWrite.dispatchConfirmed({
           changes: { from: current.range.from, to: current.range.to, insert: result.source },
           effects: blurEffect === null ? history.effects : [history.effects, blurEffect],
           annotations: history.annotations,
           ...(focus && !nativeCallout ? { selection: { anchor: current.range.from + result.source.length } } : {}),
-        });
-        const currentInfo = view.state.field(editorInfoField, false);
-        finishConfirmed = view.dom.isConnected && view.dom.ownerDocument === draftDocument
-          && currentInfo?.file === draftFile && currentInfo?.editor === draftEditor
-          && (draftFile == null || draftFile.path === draftSourcePath)
-          && view.state.doc.toString() === expected;
-      } catch {
-        // A thrown dispatch can already have changed the document. Never roll
-        // it back over another editor extension's result or discard the draft.
+        }, expectedSource);
       } finally { confirmingWrite = false; }
       if (!finishConfirmed) {
         if (editor.isConnected && ownsDraftTarget()) retainDraft(t("notice.writeUnconfirmed"));

@@ -11,12 +11,15 @@ import { parseEditableTables } from "../src/core/parser";
 import { structuralTableToDelimited } from "../src/core/interchange";
 import { tableCommandEditor } from "./helpers/table-command-editor";
 import { undo, redo } from "@codemirror/commands";
+import { EditorState } from "@codemirror/state";
 import MarkdownIt from "markdown-it";
 
 type PasteHandler = (event: ClipboardEvent, editor: Editor) => void;
 
 function emptySelectionEditor(replaceSelection: (value: string) => void): Editor {
-  return { replaceSelection, getValue: () => "", getCursor: () => ({ line: 0, ch: 0 }), posToOffset: () => 0,
+  let source = "";
+  return { replaceSelection: (value: string) => { replaceSelection(value); source = value; }, getValue: () => source,
+    getCursor: () => ({ line: 0, ch: 0 }), posToOffset: () => 0,
     listSelections: () => [{ anchor: { line: 0, ch: 0 }, head: { line: 0, ch: 0 } }] } as unknown as Editor;
 }
 
@@ -81,6 +84,26 @@ beforeEach(() => {
 });
 
 describe("registered whole-note HTML paste entry", () => {
+  it.each(["accept", "reject", "rewrite", "throw-after"] as const)("reports only the actual editor write outcome: %s", (outcome) => {
+    const f = tableCommandEditor("", EditorState.transactionFilter.of((transaction) => {
+      if (!transaction.docChanged || outcome === "accept" || outcome === "throw-after") return transaction;
+      return outcome === "reject" ? [] : { changes: { from: 0, to: transaction.startState.doc.length, insert: "Concurrent content" } };
+    }));
+    try {
+      if (outcome === "throw-after") {
+        const replace = f.editor.replaceSelection.bind(f.editor);
+        f.editor.replaceSelection = (text) => { replace(text); throw new Error("Host failed after applying paste"); };
+      }
+      const paste = realDataTransferEvent("<table><tr><td>A</td><td>B</td></tr></table>", "A\tB");
+      registeredPasteHandler()(paste.event, f.editor);
+      expect(paste.preventDefault).toHaveBeenCalledOnce();
+      if (outcome === "reject") { expect(f.source()).toBe(""); expect(undo(f.cm)).toBe(false); }
+      else if (outcome === "rewrite") expect(f.source()).toBe("Concurrent content");
+      else expect(parseEditableTables(f.source()).tables[0]?.rows[0]?.cells.map((cell) => cell.content)).toEqual(["A", "B"]);
+      expect(notices).toEqual([createTranslator("en")(outcome === "accept" ? "notice.htmlTableImported" : "notice.writeUnconfirmed")]);
+      expect(f.writes()).toBe(outcome === "reject" ? 0 : 1);
+    } finally { f.destroy(); }
+  });
   it.each([
     ["section boundaries", "<table><tr><td><section>First</section><section>Second</section></td><td>OK</td></tr></table>", "First\nSecond\tOK"],
     ["list wrapper", "<ol start='3'><li><table><tr><td>First</td><td>Second</td></tr></table></li></ol>", "3. First\tSecond"],

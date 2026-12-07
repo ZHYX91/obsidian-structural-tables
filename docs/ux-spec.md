@@ -56,6 +56,8 @@ Clicking prose or editor whitespace above or below a long table must let the nat
 
 Cell drafts use the browser's automatic direction for their current raw text and inherit the cell's alignment, including explicit left, center and right alignment. Markdown link addresses and other syntax visible in the draft can influence its direction even when the rendered cell hides them. Plugin language and note/table direction remain separate. Focusing an external control ends the old pointer intent; a fresh source click retains its own intent through the return of focus. Temporary height belongs to its original rendered table and is removed when rendering completes, even while that table is disconnected.
 
+Edits complete only after the original active Source editor contains the exact proposed note. If the host rejects or rewrites a dispatch, keep its actual content and show an unconfirmed-edit notice. A cell draft stays editable when its original target remains available; otherwise it is available through **Recover interrupted cell drafts** for the current plugin session. Check the note before retrying, because a host error may occur after the edit was applied. Previews cannot write through an editor that has switched to Reading view.
+
 ### Ordinary GFM tables
 
 Obsidian's native table UI remains the default. With **Take over ordinary Markdown tables** enabled, ordinary GFM uses the same rendering and editing controls as structural tables while its source stays standard GFM. Turning the setting off restores the native UI immediately.

@@ -688,6 +688,46 @@ describe("Base promotion file transaction", () => {
     expect(host.trashed).toEqual([]);
   });
 
+  it.each(["reject", "rewrite"] as const)("retains generated records when the Base editor performs %s", async (outcome) => {
+    const host = memoryHost();
+    const editor = new MemoryEditor(SOURCE);
+    const service = new BasePromotionService(host.app);
+    const sourceFile = memoryFile("Folder/People.md");
+    const prepared = service.prepare(sourceTable(), sourceFile);
+    vi.spyOn(editor, "replaceRange").mockImplementation(() => {
+      if (outcome === "rewrite") editor.mutate("Concurrent content");
+    });
+
+    await expect(service.execute(editor as unknown as Editor, sourceTable(), prepared, sourceTarget(editor, sourceFile)))
+      .rejects.toThrow("Could not confirm the Base replacement");
+    expect(editor.getValue()).toBe(outcome === "reject" ? SOURCE : "Concurrent content");
+    expect(prepared.records.every(({ path }) => host.contents.has(path))).toBe(true);
+    expect(host.contents.get(prepared.manifestPath)).toBe(prepared.manifestContent);
+    expect(host.trashed).toEqual([]);
+  });
+
+  it.each(["reject", "rewrite"] as const)("does not report a restored table after the editor performs %s", async (outcome) => {
+    const host = memoryHost();
+    const editor = new MemoryEditor(SOURCE);
+    const service = new BasePromotionService(host.app);
+    const sourceFile = memoryFile("Folder/People.md");
+    const prepared = service.prepare(sourceTable(), sourceFile);
+    const target = sourceTarget(editor, sourceFile);
+    await service.execute(editor as unknown as Editor, sourceTable(), prepared, target);
+    const before = editor.getValue();
+    const metadata = promotionBlockAt(before, 0)!;
+    expect(metadata).not.toBeNull();
+    vi.spyOn(editor, "replaceRange").mockImplementation(() => {
+      if (outcome === "rewrite") editor.mutate("Concurrent content");
+    });
+
+    await expect(service.restore(editor as unknown as Editor, metadata, target, SOURCE))
+      .rejects.toThrow("Could not confirm the restored table");
+    expect(editor.getValue()).toBe(outcome === "reject" ? before : "Concurrent content");
+    expect(prepared.records.every(({ path }) => host.contents.has(path))).toBe(true);
+    expect(host.trashed).toEqual([]);
+  });
+
   it("requires acceptance bound to the prepared content report before creating any files", async () => {
     const host = memoryHost();
     const sourceFile = memoryFile("Folder/People.md");

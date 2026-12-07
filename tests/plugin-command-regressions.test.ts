@@ -301,6 +301,41 @@ describe("registered structural commands preserve protected blocks", () => {
   });
 });
 
+describe.each(["split-current-merged-cell", "insert-structural-table"] as const)("registered %s write confirmation", (id) => {
+  it.each(["accept", "reject", "rewrite"] as const)("reports the real editor outcome: %s", (outcome) => {
+    const source = id === "insert-structural-table" ? "" : "| H | < |\n| --- | --- |\n| A | B |";
+    const f = tableCommandEditor(source, EditorState.transactionFilter.of((transaction) => {
+      if (!transaction.docChanged || outcome === "accept") return transaction;
+      return outcome === "reject" ? [] : { changes: { from: 0, to: transaction.startState.doc.length, insert: "Concurrent content" } };
+    }));
+    try {
+      const commands: Command[] = [];
+      const plugin = Object.assign(Object.create(StructuralTablesPlugin.prototype) as StructuralTablesPlugin, {
+        app: f.app, settings: { ...DEFAULT_SETTINGS, language: "en" }, localizedCommands: [],
+        addCommand: (command: Command) => { commands.push(command); return command; },
+      }) as unknown as { registerCommands: () => void };
+      plugin.registerCommands();
+      if (source !== "") f.cm.dispatch({ selection: { anchor: 2 } });
+      const command = commands.find((candidate) => candidate.id === id)!;
+      expect(command.editorCallback).toBeDefined();
+      command.editorCallback!(f.editor, f.view);
+      const t = createTranslator("en");
+      const success = t(id === "insert-structural-table" ? "notice.inserted" : "operation.split");
+      if (outcome === "accept") {
+        expect(f.source()).not.toBe(source);
+        expect(notices).toEqual([success]);
+        expect(undo(f.cm)).toBe(true);
+        expect(f.source()).toBe(source);
+      } else {
+        expect(f.source()).toBe(outcome === "reject" ? source : "Concurrent content");
+        expect(notices).not.toContain(success);
+        expect(notices).toHaveLength(1);
+      }
+      expect(f.writes()).toBe(outcome === "reject" ? 0 : outcome === "accept" ? 2 : 1);
+    } finally { f.destroy(); }
+  });
+});
+
 describe("insert structural table command", () => {
   function runInsert(f: ReturnType<typeof tableCommandEditor>) {
     const commands: Command[] = [];

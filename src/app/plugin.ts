@@ -284,7 +284,7 @@ export class StructuralTablesPlugin extends Plugin {
         }
         const target = captureSourceConversionTarget(this.app, editor, info.file, isActive);
         if (target === null) { new Notice(t("notice.noFile")); return; }
-        if (!target.replace(range, TEMPLATE)) { new Notice(t("notice.insertTableLocation")); return; }
+        if (!target.replace(range, TEMPLATE)) { new Notice(t("notice.writeUnconfirmed")); return; }
         new Notice(t("notice.inserted"));
       },
     }));
@@ -455,8 +455,10 @@ export class StructuralTablesPlugin extends Plugin {
           menu, t, selection,
           (operation) => {
             if (!isActive()) return;
-            const result = target?.apply((_source, table) => operation(table));
-            new Notice(result == null ? t("notice.staleTable") : operationNotice(t, result.code));
+            try {
+              const result = target?.apply((_source, table) => operation(table));
+              new Notice(result == null ? t("notice.staleTable") : operationNotice(t, result.code));
+            } catch { new Notice(t("notice.writeUnconfirmed")); }
           },
           { direction: editorTableDirection(this.app, editor, selection.table, info instanceof MarkdownView ? info : undefined) },
         );
@@ -497,7 +499,7 @@ export class StructuralTablesPlugin extends Plugin {
     this.registerEvent(this.app.workspace.on("editor-paste", (event, editor) => {
       if (!isActive()) return;
       if (!this.settings.convertHtmlTablePaste || event.defaultPrevented || event.clipboardData === null) return;
-      const result = replaceSelectionFromClipboardTable(event.clipboardData, editor);
+      const result = replaceSelectionFromClipboardTable(event.clipboardData, editor, isActive);
       if (result === "native") return;
       event.preventDefault();
       const t = createTranslator(this.settings.language);
@@ -505,6 +507,7 @@ export class StructuralTablesPlugin extends Plugin {
       else if (result === "plain") new Notice(t("notice.clipboardPlainFallback"));
       else if (result === "blocked-empty") new Notice(t("notice.htmlEmptyTableBlocked"));
       else if (result === "blocked-boundary") new Notice(t("operation.invalidResult"));
+      else if (result === "blocked-write") new Notice(t("notice.writeUnconfirmed"));
       else if (result === "blocked-size") new Notice(t("notice.htmlTableTooLarge"));
       else new Notice(t("notice.htmlTextSemanticsBlocked"));
     }));
@@ -541,8 +544,13 @@ export class StructuralTablesPlugin extends Plugin {
     this.imageExport?.open(table, sourcePath, () => getInfo()?.file === context.file && context.isCurrent(), context.element);
   }
 
-  private replaceTable(editor: Editor, table: StructuralTable, source: string): void {
-    replaceTableSource(editor, table, source);
+  private replaceTable(editor: Editor, table: StructuralTable, source: string,
+    isCurrent: () => boolean = this.captureRuntime()): boolean {
+    try {
+      if (replaceTableSource(editor, table, source, isCurrent)) return true;
+    } catch { /* A dispatched edit may already have changed the note; do not compensate. */ }
+    new Notice(createTranslator(this.settings.language)("notice.writeUnconfirmed"));
+    return false;
   }
 
   private blockUnsafeTableWrite(table: StructuralTable): boolean {
@@ -556,20 +564,12 @@ export class StructuralTablesPlugin extends Plugin {
   private captureConversionTarget(editor: Editor, sourceFile: TFile | null): (() => boolean) | null {
     if (sourceFile === null) return null;
     const sourcePath = sourceFile.path;
+    const captured = markdownViewForEditor(this.app, editor);
+    if (captured === null || captured.file !== sourceFile) return null;
     const isActive = this.captureRuntime();
-    return () => {
-      if (!isActive()) return false;
-      if (sourceFile.path !== sourcePath || this.app.vault.getFileByPath(sourcePath) !== sourceFile) return false;
-      let current = false;
-      this.app.workspace.iterateAllLeaves((leaf) => {
-        if (
-          leaf.view instanceof MarkdownView
-          && leaf.view.editor === editor
-          && leaf.view.file === sourceFile
-        ) current = true;
-      });
-      return current;
-    };
+    return () => isActive() && sourceFile.path === sourcePath
+      && this.app.vault.getFileByPath(sourcePath) === sourceFile
+      && captured.file === sourceFile && markdownViewForEditor(this.app, editor, captured) === captured;
   }
 
   private hasActiveTableDraft(editor: Editor, file: TFile | null): boolean {
@@ -626,7 +626,7 @@ export class StructuralTablesPlugin extends Plugin {
           || !validateDocumentReplacement(originalNote, table.range, replacement)) {
           new Notice(t("notice.staleTable")); return;
         }
-        if (!target.replace(table.range, replacement)) { new Notice(t("notice.staleTable")); return; }
+        if (!target.replace(table.range, replacement)) { new Notice(t("notice.writeUnconfirmed")); return; }
         new Notice(t("notice.convertedHtmlTable"));
       },
     }));
@@ -674,7 +674,7 @@ export class StructuralTablesPlugin extends Plugin {
           || !validateDocumentReplacement(originalNote, target.range, replacement, true)) {
           new Notice(t("notice.staleTable")); return;
         }
-        if (!binding.replace(target.range, replacement)) { new Notice(t("notice.staleTable")); return; }
+        if (!binding.replace(target.range, replacement)) { new Notice(t("notice.writeUnconfirmed")); return; }
         new Notice(t("notice.convertedMarkdownTable"));
       },
     }));
@@ -713,7 +713,7 @@ export class StructuralTablesPlugin extends Plugin {
           new Notice(t("notice.staleTable"));
           return;
         }
-        this.replaceTable(editor, reparsed, source);
+        if (!this.replaceTable(editor, reparsed, source, targetIsCurrent)) return;
         new Notice(t("notice.formatted"));
       },
     }));
@@ -794,7 +794,7 @@ export class StructuralTablesPlugin extends Plugin {
       new Notice(operationNotice(t, validated.code));
       return;
     }
-    this.replaceTable(editor, current.table, validated.source);
+    if (!this.replaceTable(editor, current.table, validated.source)) return;
     new Notice(t("notice.sheetsMigrated"));
   }
 
@@ -827,7 +827,7 @@ export class StructuralTablesPlugin extends Plugin {
     const t = createTranslator(this.settings.language);
     if (this.blockUnsafeTableWrite(table)) return;
     try {
-      const target = captureBaseEditorTarget(editor, getInfo);
+      const target = captureBaseEditorTarget(editor, getInfo, this.captureConversionTarget(editor, sourceFile) ?? (() => false));
       const service = this.basePromotionService;
       const prepared = service.prepare(table, sourceFile);
       const expandsStructure = table.structural;
@@ -881,7 +881,7 @@ export class StructuralTablesPlugin extends Plugin {
       return;
     }
     try {
-      const target = captureBaseEditorTarget(editor, getInfo);
+      const target = captureBaseEditorTarget(editor, getInfo, this.captureConversionTarget(editor, sourceFile) ?? (() => false));
       const source = await service.restorationSource(metadata);
       service.assertActive();
       target.assertCurrent();
@@ -1029,7 +1029,7 @@ export class StructuralTablesPlugin extends Plugin {
 
   private applyOperation(editor: Editor, table: StructuralTable, result: OperationResult): void {
     const verified = validateTableOperationInDocument(editor.getValue(), table, result);
-    if (verified.changed) this.replaceTable(editor, table, verified.source);
+    if (verified.changed && !this.replaceTable(editor, table, verified.source)) return;
     new Notice(operationNotice(createTranslator(this.settings.language), verified.code));
   }
 

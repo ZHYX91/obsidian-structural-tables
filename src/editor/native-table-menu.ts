@@ -137,7 +137,7 @@ export class NativeTableMenuBridge {
     if (hasSelectionMenuItems(selection)) {
       addSelectionMenuItems(
         menu, t, selection,
-        (operation) => { if (!this.disposed && target.isCurrent()) this.applyMenuOperation(markdownView.editor, table, operation); },
+        (operation) => { if (!this.disposed && target.isCurrent()) this.applyMenuOperation(markdownView.editor, table, operation, target.isCurrent); },
       );
     }
     const transposeTarget = captureEditorTransposeTarget(
@@ -193,7 +193,8 @@ export class NativeTableMenuBridge {
     }
   }
 
-  private applyMenuOperation(editor: Editor, expected: StructuralTable, operation: TableOperation): void {
+  private applyMenuOperation(editor: Editor, expected: StructuralTable, operation: TableOperation,
+    isCurrent: () => boolean): void {
     if (this.disposed) return;
     const t = createTranslator(this.getSettings().language);
     const snapshot = new TableDocumentSnapshot(editor.getValue());
@@ -210,7 +211,12 @@ export class NativeTableMenuBridge {
       return;
     }
     if (result.changed) {
-      replaceTableSource(editor, current, result.source);
+      try {
+        if (!replaceTableSource(editor, current, result.source, () => !this.disposed && isCurrent())) {
+          new Notice(t("notice.writeUnconfirmed"));
+          return;
+        }
+      } catch { new Notice(t("notice.writeUnconfirmed")); return; }
     }
     new Notice(operationNotice(t, result.code));
   }

@@ -21,12 +21,10 @@ export function captureEditorTransposeTarget(
   const target = captureEditorTableCommandTarget(app, editor, table, viewHint, isActive);
   if (target === null) return null;
   const apply = (): void => {
-    const result = target.apply((_source, current) => transposeTable(current));
-    if (result === null) {
-      new Notice(t("notice.staleTable"));
-      return;
-    }
-    new Notice(operationNotice(t, result.code));
+    try {
+      const result = target.apply((_source, current) => transposeTable(current));
+      new Notice(result === null ? t("notice.staleTable") : operationNotice(t, result.code));
+    } catch { new Notice(t("notice.writeUnconfirmed")); }
   };
   return { ...target, apply };
 }

@@ -2,7 +2,7 @@
 import MarkdownIt from "markdown-it";
 import { history, undo, redo, undoDepth } from "@codemirror/commands";
 import { Decoration, EditorView } from "@codemirror/view";
-import { Compartment, StateEffect } from "@codemirror/state";
+import { Compartment, StateEffect, EditorState } from "@codemirror/state";
 import { App, Component, MarkdownRenderer } from "obsidian";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PlainGfmConversionService, PlainGfmModal, type PlainGfmTarget } from "../src/app/plain-gfm-modal";
@@ -206,6 +206,24 @@ describe("GFM preview and editor entry points", () => {
     button(modal.contentEl, "Replace table").click();
     await vi.waitFor(() => expect(notices).toContain(t("gfm.replaceFailed")));
     expect(f.source()).toBe(SOURCE); expect(f.writes()).toBe(0);
+  });
+
+  it.each(["reject", "rewrite", "throw-after"] as const)("reports an unconfirmed replacement and keeps the actual host result: %s", async (outcome) => {
+    const { f, modal } = makeModal();
+    await previewReady(modal);
+    const proposed = modal.contentEl.querySelector("pre")!.textContent!;
+    f.cm.dispatch({ effects: StateEffect.appendConfig.of(EditorState.transactionFilter.of((transaction) => {
+      if (!transaction.docChanged || outcome === "throw-after") return transaction;
+      return outcome === "reject" ? [] : { changes: { from: 0, to: transaction.startState.doc.length, insert: "Concurrent content" } };
+    })) });
+    if (outcome === "throw-after") {
+      const dispatch = f.cm.dispatch.bind(f.cm);
+      vi.spyOn(f.cm, "dispatch").mockImplementation((...transactions) => { dispatch(...transactions); throw new Error("Host failed after applying"); });
+    }
+    button(modal.contentEl, "Replace table").click();
+    await vi.waitFor(() => expect(notices).toContain(t("gfm.replaceFailed")));
+    expect(f.source()).toBe(outcome === "reject" ? SOURCE : outcome === "rewrite" ? "Concurrent content" : proposed);
+    expect(f.writes()).toBe(outcome === "reject" ? 0 : 1);
   });
 
   it("does not let an earlier render overwrite a newer orientation", async () => {

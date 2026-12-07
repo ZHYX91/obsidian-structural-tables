@@ -16,11 +16,15 @@ export function captureSourceConversionTarget(app: App, editor: Editor, file: TF
     isCurrent,
     replace: (range: SourceRange, source: string): boolean => {
       if (!isCurrent() || range.from < 0 || range.to < range.from || range.to > document.length) return false;
-      context.view.dispatch({
-        changes: { from: range.from, to: range.to, insert: source },
-        selection: { anchor: range.from + source.length },
-        annotations: isolateHistory.of("full"),
-      });
+      try {
+        context.view.dispatch({
+          changes: { from: range.from, to: range.to, insert: source },
+          selection: { anchor: range.from + source.length },
+          annotations: isolateHistory.of("full"),
+        });
+      } catch { return false; }
+      const expected = document.sliceString(0, range.from) + source + document.sliceString(range.to);
+      if (!isActive() || !context.isCurrent() || context.view.state.doc.toString() !== expected) return false;
       context.view.focus();
       return true;
     },

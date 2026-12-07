@@ -1,15 +1,13 @@
 // @vitest-environment happy-dom
 
 import { redo, undo } from "@codemirror/commands";
-import type { Editor } from "obsidian";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { structuralTableToDelimited } from "../src/core/interchange";
 import { parseEditableTables } from "../src/core/parser";
 import { removeTable, transposeTable } from "../src/core/operations";
 import { validateTableOperationInDocument } from "../src/core/table-operation-document";
 import { tableCommandEditor } from "./helpers/table-command-editor";
-import type { StructuralTable } from "../src/core/model";
 import { positionAfterReplacement, replaceTableSource } from "../src/editor/table-replacement";
 
 describe("table source replacement", () => {
@@ -22,23 +20,18 @@ describe("table source replacement", () => {
     expect(positionAfterReplacement({ line: 4, ch: 2 }, source)).toEqual(expected);
   });
 
-  it("replaces the exact table range and moves the cursor to the replacement end", () => {
-    const from = { line: 2, ch: 0 };
-    const to = { line: 4, ch: 7 };
-    const replaceRange = vi.fn();
-    const setCursor = vi.fn();
-    const editor = {
-      offsetToPos: vi.fn((offset: number) => offset === 10 ? from : to),
-      replaceRange,
-      setCursor,
-    } as unknown as Editor;
-    const table = { range: { from: 10, to: 42 } } as StructuralTable;
-    const source = "| A |\r\n| --- |";
-
-    replaceTableSource(editor, table, source);
-
-    expect(replaceRange).toHaveBeenCalledWith(source, from, to);
-    expect(setCursor).toHaveBeenCalledWith({ line: 3, ch: 7 });
+  it("replaces the exact table range and moves the real editor cursor to the replacement end", () => {
+    const original = "Before\n\n| A |\n| --- |\n| old |\n\nAfter";
+    const f = tableCommandEditor(original);
+    try {
+      const table = parseEditableTables(original).tables[0]!;
+      const replacement = "| New |\n| --- |\n| value |";
+      expect(replaceTableSource(f.editor, table, replacement)).toBe(true);
+      expect(f.source()).toBe(`Before\n\n${replacement}\n\nAfter`);
+      expect(f.cm.state.selection.main.anchor).toBe("Before\n\n".length + replacement.length);
+      expect(undo(f.cm)).toBe(true);
+      expect(f.source()).toBe(original);
+    } finally { f.destroy(); }
   });
 });
 

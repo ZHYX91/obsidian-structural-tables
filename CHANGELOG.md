@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Preserve horizontal rules, line breaks, empty list markers and nonbreaking spaces beside pasted HTML tables, including unwrapped tables and ordinary div or list wrappers. Mixed clipboard content stays with native paste instead of being reduced to the table alone.
+
 ## 0.11.10 - 2026-12-05
 
 - Preserve visible text when pasted HTML tables use CSS variables for whitespace or visibility.

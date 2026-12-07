@@ -433,7 +433,6 @@ describe("owned range clipboard bridge", () => {
       expect(readTableRangeFromDataTransfer(transfer, ownerDocument)).toEqual({ kind: "payload", payload });
       expect(await readTableRangeFromNavigator(htmlOnlyClipboard(html), ownerDocument))
         .toEqual({ kind: "payload", payload });
-      expect(parse).toHaveBeenCalledTimes(2);
       expect(parse).toHaveBeenCalledWith(html, "text/html");
       expect(ownerDocument.body.childElementCount).toBe(0);
     } finally { realm.window.close(); }

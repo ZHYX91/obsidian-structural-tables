@@ -153,7 +153,7 @@ const en = {
   "notice.clipboardFailed": "Could not write to the clipboard.",
   "notice.clipboardUnsupported": "This clipboard content cannot be pasted safely into a cell. Your edit has been kept.",
   "notice.clipboardPlainFallback": "Pasted the complete plain-text alternative. Rich formatting and attachments may need to be added separately.",
-  "notice.rangeClipboardUnsupported": "This clipboard does not contain a compatible Structural Tables cell range.",
+  "notice.rangeClipboardUnsupported": "This clipboard does not contain a compatible Structural Tables cell range. Copy the range again, use Paste as plain text in a cell, or paste the complete content into the note editor.",
   "notice.rangePasteDraft": "Finish or cancel the cell draft before pasting copied cells.",
   "notice.rangeClipboardWriteFailed": "Could not copy the selected cells. The table was not changed.",
   "notice.rangeClipboardReadFailed": "Could not read a compatible selected-cell range from the clipboard.",

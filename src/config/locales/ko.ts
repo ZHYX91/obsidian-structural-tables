@@ -155,7 +155,7 @@ const ko = {
   "notice.clipboardFailed": "클립보드에 복사하지 못했습니다.",
   "notice.clipboardUnsupported": "이 클립보드 내용은 셀에 안전하게 붙여넣을 수 없습니다. 편집 중인 내용은 유지됩니다.",
   "notice.clipboardPlainFallback": "전체 일반 텍스트 버전을 붙여넣었습니다. 서식과 첨부 파일은 별도로 추가해야 할 수 있습니다.",
-  "notice.rangeClipboardUnsupported": "클립보드에 현재 표와 호환되는 Structural Tables 셀 범위가 없습니다.",
+  "notice.rangeClipboardUnsupported": "클립보드에 호환되는 Structural Tables 셀 범위가 없습니다. 범위를 다시 복사하거나, 셀 안에서 일반 텍스트로 붙여넣거나, 노트 편집기에 전체 내용을 붙여넣으세요.",
   "notice.rangePasteDraft": "복사한 셀 범위를 붙여넣기 전에 현재 셀 편집을 완료하거나 취소하세요.",
   "notice.rangeClipboardWriteFailed": "선택한 셀을 복사하지 못했습니다. 표는 변경되지 않았습니다.",
   "notice.rangeClipboardReadFailed": "클립보드에서 호환되는 셀 범위를 읽지 못했습니다.",

@@ -179,6 +179,19 @@ describe("frozen transpose editor ownership", () => {
     expect(document.activeElement).toBe(external);
   });
 
+  it("rejects a replacement view container while the old editor remains connected", () => {
+    const f = fixture();
+    const target = captureEditorTransposeTarget(f.app, f.state.editor, f.table, t, f.view)!;
+    const replacement = document.body.appendChild(document.createElement("div"));
+    f.view.containerEl = replacement;
+    expect(f.cm.dom.isConnected).toBe(true);
+    expect(target.isCurrent()).toBe(false);
+    target.apply();
+    expect(f.state.source()).toBe(SOURCE);
+    expect(f.state.writes()).toBe(0);
+    expect(undoDepth(f.cm.state)).toBe(0);
+  });
+
   it("requires a verified CodeMirror editor and ignores byte-identical embedded decoys", () => {
     const f = fixture();
     const decoy = editorState();

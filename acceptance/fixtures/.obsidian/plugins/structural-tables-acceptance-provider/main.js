@@ -1,5 +1,8 @@
 const { Plugin, MarkdownView, Notice, TFile, Component, MarkdownRenderer, Modal } = require("obsidian");
 
+const RELEASE_FIXTURE = "Release editor and clipboard safety.md";
+const RELEASE_DRAFT = "RELEASE-DRAFT-RETRY";
+
 function observeFidelityClipboard() {
   try {
     const clipboard = require("electron").clipboard;
@@ -31,7 +34,101 @@ function observeFidelityClipboard() {
 }
 
 module.exports = class extends Plugin {
+  async releaseFixtureView() {
+    const { vault, workspace } = this.app;
+    const marker = JSON.parse(await vault.adapter.read(".obsidian-acceptance/marker.json"));
+    const view = workspace.getActiveViewOfType(MarkdownView);
+    if (marker.kind !== "obsidian-plugin-acceptance-vault" || marker.schemaVersion !== 3
+      || marker.pluginId !== "structural-tables" || marker.state !== "runtime-ready"
+      || view?.file?.path !== RELEASE_FIXTURE || view.getMode() !== "source"
+      || !view.editor.getValue().includes("<!-- structural-tables-release-editor-fixture -->")) {
+      throw new Error("Open the marked release fixture in the isolated acceptance editor.");
+    }
+    return view;
+  }
+
+  async armReleaseWriteRefusal() {
+    const view = await this.releaseFixtureView();
+    this.releaseWriteRestore?.();
+    const { editor, file } = view;
+    const cm = editor.cm;
+    const source = editor.getValue();
+    if (cm?.state?.doc?.toString() !== source || typeof cm.dispatch !== "function") {
+      throw new Error("The fixture's complete-note CodeMirror editor is unavailable.");
+    }
+    const originalDispatch = cm.dispatch;
+    const notice = new Notice("Acceptance fixture armed for one cell write.", 18000);
+    const restore = () => {
+      clearTimeout(expiry);
+      if (cm.dispatch === guardedDispatch) cm.dispatch = originalDispatch;
+      this.releaseWriteRestore = undefined;
+      notice.hide();
+    };
+    const guardedDispatch = function (...transactions) {
+      const changes = transactions[0]?.changes;
+      if (view.file === file && file.path === RELEASE_FIXTURE && view.editor === editor
+        && view.getMode() === "source" && editor.getValue() === source
+        && view.containerEl.querySelector("textarea.structural-tables-cell-editor")?.value === RELEASE_DRAFT
+        && typeof changes?.insert === "string" && changes.insert.includes(RELEASE_DRAFT)) {
+        restore();
+        new Notice("Acceptance fixture refused one cell write.", 18000);
+        return;
+      }
+      return originalDispatch.apply(this, transactions);
+    };
+    const expiry = setTimeout(restore, 120000);
+    cm.dispatch = guardedDispatch;
+    this.releaseWriteRestore = restore;
+  }
+
+  async armReleaseReadingSwitch() {
+    const view = await this.releaseFixtureView();
+    this.releaseReadingRestore?.();
+    const { leaf, file } = view;
+    const ownerDocument = view.containerEl.ownerDocument;
+    const notice = new Notice("Waiting for the real transpose confirmation.", 18000);
+    const restore = () => {
+      clearInterval(poll);
+      clearTimeout(expiry);
+      this.releaseReadingRestore = undefined;
+      notice.hide();
+    };
+    const poll = setInterval(() => {
+      if (leaf.view !== view || view.file !== file || view.getMode() !== "source") {
+        restore();
+        return;
+      }
+      const dialog = Array.from(ownerDocument.querySelectorAll(".modal-title")).find(
+        (title) => title.textContent.trim() === "Transpose whole table?" && title.getClientRects().length > 0,
+      );
+      if (!dialog) return;
+      restore();
+      const original = leaf.getViewState();
+      void leaf.setViewState({ ...original, state: { ...original.state, mode: "preview" } }).then(() => {
+        if (leaf.view instanceof MarkdownView && leaf.view.file === file && leaf.view.getMode() === "preview") {
+          new Notice("Acceptance fixture switched this note to Reading View.", 18000);
+        }
+      }).catch((error) => new Notice(String(error)));
+    }, 100);
+    const expiry = setTimeout(restore, 120000);
+    this.releaseReadingRestore = restore;
+  }
+
   onload() {
+    this.addCommand({
+      id: "refuse-release-cell-write",
+      name: "Refuse next release fixture cell write",
+      callback: () => this.armReleaseWriteRefusal().catch((error) => new Notice(String(error))),
+    });
+    this.addCommand({
+      id: "switch-release-reading-on-transpose",
+      name: "Switch release fixture to Reading on transpose preview",
+      callback: () => this.armReleaseReadingSwitch().catch((error) => new Notice(String(error))),
+    });
+    this.register(() => {
+      this.releaseWriteRestore?.();
+      this.releaseReadingRestore?.();
+    });
     // Explicit synthetic input preparation only; no product actions or verdicts.
     this.addCommand({
       id: "prepare-audit-html-literal-roundtrip",

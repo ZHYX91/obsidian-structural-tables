@@ -8,12 +8,18 @@
 <button id="text">Copy ordinary marker text</button>
 <button id="value">Copy ordinary attribute value</button>
 <button id="carrier">Copy malformed actual carrier</button>
+<button id="mixed-native">Copy mixed HTML with an ordinary table</button>
+<button id="mixed-owned">Copy mixed HTML with an owned table range</button>
 <output id="status" aria-live="polite"></output>
 <script>
 const samples = {
   text: ['<span>data-structural-tables-range</span>', 'data-structural-tables-range'],
   value: ['<span title="data-structural-tables-range">Safe</span>', 'Safe'],
   carrier: ['<table data-structural-tables-range="bad"><tr><td>Fallback</td></tr></table>', 'Fallback'],
+  'mixed-native': ['<div>MIXED-BEFORE</div><table><tr><td>MIXED-CELL</td></tr></table><div>MIXED-AFTER</div>',
+    'MIXED-BEFORE\nMIXED-CELL\nMIXED-AFTER'],
+  'mixed-owned': ['<p>OWNED-BEFORE</p><table data-structural-tables-range="{&quot;version&quot;:1,&quot;rows&quot;:1,&quot;columns&quot;:2,&quot;owners&quot;:[[&quot;o0&quot;,&quot;o1&quot;]],&quot;rawByOwner&quot;:{&quot;o0&quot;:&quot;Carrier A&quot;,&quot;o1&quot;:&quot;Carrier B&quot;}}"><tbody><tr><th>Carrier A</th><th>Carrier B</th></tr></tbody></table><p>OWNED-AFTER</p>',
+    'OWNED-BEFORE\nCarrier A\tCarrier B\nOWNED-AFTER'],
 };
 for (const [id, [html, text]] of Object.entries(samples)) {
   document.getElementById(id).onclick = async () => {

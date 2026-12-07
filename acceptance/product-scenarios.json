@@ -1014,6 +1014,30 @@
       "expected": [
         "Protected literal blocks cannot become source-writing table targets; real adjacent tables remain usable. Actual editing plus host Undo/Redo restores the complete note, including the unchanged reference Tab and protected samples."
       ]
+    },
+    {
+      "id": "release-editor-and-clipboard-safety",
+      "title": "Verify host write refusal, stale transpose and mixed HTML clipboard safety",
+      "surfaces": [
+        "desktop",
+        "android-emulator"
+      ],
+      "requiredCapabilities": {
+        "desktop": [],
+        "android-emulator": [
+          "touch.doubleTap",
+          "touch.longPress"
+        ]
+      },
+      "steps": [
+        "On desktop, in the managed Edge preview open Clipboard range markers.html. Copy Mixed HTML with an ordinary table and paste on the blank line in Release editor and clipboard safety.md in Source mode. Verify both surrounding markers and the table cell survive native paste, then undo once. Copy Mixed HTML with an owned table range. In Live Preview select the two target grid cells, paste via the real host, and verify refusal, retained grid selection and unchanged cells. Confirm the same clipboard is refused with an active cell draft. Android does not claim the external Edge HTML path.",
+        "On both platforms open Release editor and clipboard safety.md in Live Preview. Arm Refuse next release fixture cell write, then open the Alpha cell and replace its value with RELEASE-DRAFT-RETRY. Finish through the product keyboard or cell menu. Verify the fixture refusal notice, the product's notice, and the still-editable draft. Finish again and verify it applies. Use one host Undo to restore the original table, with no other source or history changes.",
+        "With no active draft, arm Switch release fixture to Reading on transpose preview, then invoke the real transpose command within the table. Observe the same note enter Reading View while the original confirmation is open. If the confirmation remains, click Continue and observe refusal. If the host closes it, record the closure separately. Reopen Live Preview and confirm a fresh transpose succeeds, then undo once. Leave the complete original fixture in place for the closed native Vault check."
+      ],
+      "expected": [
+        "Desktop native paste keeps both outer markers; a mixed owned carrier cannot overwrite a selected grid range or active cell draft.",
+        "The refused write keeps the draft editable; its retry commits once and a single Undo restores the original. A confirmation captured before a mode switch cannot write, and a fresh confirmation forms one host Undo step."
+      ]
     }
   ]
 }

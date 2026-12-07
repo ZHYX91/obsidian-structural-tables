@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.11.11 - 2026-12-07
 
 - Preserve horizontal rules, line breaks, empty list markers and nonbreaking spaces beside pasted HTML tables, including unwrapped tables and ordinary div or list wrappers. Mixed clipboard content stays with native paste instead of being reduced to the table alone.
+- Refuse a copied table range when the clipboard also contains other content or the copied cells have changed, preserving the active selection and draft.
+- Keep cell drafts recoverable until Obsidian confirms the write, and refuse stale table previews after the editor or view changes.
 
 ## 0.11.10 - 2026-12-05
 

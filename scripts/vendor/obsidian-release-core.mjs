@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { setTimeout as delay } from "node:timers/promises";
 
-export const RELEASE_CORE_VERSION = "3.2.3";
+export const RELEASE_CORE_VERSION = "3.2.4";
 export const RELEASE_CORE_PACKAGE_NAME = "@zhyx/obsidian-release-core";
 export const RELEASE_CORE_VENDOR_LOCK_SCHEMA_VERSION = 2;
 export const CANDIDATE_BUNDLE_SCHEMA_VERSION = 3;
@@ -2197,14 +2197,22 @@ jobs:
         shell: bash
         env:
           DEFAULT_BRANCH: \${{ github.event.repository.default_branch }}
+          RELEASE_MODE: \${{ github.event.inputs.mode }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
             [[ "$GITHUB_REF_NAME" =~ ^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$ ]]
             test "$(git rev-parse "refs/tags/$GITHUB_REF_NAME^{commit}")" = "$GITHUB_SHA"
+            git merge-base --is-ancestor "$GITHUB_SHA" "origin/$DEFAULT_BRANCH"
+          else
+            [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && "$RELEASE_MODE" == "verify" && "$GITHUB_REF_TYPE" == "branch" ]]
+            if [[ "$GITHUB_REF_NAME" == release/* && "$GITHUB_REF_NAME" != "$DEFAULT_BRANCH" ]]; then
+              git merge-base --is-ancestor "origin/$DEFAULT_BRANCH" "$GITHUB_SHA"
+            else
+              git merge-base --is-ancestor "$GITHUB_SHA" "origin/$DEFAULT_BRANCH"
+            fi
           fi
-          git merge-base --is-ancestor "$GITHUB_SHA" "origin/$DEFAULT_BRANCH"
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
 
       - name: Set up exact Node.js

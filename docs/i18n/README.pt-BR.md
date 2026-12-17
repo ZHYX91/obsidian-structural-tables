@@ -104,13 +104,15 @@ Se a tabela não aparecer como esperado, use **Verificar tabelas estruturais da 
 
 Clique numa célula na pré-visualização. Enter salva e avança, Shift+Enter insere quebra de linha e Escape cancela. Arraste a alça para mover linhas ou colunas.
 
-Conclua a edição da célula e amplie a seleção com Shift e as setas. `Delete` ou `Backspace` apaga o conteúdo e mantém as linhas, as colunas, os cabeçalhos e as células mescladas. Para remover linhas, colunas ou a tabela inteira, use a opção de exclusão correspondente no menu de contexto. Basta desfazer uma vez para reverter a alteração.
+Conclua a edição da célula e amplie a seleção com Shift e as setas. Por padrão, `Delete` ou `Backspace` apaga o conteúdo e mantém as linhas, as colunas, os cabeçalhos e as células mescladas. Para remover linhas, colunas ou a tabela inteira, use a opção de exclusão correspondente no menu de contexto. Basta desfazer uma vez para reverter a alteração.
+
+**Teclas de exclusão** — Limpar apenas o conteúdo · Excluir a tabela ao selecionar tudo · Excluir linhas, colunas ou tabelas inteiras
 
 “**Transpor tabela inteira (trocar linhas e colunas)**” troca as linhas e colunas de toda a tabela, mesmo quando você seleciona só algumas células. Se o alinhamento das colunas ou a sintaxe Markdown precisar mudar, confira a confirmação. Desfazer uma vez recupera a tabela original.
 
 ### Tabelas Markdown comuns
 
-As tabelas GFM comuns usam o editor nativo do Obsidian por padrão. Ative “Editar também tabelas Markdown comuns” para usar os controles do Structural Tables. Se uma linha tiver mais células no Markdown que o cabeçalho, parte do conteúdo pode ficar oculta. Abra “Editar código Markdown da tabela” e corrija essas células antes de alterar a estrutura.
+As tabelas GFM comuns usam o editor nativo do Obsidian por padrão. Ative “Ativar o plugin em tabelas Markdown comuns” para usar os controles do Structural Tables. Se uma linha tiver mais células no Markdown que o cabeçalho, parte do conteúdo pode ficar oculta. Abra “Editar código Markdown da tabela” e corrija essas células antes de alterar a estrutura.
 
 ### Fórmulas e quebras de linha
 

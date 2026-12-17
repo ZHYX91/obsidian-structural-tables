@@ -709,6 +709,50 @@ describe("Grid selection, handles and menus", () => {
     }
   });
 
+  it.each([
+    ["table", "all", "Delete", 0, 0],
+    ["table", "row", "Backspace", 3, 3],
+    ["structure", "all", "Backspace", 0, 0],
+    ["structure", "row", "Delete", 2, 3],
+    ["structure", "column", "Backspace", 3, 2],
+    ["structure", "partial", "Delete", 3, 3],
+  ] as const)("applies %s to %s with %s in one undo step", (deleteKeyBehavior, area, key, rows, columns) => {
+    const source = "| H | V | < |\n| --- || --- | --- |\n| A | B | C |\n| D | E | F |";
+    const { parent, view } = mountEditor(source, { anchor: source.length }, [history()], undefined, { deleteKeyBehavior });
+    try {
+      const cell = (row: number, column: number) => parent.querySelector<HTMLElement>(
+        `[data-structural-row='${row}'][data-structural-column='${column}']`,
+      )!;
+      dispatchPointerDown(cell(area === "row" || area === "partial" ? 1 : 0, 0), "mouse");
+      const end = cell(area === "row" || area === "partial" ? 1 : 2, area === "column" ? 0 : area === "partial" ? 1 : 2);
+      end.dispatchEvent(new Event("pointerover", { bubbles: true, cancelable: true }));
+      const active = document.activeElement as HTMLElement;
+      if (rows * columns < 9) {
+        const repeat = new KeyboardEvent("keydown", { key, repeat: true, bubbles: true, cancelable: true });
+        dispatchScopeCaptureThenDom(active, repeat);
+        expect(repeat.defaultPrevented).toBe(true);
+        expect(view.state.doc.toString()).toBe(source);
+      }
+      expect(dispatchOwnedGridKey(active, key).defaultPrevented).toBe(true);
+      const changed = view.state.doc.toString();
+      if (!rows) expect(changed).toBe("");
+      else {
+        const table = parseEditableTables(changed).tables[0]!;
+        expect(table.valid).toBe(true);
+        expect(table.rows).toHaveLength(rows);
+        expect(table.columnCount).toBe(columns);
+        expect(changed).not.toContain("A");
+        expect(changed).toContain("F");
+        if (area === "partial") expect(changed).toContain("C");
+      }
+      expect(undoDepth(view.state)).toBe(1);
+      expect(undo(view)).toBe(true);
+      expect(view.state.doc.toString()).toBe(source);
+    } finally {
+      view.destroy();
+    }
+  });
+
   it("runs Scope capture and DOM fallback through one clear handler without duplicate writes", () => {
     const source = "| H | V |\n| --- || --- |\n| A | B |";
     let writes = 0;

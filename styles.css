@@ -783,6 +783,31 @@ body > .structural-tables-image-stage[inert] {
   overflow-wrap: anywhere;
 }
 
+.structural-tables-settings-panel .setting-item-description {
+  white-space: pre-line;
+}
+
+.structural-tables-settings-panel .setting-item-control {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.structural-tables-settings-panel select.dropdown:not(.is-measuring) {
+  max-inline-size: 100%;
+  text-overflow: ellipsis;
+}
+
+@container (max-width: 32rem) {
+  .structural-tables-settings-panel .setting-item:has(select.dropdown) {
+    flex-wrap: wrap;
+    gap: var(--size-4-2);
+  }
+
+  .structural-tables-settings-panel .setting-item:has(select.dropdown) .setting-item-info {
+    flex-basis: 100%;
+  }
+}
+
 .structural-tables-settings-save-status {
   align-items: center;
   background: var(--background-secondary);

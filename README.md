@@ -110,7 +110,7 @@ If the table looks wrong, run **Validate structural tables in current note** fro
 
 Enter saves and moves down a row, adding one at the bottom. Tab moves to the next visible cell. Use Cmd/Ctrl+B or Cmd/Ctrl+I to format a draft; Undo affects that draft until you save. Alt-click a link label to edit it without opening the link.
 
-Select cells with Shift+Arrow. Delete or Backspace clears their contents and keeps the rows, headers and merges. To remove rows, columns or the whole table, choose the corresponding Delete action in its context menu. One Undo restores the change.
+Select cells with Shift+Arrow. By default, Delete or Backspace clears their contents and keeps the rows, headers and merges. To remove rows, columns or the whole table, choose the corresponding Delete action in its context menu. One Undo restores the change. In **General → Delete key behavior**, you can choose to delete the table when all cells are selected, or also delete fully selected rows and columns.
 
 Click a row or column handle to select it. Shift-click another handle to extend the selection, then drag a selected handle to move the group.
 
@@ -152,13 +152,13 @@ Shift+Enter adds a visual line break (`<br>`). If a formula contains a literal p
 
 ### Ordinary GFM tables
 
-Ordinary Markdown tables use Obsidian’s editor by default. Enable **Take over ordinary Markdown tables** for Structural Tables controls. If a row contains more cells than the header, some text is hidden and the plugin blocks edits. Choose **Edit table source** and add the missing header columns or move the extra text.
+Ordinary Markdown tables use Obsidian’s editor by default. Enable **Enable this plugin for ordinary Markdown tables** for Structural Tables controls. If a row contains more cells than the header, some text is hidden and the plugin blocks edits. Choose **Edit table source** and add the missing header columns or move the extra text.
 
 ### Pasting and copying
 
 #### Import an HTML table
 
-With **Preserve pasted HTML table spans** enabled, paste a table into the note’s Markdown editor to keep supported merged cells and line breaks. If the formatting cannot be preserved, the plugin may paste plain text or hand the paste back to Obsidian. If it cannot safely paste the content, your selection stays intact.
+With **Keep merged cells when pasting tables** enabled, paste a table into the note’s Markdown editor to keep supported merged cells and line breaks. If the formatting cannot be preserved, the plugin may paste plain text or hand the paste back to Obsidian. If it cannot safely paste the content, your selection stays intact.
 
 #### Copy or cut selected cells
 
@@ -203,8 +203,8 @@ The settings page has **General**, **Views**, and **Appearance** tabs.
 
 Choose **Follow Obsidian** or select one of twelve interface languages: English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Português (Brasil), Русский, Tiếng Việt, and العربية. Automatic selection follows Obsidian and falls back to English when the language is unavailable. Your choice changes the plugin's menus and messages, not your note contents or table direction.
 
-- **General**: usage guide and issue-reporting links, language, HTML-table paste conversion, and conflict warnings.
-- **Views**: Reading view, Live Preview, diagnostics, and the default-off **Take over ordinary Markdown tables** option.
+- **General**: usage guide and issue-reporting links, language, HTML-table paste conversion, delete key behavior, and conflict warnings.
+- **Views**: Reading view, Live Preview, diagnostics, and the default-off **Enable this plugin for ordinary Markdown tables** option.
 - **Appearance**: Follow theme, Grid, or Three-line table; table width/alignment; comfortable or compact spacing; optional alternating rows.
 
 Choose **Follow theme** to keep the theme’s borders and header colors, **Grid** for visible cell borders, or **Three-line table** for horizontal rules around the table and below its column headers.

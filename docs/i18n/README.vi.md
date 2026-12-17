@@ -104,13 +104,15 @@ Nếu bảng hiển thị không đúng, hãy chạy lệnh **Kiểm tra bảng 
 
 Nhấp vào ô trong bản xem trước để sửa. Enter lưu và chuyển ô, Shift+Enter xuống dòng, Escape hủy. Kéo tay nắm hàng hoặc cột để di chuyển.
 
-Kết thúc chỉnh sửa ô, rồi giữ Shift và dùng các phím mũi tên để mở rộng vùng chọn. `Delete` hoặc `Backspace` chỉ xóa nội dung, giữ nguyên hàng, cột, tiêu đề và các ô đã gộp. Để xóa hàng, cột hoặc cả bảng, chọn mục xóa tương ứng trong menu ngữ cảnh. Bạn có thể hoàn tác thay đổi bằng một lần thao tác.
+Kết thúc chỉnh sửa ô, rồi giữ Shift và dùng các phím mũi tên để mở rộng vùng chọn. Theo mặc định, `Delete` hoặc `Backspace` chỉ xóa nội dung, giữ nguyên hàng, cột, tiêu đề và các ô đã gộp. Để xóa hàng, cột hoặc cả bảng, chọn mục xóa tương ứng trong menu ngữ cảnh. Bạn có thể hoàn tác thay đổi bằng một lần thao tác.
+
+**Thao tác của phím xóa** — Chỉ xóa nội dung · Xóa bảng khi chọn tất cả · Xóa toàn bộ hàng, cột hoặc bảng đã chọn
 
 “**Hoán đổi hàng và cột của bảng**” hoán đổi hàng và cột của toàn bộ bảng, ngay cả khi bạn chỉ chọn một vài ô. Nếu cần đổi căn chỉnh cột hoặc cú pháp Markdown, hãy đọc thông báo trước khi xác nhận. Một lần hoàn tác sẽ khôi phục bảng ban đầu.
 
 ### Bảng Markdown thông thường
 
-Theo mặc định, bảng GFM thông thường sử dụng trình chỉnh sửa bảng của Obsidian. Bật “Chỉnh sửa cả bảng Markdown thông thường” để dùng các điều khiển của Structural Tables. Nếu một hàng dữ liệu có nhiều ô trong mã nguồn hơn số cột tiêu đề, một số nội dung có thể bị ẩn. Hãy chọn “Sửa mã Markdown của bảng” và xử lý các ô đó trước khi sửa cấu trúc.
+Theo mặc định, bảng GFM thông thường sử dụng trình chỉnh sửa bảng của Obsidian. Bật “Bật tiện ích cho bảng Markdown thông thường” để dùng các điều khiển của Structural Tables. Nếu một hàng dữ liệu có nhiều ô trong mã nguồn hơn số cột tiêu đề, một số nội dung có thể bị ẩn. Hãy chọn “Sửa mã Markdown của bảng” và xử lý các ô đó trước khi sửa cấu trúc.
 
 ### Công thức và ngắt dòng
 

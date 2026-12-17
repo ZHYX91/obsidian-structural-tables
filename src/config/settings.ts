@@ -1,6 +1,12 @@
 import { sanitizeInterfaceLanguage, type InterfaceLanguage } from "./locale";
 
 export type { InterfaceLanguage } from "./locale";
+export type DeleteKeyBehavior = "clear" | "table" | "structure";
+
+export function sanitizeDeleteKeyBehavior(value: unknown): DeleteKeyBehavior {
+  return value === "table" || value === "structure" ? value : "clear";
+}
+
 export type TableDensity = "theme" | "comfortable" | "compact";
 export type TableLayout = "theme" | "content-left" | "content-center" | "pane";
 export type TableAppearance = "theme" | "grid" | "three-line";
@@ -8,6 +14,7 @@ export type TableAppearance = "theme" | "grid" | "three-line";
 export interface StructuralTablesSettings {
   language: InterfaceLanguage;
   convertHtmlTablePaste: boolean;
+  deleteKeyBehavior: DeleteKeyBehavior;
   warnPluginConflicts: boolean;
   enableReadingView: boolean;
   enableLivePreview: boolean;
@@ -42,6 +49,7 @@ export const SETTINGS_SCHEMA_VERSION = 1 as const;
 export const DEFAULT_SETTINGS: StructuralTablesSettings = {
   language: "auto",
   convertHtmlTablePaste: true,
+  deleteKeyBehavior: "clear",
   warnPluginConflicts: true,
   enableReadingView: true,
   enableLivePreview: true,
@@ -75,6 +83,7 @@ export function sanitizeSettings(data: unknown): StructuralTablesSettings {
   return {
     language: sanitizeInterfaceLanguage(source.language),
     convertHtmlTablePaste: source.convertHtmlTablePaste !== false,
+    deleteKeyBehavior: sanitizeDeleteKeyBehavior(source.deleteKeyBehavior),
     warnPluginConflicts: source.warnPluginConflicts !== false,
     enableReadingView: source.enableReadingView !== false,
     enableLivePreview: source.enableLivePreview !== false,

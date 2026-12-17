@@ -104,13 +104,15 @@ Si una tabla no se ve bien, usa **Validar las tablas estructurales de la nota ac
 
 Haz clic en una celda en Vista previa. Enter guarda y avanza; Mayús+Enter inserta un salto de línea; Escape cancela. Arrastra un controlador para mover filas o columnas.
 
-Termina de editar la celda y amplía la selección con Mayús y las flechas. `Delete` (Supr) o `Backspace` (Retroceso) borra el contenido y conserva las filas, las columnas, los encabezados y las celdas combinadas. Para eliminar filas, columnas o toda la tabla, usa la opción correspondiente del menú contextual. Basta con deshacer una vez.
+Termina de editar la celda y amplía la selección con Mayús y las flechas. De forma predeterminada, `Delete` (Supr) o `Backspace` (Retroceso) borra el contenido y conserva las filas, las columnas, los encabezados y las celdas combinadas. Para eliminar filas, columnas o toda la tabla, usa la opción correspondiente del menú contextual. Basta con deshacer una vez.
+
+**Teclas de borrado** — Borrar solo el contenido · Eliminar la tabla al seleccionar todo · Eliminar filas, columnas o tablas completas
 
 «**Transponer toda la tabla (intercambiar filas y columnas)**» intercambia las filas y columnas de toda la tabla, aunque solo hayas seleccionado algunas celdas. Si debe cambiar la alineación de las columnas o la sintaxis Markdown, revisa la confirmación. Puedes recuperar la tabla original con una sola acción de deshacer.
 
 ### Tablas Markdown normales
 
-Las tablas GFM normales utilizan por defecto el editor nativo de Obsidian. Activa «Controlar las tablas Markdown ordinarias» para usar los controles de este plugin. Si una fila tiene más celdas en el código fuente que el encabezado, puede haber datos ocultos. Usa «Editar código fuente de la tabla» para resolverlos antes de editarla con estos controles.
+Las tablas GFM normales utilizan por defecto el editor nativo de Obsidian. Activa «Editar también tablas normales con este complemento» para usar los controles de este plugin. Si una fila tiene más celdas en el código fuente que el encabezado, puede haber datos ocultos. Usa «Editar código fuente de la tabla» para resolverlos antes de editarla con estos controles.
 
 ### Fórmulas y saltos de línea
 

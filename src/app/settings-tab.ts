@@ -7,7 +7,7 @@ import { createScrollButton, observeTabOverflow } from "./settings-tab-overflow"
 import { moveSettingsTabIndex } from "./settings-tab-navigation";
 import type { SettingsSaveStatus } from "./settings-save-coordinator";
 import type { StructuralTablesPlugin } from "./plugin";
-import type { StructuralTablesSettings } from "../config/settings";
+import { sanitizeDeleteKeyBehavior, type StructuralTablesSettings } from "../config/settings";
 import { TableAppearancePreview } from "./table-appearance-preview";
 
 type TabId = "general" | "views" | "appearance";
@@ -130,6 +130,19 @@ export class StructuralTablesSettingTab extends PluginSettingTab {
       new Setting(panels).setName(t("settings.htmlPaste")).setDesc(t("settings.htmlPaste.desc")).addToggle((toggle) => toggle
         .setValue(this.structuralPlugin.settings.convertHtmlTablePaste)
         .onChange(async (value) => this.structuralPlugin.updateSettings({ convertHtmlTablePaste: value })));
+      const behavior = this.structuralPlugin.settings.deleteKeyBehavior;
+      const deletion = new Setting(panels).setName(t("settings.deleteKey"))
+        .setDesc(t(`settings.deleteKey.${behavior}.desc`));
+      deletion.addDropdown((dropdown) => dropdown
+        .addOption("clear", t("settings.deleteKey.clear"))
+        .addOption("table", t("settings.deleteKey.table"))
+        .addOption("structure", t("settings.deleteKey.structure"))
+        .setValue(behavior)
+        .onChange(async (value) => {
+          const deleteKeyBehavior = sanitizeDeleteKeyBehavior(value);
+          deletion.setDesc(t(`settings.deleteKey.${deleteKeyBehavior}.desc`));
+          await this.structuralPlugin.updateSettings({ deleteKeyBehavior });
+        }));
       new Setting(panels).setName(t("settings.warnConflicts")).setDesc(t("settings.warnConflicts.desc")).addToggle((toggle) => toggle
         .setValue(this.structuralPlugin.settings.warnPluginConflicts)
         .onChange(async (value) => this.structuralPlugin.updateSettings({ warnPluginConflicts: value })));
@@ -141,7 +154,7 @@ export class StructuralTablesSettingTab extends PluginSettingTab {
       new Setting(panels).setName(t("settings.live")).setDesc(t("settings.live.desc")).addToggle((toggle) => toggle
         .setValue(this.structuralPlugin.settings.enableLivePreview)
         .onChange(async (value) => this.structuralPlugin.updateSettings({ enableLivePreview: value })));
-      new Setting(panels).setName(t("settings.takeoverOrdinary")).setDesc(t("settings.takeoverOrdinary.desc")).addToggle((toggle) => toggle
+      new Setting(panels).setName(t("settings.takeoverOrdinary")).setDesc(`${t("settings.takeoverOrdinary.desc")}\n⚠ ${t("settings.takeoverOrdinary.warning")}`).addToggle((toggle) => toggle
         .setValue(this.structuralPlugin.settings.takeOverOrdinaryTables)
         .onChange(async (value) => this.structuralPlugin.updateSettings({ takeOverOrdinaryTables: value })));
       new Setting(panels).setName(t("settings.diagnostics")).setDesc(t("settings.diagnostics.desc")).addToggle((toggle) => toggle

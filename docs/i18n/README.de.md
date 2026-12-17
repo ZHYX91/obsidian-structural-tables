@@ -104,13 +104,15 @@ Wenn eine Tabelle falsch dargestellt wird, verwenden Sie **Strukturtabellen in d
 
 In der Live-Vorschau eine Zelle anklicken. Enter speichert und wechselt, Shift+Enter fügt einen Umbruch ein, Escape bricht ab. Zeilen oder Spalten lassen sich am Griff ziehen.
 
-Beenden Sie die Zellbearbeitung und erweitern Sie die Auswahl mit Umschalt und den Pfeiltasten. `Delete` oder `Backspace` leert den Inhalt. Zeilen, Spalten, Kopfzellen und verbundene Zellen bleiben erhalten. Um ganze Zeilen, Spalten oder die Tabelle zu entfernen, verwenden Sie den passenden Löschbefehl im Kontextmenü. Mit einmal Rückgängig stellen Sie den vorherigen Zustand wieder her.
+Beenden Sie die Zellbearbeitung und erweitern Sie die Auswahl mit Umschalt und den Pfeiltasten. Standardmäßig leert `Delete` oder `Backspace` den Inhalt. Zeilen, Spalten, Kopfzellen und verbundene Zellen bleiben erhalten. Um ganze Zeilen, Spalten oder die Tabelle zu entfernen, verwenden Sie den passenden Löschbefehl im Kontextmenü. Mit einmal Rückgängig stellen Sie den vorherigen Zustand wieder her.
+
+**Verhalten der Löschtasten** — Nur Inhalt leeren · Bei vollständiger Auswahl Tabelle löschen · Ganze Zeilen, Spalten oder Tabellen löschen
 
 „**Ganze Tabelle transponieren (Zeilen und Spalten vertauschen)**“ vertauscht Zeilen und Spalten der ganzen Tabelle, auch wenn nur einige Zellen ausgewählt sind. Prüfen Sie die Rückfrage, wenn sich Spaltenausrichtung oder Markdown-Syntax ändern müssen. Mit einmal Rückgängig erhalten Sie die ursprüngliche Tabelle zurück.
 
 ### Normale Markdown-Tabellen
 
-Normale GFM-Tabellen werden zunächst mit Obsidians eigenem Editor bearbeitet. Erst die Option „Gewöhnliche Markdown-Tabellen übernehmen“ aktiviert die Bedienelemente dieses Plugins. Wenn eine Datenzeile mehr Quellzellen als die Kopfzeile enthält, können unsichtbare Inhalte vorhanden sein. Bearbeiten Sie diese erst über „Tabellenquelltext bearbeiten“, statt sie stillschweigend zu verlieren.
+Normale GFM-Tabellen werden zunächst mit Obsidians eigenem Editor bearbeitet. Erst die Option „Auch normale Tabellen mit diesem Plugin bearbeiten“ aktiviert die Bedienelemente dieses Plugins. Wenn eine Datenzeile mehr Quellzellen als die Kopfzeile enthält, können unsichtbare Inhalte vorhanden sein. Bearbeiten Sie diese erst über „Tabellenquelltext bearbeiten“, statt sie stillschweigend zu verlieren.
 
 ### Formeln und Zeilenumbrüche
 

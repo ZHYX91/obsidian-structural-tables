@@ -77,6 +77,8 @@ class MockInput {
   onChange(callback: (value: string) => Promise<void>): this { this.change = callback; return this; }
 }
 
+const descriptions = new Map<string, string>();
+
 vi.mock("obsidian", () => ({
   getLanguage: () => "en",
   App: class {},
@@ -89,7 +91,7 @@ vi.mock("obsidian", () => ({
     private name = "";
     constructor(private readonly container: MockElement) {}
     setName(name: string): this { this.name = name; return this; }
-    setDesc(): this { return this; }
+    setDesc(text: string): this { descriptions.set(this.name, text); return this; }
     setHeading(): this { this.container.createEl("h2", { text: this.name }); return this; }
     addDropdown(callback: (input: MockInput) => void): this {
       callback(new MockInput(this.container.createEl("select")));
@@ -141,7 +143,29 @@ describe("Structural Tables settings export guide", () => {
     const active = readPanel(views.slice(1));
     expect(initial.isConnected).toBe(false);
     expect(MockElement.activeElement).toBe(container.querySelector(views));
-    expect(active.descendants().some(el => el.attributes.get("aria-label") === "Take over ordinary Markdown tables")).toBe(true);
+    expect(active.descendants().some(el => el.attributes.get("aria-label") === "Use this plugin to edit ordinary tables")).toBe(true);
+  });
+
+  it("explains the selected delete behavior immediately", async () => {
+    MockInput.created.length = 0;
+    const { StructuralTablesSettingTab } = await import("../src/app/settings-tab");
+    const { DEFAULT_SETTINGS } = await import("../src/config/settings");
+    const plugin = {
+      settings: { ...DEFAULT_SETTINGS, language: "zh-CN" },
+      settingsSaveStatus: () => ({ state: "saved", error: null }),
+      subscribeSettingsSaveStatus: () => () => undefined,
+      updateSettings: vi.fn(),
+    };
+    const tab = new StructuralTablesSettingTab({} as never, plugin as never);
+    tab.display();
+    const dropdown = MockInput.created.find(input => input.options.has("structure"))!;
+    expect(dropdown.value).toBe("clear");
+    expect(descriptions.get("删除键行为")).toContain("保留行列");
+    await dropdown.change!("table");
+    expect(plugin.updateSettings).toHaveBeenCalledWith({ deleteKeyBehavior: "table" });
+    expect(descriptions.get("删除键行为")).toContain("选中全部单元格");
+    await dropdown.change!("structure");
+    expect(descriptions.get("删除键行为")).toContain("完整行");
   });
 
   it("offers native language names and changes the RTL surface without changing note data", async () => {

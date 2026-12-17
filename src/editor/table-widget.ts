@@ -32,6 +32,8 @@ import {
   editCellAndTransform,
   insertTableColumn,
   pasteTableRangeRaw,
+  removeTable,
+  removeTableAxis,
   reorderTableAxis,
   transposeTable,
   type TableAxis,
@@ -404,7 +406,7 @@ class StructuralTableInteraction {
         this.beginCellEdit(view, coordinate);
         return false;
       });
-      this.registerGridClearScope(scope, view);
+      this.registerGridDeleteScope(scope, view);
       this.navigationScope = scope;
       this.app.keymap.pushScope(scope);
     });
@@ -438,7 +440,7 @@ class StructuralTableInteraction {
     });
     rendered.addEventListener("keydown", (event) => {
       if (event.target !== this.cellForTarget(event.target)) return;
-      if (this.handleGridClear(event, view)) return;
+      if (this.handleGridDeleteKey(event, view)) return;
       if (this.handleHistory(event, view)) return;
       if (this.moveCellFocus(event, view)) return;
       if (event.key !== "Enter" && event.key !== "F2") return;
@@ -486,15 +488,15 @@ class StructuralTableInteraction {
     this.touchRangeAnchor = null;
   };
 
-  private registerGridClearScope(scope: Scope, view: EditorView): void {
+  private registerGridDeleteScope(scope: Scope, view: EditorView): void {
     const handler = (event: KeyboardEvent): boolean | void => {
-      if (this.handleGridClear(event, view)) return false;
+      if (this.handleGridDeleteKey(event, view)) return false;
     };
     scope.register([], "Delete", handler);
     scope.register([], "Backspace", handler);
   }
 
-  private activateAxisClearScope(
+  private activateAxisDeleteScope(
     view: EditorView,
     handle: HTMLElement,
     axis: TableAxis,
@@ -505,12 +507,12 @@ class StructuralTableInteraction {
       || handle.ownerDocument.activeElement !== handle) return;
     this.releaseNavigationScope();
     const scope = new Scope(this.app.scope);
-    this.registerGridClearScope(scope, view);
+    this.registerGridDeleteScope(scope, view);
     this.navigationScope = scope;
     this.app.keymap.pushScope(scope);
   }
 
-  private handleGridClear(event: KeyboardEvent, view: EditorView): boolean {
+  private handleGridDeleteKey(event: KeyboardEvent, view: EditorView): boolean {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
       || (event.key !== "Delete" && event.key !== "Backspace")
       || this.host === null || !this.host.isConnected) return false;
@@ -552,10 +554,23 @@ class StructuralTableInteraction {
 
     event.preventDefault();
     event.stopPropagation();
-    const coordinates = completeStructuralTableSelectionCoordinates(this.selection);
+    const selection = this.selection;
+    const behavior = this.getSettings().deleteKeyBehavior;
+    const fullRows = selection.rectangular && selection.minColumn === 0 && selection.maxColumn === this.table.columnCount - 1;
+    const fullColumns = selection.rectangular && selection.minRow === 0 && selection.maxRow === this.table.rows.length - 1;
+    const remove = (behavior === "table" && fullRows && fullColumns)
+      || (behavior === "structure" && (fullRows || fullColumns));
+    // Holding the key must not delete successive rows or columns after focus moves.
+    if (event.repeat) return true;
     this.applyMenuOperation(
       view,
-      (current) => clearTableCells(current, coordinates),
+      (current) => {
+        if (!remove) return clearTableCells(current, completeStructuralTableSelectionCoordinates(selection));
+        if (fullRows && fullColumns) return removeTable(current);
+        return fullRows
+          ? removeTableAxis(current, "row", selection.minRow, selection.maxRow)
+          : removeTableAxis(current, "column", selection.minColumn, selection.maxColumn);
+      },
       undefined,
       this.axisSelection ?? undefined,
       "owned-grid",
@@ -2321,7 +2336,7 @@ class StructuralTableInteraction {
         // Retain the live editor until drop; the drop callback combines edits.
         if (this.finishActiveOperation === null) {
           handle.focus({ preventScroll: true });
-          this.activateAxisClearScope(view, handle, axis, index);
+          this.activateAxisDeleteScope(view, handle, axis, index);
         }
         // Arm the new merge-closed selection on the same held pointer.
         if (!event.shiftKey && !extendTouch) this.axisDrag?.start(event, axis, index);
@@ -2510,11 +2525,11 @@ class StructuralTableInteraction {
       handle.addEventListener("focus", () => {
         handles.forEach((candidate) => { candidate.tabIndex = candidate === handle ? 0 : -1; });
         const axis: TableAxis = orientation === "vertical" ? "row" : "column";
-        this.activateAxisClearScope(view, handle, axis, index);
+        this.activateAxisDeleteScope(view, handle, axis, index);
       });
       handle.addEventListener("blur", () => this.releaseNavigationScope());
       handle.addEventListener("keydown", (event) => {
-        if (this.handleGridClear(event, view)) return;
+        if (this.handleGridDeleteKey(event, view)) return;
         if (this.handleHistory(event, view, orientation === "vertical"
           ? { row: index, column: 0 } : { row: 0, column: index })) return;
         const rtl = rendered.ownerDocument.defaultView?.getComputedStyle(rendered).direction === "rtl";

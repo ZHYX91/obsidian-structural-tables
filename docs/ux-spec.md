@@ -32,7 +32,7 @@ A valid structural table is presented by a semantic block widget while its Markd
 - Tab/Shift+Tab follows visible anchors and skips merged slots. A collapsed horizontal text boundary can navigate only with proven safe LTR text; mixed or RTL text keeps native cursor control. Up/Down exits only from a geometrically verified first/last visual row, preserving horizontal caret position on the destination's outer row; an unmeasurable or internal soft-wrapped line keeps native textarea behavior. Text selection and IME never trigger navigation.
 - While the textarea owns editing focus, Cmd/Ctrl+B and Cmd/Ctrl+I toggle bold/italic only on its current draft selection and preserve the other emphasis style. Typing, composition input, paste, draft line breaks, and these format operations participate in one draft-local undo/redo history; inherited main-editor history and formatting commands must not touch saved source before commit. Other formatting commands remain source-oriented and require **Edit table source**.
 - A rejected commit keeps the complete draft, does not navigate, and does not append a row.
-- Outside the textarea, unmodified Delete/Backspace clears the complete visible owner set represented by the current grid selection. Clearing never removes rows, columns, header roles, alignments, merge topology, or the table itself; an already-empty selection is a no-op.
+- By default, outside the textarea, unmodified Delete/Backspace clears the complete visible owner set represented by the current grid selection. Clearing never removes rows, columns, header roles, alignments, merge topology, or the table itself; an already-empty selection is a no-op.
 - The owned grid context menu offers the same clear intent plus explicit Delete selected rows, Delete selected columns, and Delete table actions. Explicit removal may discard the selected visible content without a pre-clear step, remains one undoable host transaction, and removes the whole table when all rows or all columns are explicitly selected.
 - Shift+Arrow extends or shrinks a grid range from its original logical anchor/head and reuses merge-owner closure; it never replaces the logical head with expanded bounds. Textarea selection shortcuts remain text-local.
 - Ordinary GFM retains Obsidian's native Delete behavior while takeover is disabled. When takeover is enabled, the same clear/removal policy applies; hidden GFM overflow remains read-only until its extra source cells are handled in Markdown.
@@ -60,7 +60,7 @@ Edits complete only after the original active Source editor contains the exact p
 
 ### Ordinary GFM tables
 
-Obsidian's native table UI remains the default. With **Take over ordinary Markdown tables** enabled, ordinary GFM uses the same rendering and editing controls as structural tables while its source stays standard GFM. Turning the setting off restores the native UI immediately.
+Obsidian's native table UI remains the default. With **Use this plugin to edit ordinary tables** enabled, ordinary GFM uses the same rendering and editing controls as structural tables while its source stays standard GFM. Turning the setting off restores the native UI immediately.
 
 <!-- section: reading-view -->
 ## Reading view
@@ -89,7 +89,7 @@ Markdown-to-HTML and HTML-to-Markdown are separate commands from clipboard HTML 
 <!-- section: interchange -->
 ## Paste and interchange
 
-In the note editor's HTML-import route, a verifiable multi-column table is converted structurally when Preserve pasted HTML table spans is enabled.
+In the note editor's HTML-import route, a verifiable multi-column table is converted structurally when Keep merged cells when pasting tables is enabled.
 
 Whole-table import checks the complete candidate note before replacing the selection. The new table must own exactly its intended source range without absorbing adjacent pipe prose or changing tables and hidden cells outside the selection. An unsafe boundary blocks the paste and preserves the selection and source; leave blank lines around the target before retrying. Complete plain-text fallback retains its exact bytes and must not absorb unselected prose through adjacent syntax either.
 
@@ -233,6 +233,7 @@ When tabs extend beyond the settings bar, a theme-accent chevron appears at each
 
 - language: Follow Obsidian, English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Português (Brasil), Русский, Tiếng Việt, العربية;
 - HTML-table paste conversion;
+- Delete key behavior. Clear contents only by default. Optionally remove the table on full selection, or also remove complete rows and columns. Partial selections still clear contents. Use the same checks and undo as menu deletion. Ignore repeated keydown for structural removal. Cut and menu actions are independent of this setting.
 - warnings about overlapping table-plugin syntax.
 
 Resolve automatic language from Obsidian's language ID, distinguishing Simplified and Traditional Chinese; unsupported host languages use English. Keep saved `auto`, `en`, and `zh-CN` values compatible. Show native language names. Arabic plugin settings and dialogs use RTL while other supported plugin languages use LTR, independently of note direction. Isolate paths, numbers, and code inside translated RTL messages; keep source previews in source order.
@@ -244,7 +245,7 @@ Tables inherit the note's direction. The first source columns are the row header
 - Reading view;
 - Live Preview;
 - invalid-structure diagnostics;
-- default-off **Take over ordinary Markdown tables**.
+- default-off **Use this plugin to edit ordinary tables**.
 
 The takeover description must make clear that source remains standard GFM, disabling the option restores native tables, and other table plugins may conflict.
 

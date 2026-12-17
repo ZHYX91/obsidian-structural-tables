@@ -104,13 +104,15 @@ Si un tableau s’affiche mal, lancez **Vérifier les tableaux de cette note** d
 
 Cliquez une cellule en aperçu en direct. Entrée enregistre et passe à la suivante, Maj+Entrée insère un saut de ligne, Échap annule. Faites glisser les poignées pour déplacer les lignes et colonnes.
 
-Terminez la modification de la cellule, puis étendez la sélection avec Maj et les flèches. `Delete` (Suppr) ou `Backspace` (Retour arrière) efface le contenu des cellules en conservant les lignes, les colonnes, les en-têtes et les fusions. Pour supprimer des lignes, des colonnes ou le tableau entier, utilisez la commande correspondante du menu contextuel. Une seule annulation suffit pour revenir en arrière.
+Terminez la modification de la cellule, puis étendez la sélection avec Maj et les flèches. Par défaut, `Delete` (Suppr) ou `Backspace` (Retour arrière) efface le contenu des cellules en conservant les lignes, les colonnes, les en-têtes et les fusions. Pour supprimer des lignes, des colonnes ou le tableau entier, utilisez la commande correspondante du menu contextuel. Une seule annulation suffit pour revenir en arrière.
+
+**Touches de suppression** — Effacer le contenu uniquement · Supprimer le tableau si tout est sélectionné · Supprimer les lignes, colonnes ou tableaux entiers
 
 « **Intervertir les lignes et les colonnes du tableau** » échange les lignes et les colonnes de tout le tableau, même si seules quelques cellules sont sélectionnées. Si l’alignement des colonnes ou la syntaxe Markdown doit changer, vérifiez la demande de confirmation. Une seule annulation rétablit le tableau d’origine.
 
 ### Tableaux Markdown ordinaires
 
-Les tableaux GFM ordinaires utilisent d’abord l’éditeur natif d’Obsidian. Activez « Gérer aussi les tableaux Markdown ordinaires » pour obtenir les commandes du plugin. Si une ligne contient davantage de cellules source que d’en-têtes, des données peuvent être invisibles. Ouvrez « Modifier le code Markdown du tableau » et corrigez-les avant toute opération structurelle.
+Les tableaux GFM ordinaires utilisent d’abord l’éditeur natif d’Obsidian. Activez « Modifier aussi les tableaux ordinaires avec ce module » pour obtenir les commandes du plugin. Si une ligne contient davantage de cellules source que d’en-têtes, des données peuvent être invisibles. Ouvrez « Modifier le code Markdown du tableau » et corrigez-les avant toute opération structurelle.
 
 ### Formules et retours à la ligne
 

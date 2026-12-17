@@ -7,6 +7,15 @@ import {
 } from "../src/config/settings";
 
 describe("sanitizeSettings", () => {
+  it("only enables structural deletion for recognized opt-in values", () => {
+    for (const value of [undefined, true, "all", "clear", null]) {
+      expect(sanitizeSettings({ deleteKeyBehavior: value }).deleteKeyBehavior).toBe("clear");
+    }
+    for (const value of ["table", "structure"]) {
+      expect(sanitizeSettings({ deleteKeyBehavior: value }).deleteKeyBehavior).toBe(value);
+    }
+  });
+
   it("returns safe defaults for unknown data", () => {
     expect(sanitizeSettings(null)).toEqual(DEFAULT_SETTINGS);
   });

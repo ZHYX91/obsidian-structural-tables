@@ -112,7 +112,7 @@ Terminez la modification de la cellule, puis étendez la sélection avec Maj et 
 
 ### Tableaux Markdown ordinaires
 
-Les tableaux GFM ordinaires utilisent d’abord l’éditeur natif d’Obsidian. Activez « Modifier aussi les tableaux ordinaires avec ce module » pour obtenir les commandes du plugin. Si une ligne contient davantage de cellules source que d’en-têtes, des données peuvent être invisibles. Ouvrez « Modifier le code Markdown du tableau » et corrigez-les avant toute opération structurelle.
+Les tableaux GFM ordinaires utilisent d’abord l’éditeur natif d’Obsidian. Activez « Activer le module pour les tableaux Markdown ordinaires » pour obtenir les commandes du plugin. Si une ligne contient davantage de cellules source que d’en-têtes, des données peuvent être invisibles. Ouvrez « Modifier le code Markdown du tableau » et corrigez-les avant toute opération structurelle.
 
 ### Formules et retours à la ligne
 

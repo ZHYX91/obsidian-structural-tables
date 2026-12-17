@@ -112,7 +112,7 @@ Conclua a edição da célula e amplie a seleção com Shift e as setas. Por pad
 
 ### Tabelas Markdown comuns
 
-As tabelas GFM comuns usam o editor nativo do Obsidian por padrão. Ative “Editar tabelas comuns com este plugin” para usar os controles do Structural Tables. Se uma linha tiver mais células no Markdown que o cabeçalho, parte do conteúdo pode ficar oculta. Abra “Editar código Markdown da tabela” e corrija essas células antes de alterar a estrutura.
+As tabelas GFM comuns usam o editor nativo do Obsidian por padrão. Ative “Ativar o plugin em tabelas Markdown comuns” para usar os controles do Structural Tables. Se uma linha tiver mais células no Markdown que o cabeçalho, parte do conteúdo pode ficar oculta. Abra “Editar código Markdown da tabela” e corrija essas células antes de alterar a estrutura.
 
 ### Fórmulas e quebras de linha
 

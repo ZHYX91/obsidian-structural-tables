@@ -112,7 +112,7 @@ Termina de editar la celda y amplía la selección con Mayús y las flechas. De 
 
 ### Tablas Markdown normales
 
-Las tablas GFM normales utilizan por defecto el editor nativo de Obsidian. Activa «Editar también tablas normales con este complemento» para usar los controles de este plugin. Si una fila tiene más celdas en el código fuente que el encabezado, puede haber datos ocultos. Usa «Editar código fuente de la tabla» para resolverlos antes de editarla con estos controles.
+Las tablas GFM normales utilizan por defecto el editor nativo de Obsidian. Activa «Activar el complemento en tablas Markdown normales» para usar los controles de este plugin. Si una fila tiene más celdas en el código fuente que el encabezado, puede haber datos ocultos. Usa «Editar código fuente de la tabla» para resolverlos antes de editarla con estos controles.
 
 ### Fórmulas y saltos de línea
 

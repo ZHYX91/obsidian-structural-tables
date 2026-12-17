@@ -112,7 +112,7 @@ Beenden Sie die Zellbearbeitung und erweitern Sie die Auswahl mit Umschalt und d
 
 ### Normale Markdown-Tabellen
 
-Normale GFM-Tabellen werden zunächst mit Obsidians eigenem Editor bearbeitet. Erst die Option „Auch normale Tabellen mit diesem Plugin bearbeiten“ aktiviert die Bedienelemente dieses Plugins. Wenn eine Datenzeile mehr Quellzellen als die Kopfzeile enthält, können unsichtbare Inhalte vorhanden sein. Bearbeiten Sie diese erst über „Tabellenquelltext bearbeiten“, statt sie stillschweigend zu verlieren.
+Normale GFM-Tabellen werden zunächst mit Obsidians eigenem Editor bearbeitet. Erst die Option „Plugin für normale Markdown-Tabellen aktivieren“ aktiviert die Bedienelemente dieses Plugins. Wenn eine Datenzeile mehr Quellzellen als die Kopfzeile enthält, können unsichtbare Inhalte vorhanden sein. Bearbeiten Sie diese erst über „Tabellenquelltext bearbeiten“, statt sie stillschweigend zu verlieren.
 
 ### Formeln und Zeilenumbrüche
 

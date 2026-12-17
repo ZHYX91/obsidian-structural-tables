@@ -143,7 +143,7 @@ describe("Structural Tables settings export guide", () => {
     const active = readPanel(views.slice(1));
     expect(initial.isConnected).toBe(false);
     expect(MockElement.activeElement).toBe(container.querySelector(views));
-    expect(active.descendants().some(el => el.attributes.get("aria-label") === "Use this plugin to edit ordinary tables")).toBe(true);
+    expect(active.descendants().some(el => el.attributes.get("aria-label") === "Enable this plugin for ordinary Markdown tables")).toBe(true);
   });
 
   it("explains the selected delete behavior immediately", async () => {

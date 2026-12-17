@@ -60,7 +60,7 @@ Edits complete only after the original active Source editor contains the exact p
 
 ### Ordinary GFM tables
 
-Obsidian's native table UI remains the default. With **Use this plugin to edit ordinary tables** enabled, ordinary GFM uses the same rendering and editing controls as structural tables while its source stays standard GFM. Turning the setting off restores the native UI immediately.
+Obsidian's native table UI remains the default. With **Enable this plugin for ordinary Markdown tables** enabled, ordinary GFM uses the same rendering and editing controls as structural tables while its source stays standard GFM. Turning the setting off restores the native UI immediately.
 
 <!-- section: reading-view -->
 ## Reading view
@@ -245,7 +245,7 @@ Tables inherit the note's direction. The first source columns are the row header
 - Reading view;
 - Live Preview;
 - invalid-structure diagnostics;
-- default-off **Use this plugin to edit ordinary tables**.
+- default-off **Enable this plugin for ordinary Markdown tables**.
 
 The takeover description must make clear that source remains standard GFM, disabling the option restores native tables, and other table plugins may conflict.
 
